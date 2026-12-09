@@ -524,8 +524,8 @@ This is the working 520-item scope for the overhaul. A checked item is covered b
 - [x] 423 Display a source badge on every chart.
 - [x] 424 Display freshness age on every chart.
 - [x] 425 Display an unavailable state for missing data.
-- [ ] 426 Display a stale state for old data.
-- [ ] 427 Display an error state for failed data loads.
+- [x] 426 Display a stale state for old data.
+- [x] 427 Display an error state for failed data loads.
 - [x] 428 Display a no-history state instead of a fake trend.
 - [x] 429 Add accessible text for every sparkline.
 - [ ] 430 Add keyboard-readable data tables for every graph.
@@ -536,12 +536,12 @@ This is the working 520-item scope for the overhaul. A checked item is covered b
 - [ ] 435 Add a data-export action where supported.
 - [x] 436 Define OSRS price-feed adapter boundaries.
 - [x] 437 Define RS3 price-feed adapter boundaries.
-- [ ] 438 Verify price-feed licensing and attribution.
+- [x] 438 Verify price-feed licensing and attribution.
 - [ ] 439 Verify price-feed rate-limit behavior.
 - [ ] 440 Verify price-feed cache behavior.
 - [ ] 441 Verify price-feed failure recovery.
-- [ ] 442 Verify price-feed currency and unit formatting.
-- [ ] 443 Verify market graphs never imply financial certainty.
+- [x] 442 Verify price-feed currency and unit formatting.
+- [x] 443 Verify market graphs never imply financial certainty.
 - [x] 444 Add flowchart semantics for task dependencies.
 - [ ] 445 Validate chart performance on low-power devices.
 

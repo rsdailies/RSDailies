@@ -74,6 +74,38 @@ test('control audit: dashboard widget menu exposes reversible actions', async ({
 });
 
 test('control audit: dashboard visuals expose honest source and freshness labels', async ({ page }) => {
+	const now = Date.now();
+	await page.route('**/api/market/osrs/4151**', async (route) => {
+		await route.fulfill({
+			status: 200,
+			contentType: 'application/json',
+			body: JSON.stringify({
+				game: 'osrs',
+				adapterId: 'osrs-ge',
+				status: 'available',
+				sourceLabel: 'GrandExchange.com',
+				reason: 'Timestamped market quote loaded.',
+				asOf: now,
+				sourceUrl: 'https://grandexchange.com/developers',
+				quote: {
+					itemId: '4151',
+					itemName: 'Abyssal whip',
+					game: 'osrs',
+					price: 100,
+					priceBasis: 'high-low-midpoint',
+					highPrice: 110,
+					lowPrice: 90,
+					currency: 'gp',
+					quotedAt: now,
+					updatedAt: now,
+				},
+				history: [
+					{ at: now - 3_600_000, price: 95, highPrice: 100, lowPrice: 90, volume: 10 },
+					{ at: now, price: 100, highPrice: 110, lowPrice: 90, volume: 12 },
+				],
+			}),
+		});
+	});
 	await page.goto('/osrs/tasks');
 	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
 	await page.locator('.ds-insights-drawer > summary').click();
@@ -115,8 +147,10 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 	await analytics.getByText('View daily data table', { exact: true }).click();
 	await expect(analytics.getByRole('table', { name: /local activity history/ })).toBeVisible();
 	const market = center.locator('.ds-market-widget');
-	await expect(market.getByText('Market data unavailable')).toBeVisible();
-	await expect(market.locator('.ds-source-badge')).toHaveAttribute('aria-label', 'Data unavailable');
+	await expect(market.getByText('OSRS · Abyssal whip', { exact: true })).toBeVisible();
+	await expect(market.getByRole('heading', { name: '7-day price movement' })).toBeVisible();
+	await expect(market.locator('.ds-source-badge')).toHaveAttribute('aria-label', /^External feed, as of /);
+	await expect(market.getByText(/Prices are in GP/)).toBeVisible();
 });
 
 test('control audit: profile and settings controls expose novice-safe labels', async ({ page }) => {

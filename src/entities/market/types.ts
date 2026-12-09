@@ -7,8 +7,12 @@ export type MarketQuote = {
 	itemName: string;
 	game: MarketGame;
 	price: number;
+	priceBasis: 'high-low-midpoint';
+	highPrice: number;
+	lowPrice: number;
 	currency: 'gp';
 	quotedAt: number;
+	updatedAt: number;
 	changePercent?: number;
 	volume?: number;
 };
@@ -16,6 +20,9 @@ export type MarketQuote = {
 export type MarketHistoryPoint = {
 	at: number;
 	price: number;
+	highPrice: number;
+	lowPrice: number;
+	volume?: number;
 };
 
 export type MarketFeedState = {
@@ -24,6 +31,8 @@ export type MarketFeedState = {
 	status: MarketFeedStatus;
 	sourceLabel: string;
 	reason: string;
+	asOf?: number;
+	sourceUrl?: string;
 	quote?: MarketQuote;
 	history: MarketHistoryPoint[];
 };
