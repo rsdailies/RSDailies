@@ -276,17 +276,18 @@ test('dashboard checklist actions persist and canonical pages have no mobile ove
 					const notes = document.querySelector('.ds-section .activity_table td.activity_notes .notes-container');
 					if (!notes) return null;
 					const style = getComputedStyle(notes);
-					return { maxHeight: style.maxHeight, overflow: style.overflow };
+					return { maxHeight: style.maxHeight, overflow: style.overflow, fontSize: Number.parseFloat(style.fontSize) };
 				})(),
 			};
 		});
 		expect(geometry.documentWidth, `${route} overflows horizontally`).toBeLessThanOrEqual(geometry.viewportWidth);
 		expect(geometry.duplicates, `${route} has duplicate ids`).toEqual([]);
 		expect(geometry.zeroSizedControls, `${route} has unusable controls`).toEqual([]);
-		expect(geometry.mobileNotes, `${route} has no readable task notes`).toEqual({
+		expect(geometry.mobileNotes, `${route} has no readable task notes`).toMatchObject({
 			maxHeight: 'none',
 			overflow: 'visible',
 		});
+		expect(geometry.mobileNotes.fontSize, `${route} task notes are too small`).toBeGreaterThanOrEqual(14);
 	}
 
 	await page.goto('/osrs/tasks');
