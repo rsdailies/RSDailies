@@ -1,6 +1,7 @@
 <script lang="ts">
 import type { ContentDiffEntry } from '@entities/content/content-diff';
 import type { TrackerSection } from '@entities/task/types';
+import ActivityAnalytics from '@features/dashboard/components/ActivityAnalytics.svelte';
 import DashboardLayoutMenu from '@features/dashboard/components/DashboardLayoutMenu.svelte';
 import ResetHorizon from '@features/dashboard/components/ResetHorizon.svelte';
 import RouteGraph from '@features/dashboard/components/RouteGraph.svelte';
@@ -13,7 +14,11 @@ import {
 	resetDashboardLayout,
 	toggleDashboardWidget,
 } from '@features/dashboard/dashboard-layout';
-import { queryDashboard } from '@features/dashboard/services/dashboard-query';
+import {
+	DASHBOARD_HISTORY_WINDOWS,
+	type DashboardQueryMap,
+	queryDashboard,
+} from '@features/dashboard/services/dashboard-query';
 import { settingsStore } from '@features/settings';
 import { getTimers } from '@features/timers/services/timer-runtime';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
@@ -59,18 +64,23 @@ const snapshot = $derived.by(() =>
 		{ now: new Date(now), timezone: settingsStore.value.resetTimezone },
 	),
 );
-const dashboardQuery = $derived(
-	queryDashboard(
-		{
-			totalCount: snapshot.totalCount,
-			activeCount: snapshot.activeItems.length,
-			readyCount: snapshot.readyCount,
-			completedCount: snapshot.completedCount,
-		},
-		listActivityEvents(),
-		{ now: new Date(now), days: 30 },
-	),
-);
+const dashboardQueries = $derived.by(() => {
+	const activityEvents = listActivityEvents();
+	const querySnapshot = {
+		totalCount: snapshot.totalCount,
+		activeCount: snapshot.activeItems.length,
+		readyCount: snapshot.readyCount,
+		completedCount: snapshot.completedCount,
+		items: snapshot.items.map((item) => ({ resetFrequency: item.resetFrequency, completed: item.completed })),
+	};
+	return Object.fromEntries(
+		DASHBOARD_HISTORY_WINDOWS.map((days) => [
+			days,
+			queryDashboard(querySnapshot, activityEvents, { now: new Date(now), days }),
+		]),
+	) as DashboardQueryMap;
+});
+const dashboardQuery = $derived(dashboardQueries[30]);
 const requirements = $derived(getPlanRequirements(snapshot));
 const contentStatus = $derived(contentDiff.length === 0 ? 'Verified' : `${contentDiff.length} changed`);
 const planItems = $derived(
@@ -231,6 +241,10 @@ function isVisible(item: RoutePlanItem) {
 
 		{#if widgetId === 'route-graph' && widgetLayout.visible['route-graph']}
 			<RouteGraph snapshot={snapshot} source={dashboardQuery.snapshotSource} />
+		{/if}
+
+		{#if widgetId === 'activity-analytics' && widgetLayout.visible['activity-analytics']}
+			<ActivityAnalytics queries={dashboardQueries} />
 		{/if}
 
 		{#if widgetId === 'content-health' && widgetLayout.visible['content-health']}

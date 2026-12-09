@@ -15,6 +15,7 @@ The command center is the advanced user-dashboard layer below the primary tracke
 - Explains why each route item is next, such as a ready timer, a pin, a recommended tier, or an unmet requirement.
 - Generates a temporary loadout checklist from the selected route's typed requirements.
 - Shows a compact activity pulse backed by a privacy-safe local history when events exist; otherwise it clearly labels the current snapshot.
+- Provides optional Activity analytics with 7/30/90-day windows, recorded completion-share metrics, a completed-activity chart, an accessible daily table, and current reset-load bars.
 - Provides a profile-scoped `Customize` menu for hiding, reordering, and resetting dashboard widgets without changing tracker state.
 - Maps rolling timers and daily, weekly, and monthly work on a reset horizon so unlike clocks remain visually separate.
 - Maps the selected route into a bounded start → activity → requirement flow with an ordered-list fallback.
@@ -28,9 +29,9 @@ Timer plots are normalized to the same task id format used by the timer table. T
 
 ## Accessibility and data honesty
 
-The sparkline has a text alternative and the queue remains fully usable through buttons and native checkboxes. The pulse is explicitly labelled as either local history or a current snapshot. The local event ledger stores only bounded activity ids, event kinds, timestamps, and source classification; it never stores task text, profile names, or secrets.
+The sparkline and activity chart have text alternatives and the queue remains fully usable through buttons and native checkboxes. Every chart identifies whether it uses local history or a live snapshot. The analytics widget intentionally shows a no-history state rather than drawing a trend from current state. The local event ledger stores only bounded activity ids, event kinds, timestamps, and source classification; it never stores task text, profile names, or secrets.
 
 ## Verification
 
-The route planner has focused unit tests in `tests/features/tracker/route-planner.test.js`. The browser suite verifies the visible queue, pin-to-route transition, loadout panel, content-integrity status, and widget layout persistence on `/osrs/tasks` and `/rs3/tasks`.
+The route planner has focused unit tests in `tests/features/tracker/route-planner.test.js`, while `tests/features/dashboard-query.test.js` covers window filtering, recorded completion share, and cadence load. The browser suite verifies the visible queue, pin-to-route transition, loadout panel, content-integrity status, analytics range controls, no-history transition, data-table fallback, and widget layout persistence on `/osrs/tasks` and `/rs3/tasks`.
 

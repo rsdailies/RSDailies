@@ -30,6 +30,13 @@ export const DASHBOARD_WIDGETS: readonly DashboardWidgetDefinition[] = [
 		defaultVisible: false,
 	},
 	{
+		id: 'activity-analytics',
+		label: 'Activity analytics',
+		description: 'Honest local-history metrics with selectable windows and reset-load breakdowns.',
+		advanced: true,
+		defaultVisible: false,
+	},
+	{
 		id: 'content-health',
 		label: 'Content integrity',
 		description: 'Whether loaded content matches the audited baseline.',

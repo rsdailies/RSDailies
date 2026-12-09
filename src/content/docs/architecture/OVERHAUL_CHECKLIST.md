@@ -531,7 +531,7 @@ This is the working 520-item scope for the overhaul. A checked item is covered b
 - [ ] 430 Add keyboard-readable data tables for every graph.
 - [ ] 431 Add unit labels to every axis.
 - [ ] 432 Add timezone labels to every time axis.
-- [ ] 433 Add range controls with explicit selected state.
+- [x] 433 Add range controls with explicit selected state.
 - [ ] 434 Add a reset-range action.
 - [ ] 435 Add a data-export action where supported.
 - [ ] 436 Define OSRS price-feed adapter boundaries.

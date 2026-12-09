@@ -41,6 +41,9 @@ Acceptance: the route graph and its list fallback produce identical ordering and
 ## Phase C: stock-like activity analytics
 
 - Add completion-rate cards with selectable 7/30/90-day windows backed by the event ledger.
+- [x] Add measured activity cards with selectable 7/30/90-day windows backed by local events; these report recorded completion share and do not claim a statistical completion rate.
+- [x] Add a bounded completed-activity chart with an accessible daily data-table fallback.
+- [x] Add a current reset-load breakdown by rolling, daily, weekly, monthly, and mixed cadence with an explicit live-snapshot source.
 - Add row-level sparklines for completion latency, timer cycle regularity, and reset misses.
 - Add a stacked reset-load chart showing open work by cadence and account-state availability.
 - Add an anomaly view for repeated missed resets, clock drift, and content freshness changes.

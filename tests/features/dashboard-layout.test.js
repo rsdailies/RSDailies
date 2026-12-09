@@ -24,7 +24,14 @@ test('dashboard layout normalization repairs unknown, duplicate, and missing wid
 		visible: { requirements: false },
 	});
 
-	assert.deepEqual(layout.order, ['requirements', 'route', 'reset-horizon', 'route-graph', 'content-health']);
+	assert.deepEqual(layout.order, [
+		'requirements',
+		'route',
+		'reset-horizon',
+		'route-graph',
+		'activity-analytics',
+		'content-health',
+	]);
 	assert.equal(layout.visible.requirements, false);
 	assert.equal(layout.visible.route, true);
 	assert.equal(layout.visible['reset-horizon'], false);
@@ -37,7 +44,14 @@ test('dashboard layout toggles visibility and moves widgets within bounds', () =
 	assert.equal(hidden.visible.requirements, false);
 
 	const moved = moveDashboardWidget(hidden, 'reset-horizon', -1);
-	assert.deepEqual(moved.order, ['route', 'reset-horizon', 'requirements', 'route-graph', 'content-health']);
+	assert.deepEqual(moved.order, [
+		'route',
+		'reset-horizon',
+		'requirements',
+		'route-graph',
+		'activity-analytics',
+		'content-health',
+	]);
 	assert.deepEqual(moveDashboardWidget(moved, 'route', -1).order, moved.order);
 });
 
@@ -51,6 +65,7 @@ test('dashboard layout reset returns an independent default value', () => {
 		'requirements',
 		'reset-horizon',
 		'route-graph',
+		'activity-analytics',
 		'content-health',
 	]);
 	assert.equal(DEFAULT_DASHBOARD_LAYOUT.visible.route, true);

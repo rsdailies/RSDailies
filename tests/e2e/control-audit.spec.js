@@ -87,9 +87,11 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 	const menu = page.getByRole('menu');
 	await menu.getByRole('checkbox', { name: 'Reset horizon (advanced)' }).check();
 	await menu.getByRole('checkbox', { name: 'Run flow (advanced)' }).check();
+	await menu.getByRole('checkbox', { name: 'Activity analytics (advanced)' }).check();
 
 	await expect(center.getByRole('heading', { name: 'Reset horizon' })).toBeVisible();
 	await expect(center.getByRole('heading', { name: 'Run flow' })).toBeVisible();
+	await expect(center.getByRole('heading', { name: 'Activity analytics' })).toBeVisible();
 	await expect(center.locator('.ds-horizon-widget .ds-horizon-meta .ds-source-badge')).toHaveAttribute(
 		'aria-label',
 		/^Live snapshot, as of /,
@@ -98,6 +100,16 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 		'aria-label',
 		/^Live snapshot, as of /,
 	);
+	const analytics = center.locator('.ds-analytics-widget');
+	await expect(analytics.getByText('No local activity history in this window.')).toBeVisible();
+	await expect(analytics.getByRole('button', { name: 'Show the last 7 days' })).toBeVisible();
+	await analytics.getByRole('button', { name: 'Show the last 7 days' }).click();
+	await expect(analytics.getByText('7-day window', { exact: true })).toBeVisible();
+	await center.getByRole('button', { name: 'Done' }).first().click();
+	await expect(analytics.getByRole('heading', { name: 'Completed activity by day' })).toBeVisible();
+	await expect(analytics.locator('.ds-source-badge').first()).toHaveAttribute('aria-label', /^Local history, as of /);
+	await analytics.getByText('View daily data table', { exact: true }).click();
+	await expect(analytics.getByRole('table', { name: /local activity history/ })).toBeVisible();
 });
 
 test('control audit: profile and settings controls expose novice-safe labels', async ({ page }) => {

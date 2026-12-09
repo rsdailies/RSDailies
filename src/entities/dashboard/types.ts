@@ -1,4 +1,10 @@
-export type DashboardWidgetId = 'route' | 'requirements' | 'reset-horizon' | 'route-graph' | 'content-health';
+export type DashboardWidgetId =
+	| 'route'
+	| 'requirements'
+	| 'reset-horizon'
+	| 'route-graph'
+	| 'activity-analytics'
+	| 'content-health';
 
 export type DashboardDataSourceKind = 'live-snapshot' | 'local-history' | 'external-feed' | 'unavailable';
 
