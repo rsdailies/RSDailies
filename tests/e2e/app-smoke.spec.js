@@ -180,7 +180,7 @@ test('command center exposes a live route queue and generated loadout checklist'
 		center.getByText('Use the checkbox at the far right to mark a task complete.', { exact: true }),
 	).toBeVisible();
 	await center.getByRole('button', { name: 'Customize dashboard widgets' }).click();
-	const menu = page.getByRole('menu');
+	const menu = page.getByRole('dialog', { name: 'Dashboard widgets' });
 	await menu.getByRole('checkbox', { name: 'Reset horizon (advanced)' }).check();
 	await menu.getByRole('checkbox', { name: 'Content integrity (advanced)' }).check();
 	await menu.getByRole('checkbox', { name: 'Run flow (advanced)' }).check();
@@ -201,7 +201,7 @@ test('dashboard widgets can be hidden, persisted, and restored without changing 
 	const customize = center.getByRole('button', { name: 'Customize dashboard widgets' });
 	await customize.click();
 
-	const menu = page.getByRole('menu');
+	const menu = page.getByRole('dialog', { name: 'Dashboard widgets' });
 	await expect(menu).toBeVisible();
 	await menu.getByRole('checkbox', { name: 'Stage requirements' }).uncheck();
 	await expect(center.getByRole('heading', { name: 'Stage requirements' })).toHaveCount(0);
@@ -212,7 +212,10 @@ test('dashboard widgets can be hidden, persisted, and restored without changing 
 
 	await openInsights(page);
 	await page.locator('.ds-command-center').getByRole('button', { name: 'Customize dashboard widgets' }).click();
-	await page.getByRole('menu').getByRole('button', { name: 'Reset dashboard layout' }).click();
+	await page
+		.getByRole('dialog', { name: 'Dashboard widgets' })
+		.getByRole('button', { name: 'Reset dashboard layout' })
+		.click();
 	await expect(page.locator('.ds-command-center').getByRole('heading', { name: 'Stage requirements' })).toBeVisible();
 });
 
@@ -223,7 +226,7 @@ test('dashboard presets persist their arrangement and stay within mobile geometr
 
 	const center = page.locator('.ds-command-center');
 	await center.getByRole('button', { name: 'Customize dashboard widgets' }).click();
-	const menu = page.getByRole('menu');
+	const menu = page.getByRole('dialog', { name: 'Dashboard widgets' });
 	for (const preset of ['command', 'timer-loop', 'ironman', 'market', 'minimal']) {
 		await menu.getByLabel('Workspace preset').selectOption(preset);
 		const geometry = await page.evaluate(() => ({
@@ -244,7 +247,10 @@ test('dashboard presets persist their arrangement and stay within mobile geometr
 	);
 
 	await center.getByRole('button', { name: 'Customize dashboard widgets' }).click();
-	await page.getByRole('menu').getByRole('button', { name: 'Reset dashboard layout' }).click();
+	await page
+		.getByRole('dialog', { name: 'Dashboard widgets' })
+		.getByRole('button', { name: 'Reset dashboard layout' })
+		.click();
 });
 
 test('dashboard checklist actions persist and canonical pages have no mobile overflow or duplicate ids', async ({
@@ -769,6 +775,7 @@ test('profile lifecycle isolates tracker state across profiles', async ({ page }
 		.locator('.profile-row', { hasText: 'alt-profile' })
 		.getByRole('button', { name: 'Delete alt-profile profile' })
 		.click();
+	await page.getByRole('dialog', { name: 'Delete profile' }).getByRole('button', { name: 'Delete profile' }).click();
 	await expect(page.locator('#profile-name')).toHaveText('default');
 	await expect(page.getByRole('button', { name: 'alt-profile', exact: true })).toHaveCount(0);
 });

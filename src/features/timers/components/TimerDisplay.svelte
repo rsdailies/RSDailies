@@ -72,6 +72,9 @@ function togglePause(event: MouseEvent) {
 		color: inherit;
 		font: inherit;
 		font-size: 0.9em;
+		min-height: 24px;
+		min-width: 24px;
+		box-sizing: border-box;
 		cursor: pointer;
 	}
 </style>

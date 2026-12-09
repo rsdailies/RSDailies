@@ -15,7 +15,7 @@ import {
 type StoragePayload = Storage | null;
 const MAX_IMPORT_TOKEN_LENGTH = 500_000;
 const MAX_IMPORT_ENTRIES = 5_000;
-const MAX_PROFILE_NAME_LENGTH = 64;
+export const MAX_PROFILE_NAME_LENGTH = 64;
 
 let currentProfileName = 'default';
 let currentProfilePrefix = createProfilePrefix('default');
@@ -65,13 +65,16 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
 }
 
-function isSafeProfileName(value: unknown): value is string {
-	return (
-		typeof value === 'string' &&
-		value.trim().length > 0 &&
-		value.trim().length <= MAX_PROFILE_NAME_LENGTH &&
-		!value.includes(':')
-	);
+export function normalizeProfileName(value: unknown): string | null {
+	if (typeof value !== 'string') return null;
+	const normalized = value.trim();
+	if (!normalized || normalized.length > MAX_PROFILE_NAME_LENGTH) return null;
+	if (normalized.includes(':') || /[\u0000-\u001F\u007F]/u.test(normalized)) return null;
+	return normalized;
+}
+
+export function isSafeProfileName(value: unknown): value is string {
+	return normalizeProfileName(value) !== null;
 }
 
 type ValidImportPayload = Record<string, unknown> & {
@@ -116,7 +119,7 @@ export function initStorageService(initialProfileName?: string, customStorage: S
 }
 
 export function setActiveProfile(profileName: string, persistGlobal = true) {
-	currentProfileName = String(profileName || 'default').trim() || 'default';
+	currentProfileName = normalizeProfileName(profileName) || 'default';
 	currentProfilePrefix = createProfilePrefix(currentProfileName);
 
 	const profiles = new Set(getAllProfilesGlobal());
@@ -136,7 +139,7 @@ export function getActiveProfile() {
 }
 
 export function getActiveProfileGlobal() {
-	return loadGlobal(ACTIVE_PROFILE_KEY, 'default');
+	return normalizeProfileName(loadGlobal(ACTIVE_PROFILE_KEY, 'default')) || 'default';
 }
 
 export function getProfilePrefix() {
@@ -181,22 +184,28 @@ export function remove(key: string) {
 
 export function getAllProfilesGlobal(): string[] {
 	const profiles = loadGlobal<string[]>(GLOBAL_PROFILES_KEY, ['default']);
-	return Array.isArray(profiles) && profiles.length > 0 ? profiles : ['default'];
+	if (!Array.isArray(profiles)) return ['default'];
+	const normalized = profiles
+		.map((profile) => normalizeProfileName(profile))
+		.filter((profile): profile is string => profile !== null);
+	return Array.from(new Set(['default', ...normalized]));
 }
 
 export function saveAllProfilesGlobal(profileList: string[]) {
 	const unique = Array.from(
 		new Set(
-			(Array.isArray(profileList) ? profileList : []).map((profile) => String(profile || '').trim()).filter(Boolean),
+			(Array.isArray(profileList) ? profileList : [])
+				.map((profile) => normalizeProfileName(profile))
+				.filter((profile): profile is string => profile !== null),
 		),
 	);
-	saveGlobal(GLOBAL_PROFILES_KEY, unique.length > 0 ? unique : ['default']);
+	saveGlobal(GLOBAL_PROFILES_KEY, Array.from(new Set(['default', ...unique])));
 }
 
 export function deleteProfile(profileName: string) {
 	if (!storageBackend) return;
 
-	const target = String(profileName || '').trim();
+	const target = normalizeProfileName(profileName) || '';
 	if (!target || target === 'default') return;
 
 	const prefix = createProfilePrefix(target);

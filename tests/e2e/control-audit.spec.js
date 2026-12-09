@@ -56,6 +56,31 @@ for (const route of routes) {
 	});
 }
 
+test('control audit: pointer controls meet the 24px minimum target size', async ({ page }) => {
+	for (const route of routes) {
+		await page.goto(route);
+		await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
+		const undersized = await page.evaluate(() =>
+			[...document.querySelectorAll('button, summary, select, input[type="checkbox"], input[type="radio"]')]
+				.filter((element) => {
+					const rect = element.getBoundingClientRect();
+					const styles = getComputedStyle(element);
+					return rect.width > 0 && rect.height > 0 && styles.display !== 'none' && styles.visibility !== 'hidden';
+				})
+				.map((element) => {
+					const rect = element.getBoundingClientRect();
+					return {
+						name: element.getAttribute('aria-label') || element.textContent?.trim().replace(/\s+/g, ' ') || element.id,
+						width: Math.round(rect.width * 100) / 100,
+						height: Math.round(rect.height * 100) / 100,
+					};
+				})
+				.filter(({ width, height }) => width < 24 || height < 24),
+		);
+		expect(undersized, `${route} has pointer controls below 24px`).toEqual([]);
+	}
+});
+
 test('control audit: dashboard widget menu exposes reversible actions', async ({ page }) => {
 	await page.goto('/osrs/tasks');
 	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
@@ -63,7 +88,7 @@ test('control audit: dashboard widget menu exposes reversible actions', async ({
 
 	const center = page.locator('.ds-command-center');
 	await center.getByRole('button', { name: 'Customize dashboard widgets' }).click();
-	const menu = page.getByRole('menu');
+	const menu = page.getByRole('dialog', { name: 'Dashboard widgets' });
 	await expect(menu).toBeVisible();
 	await expect(menu.getByRole('checkbox', { name: 'Next best route' })).toBeVisible();
 	await expect(menu.getByRole('checkbox', { name: 'Stage requirements' })).toBeVisible();
@@ -85,6 +110,7 @@ test('control audit: More Resources is game-specific, safe, and closes cleanly',
 		['/osrs/tasks', 'OSRS resources', 'Old School RuneScape Wiki'],
 	]) {
 		await page.goto(route);
+		await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
 		const trigger = page.getByRole('button', { name: 'More Resources' });
 		for (const navigationTrigger of [
 			page.getByRole('button', { name: 'More Resources' }),
@@ -161,7 +187,7 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 	await expect(center.locator('.ds-sparkline svg')).toHaveAttribute('aria-label', /Current activity snapshot/);
 
 	await center.getByRole('button', { name: 'Customize dashboard widgets' }).click();
-	const menu = page.getByRole('menu');
+	const menu = page.getByRole('dialog', { name: 'Dashboard widgets' });
 	await menu.getByRole('checkbox', { name: 'Reset horizon (advanced)' }).check();
 	await menu.getByRole('checkbox', { name: 'Run flow (advanced)' }).check();
 	await menu.getByRole('checkbox', { name: 'Activity analytics (advanced)' }).check();
@@ -247,4 +273,37 @@ test('control audit: profile and settings controls expose novice-safe labels', a
 	await expect(page.getByLabel('Split Dailies')).toBeVisible();
 	await expect(page.getByLabel('Reset timezone')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+});
+
+test('control audit: profile deletion is reversible until explicitly confirmed', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
+
+	const profileName = 'audit-profile';
+	const profileTrigger = page.getByRole('button', { name: /Profiles/i });
+	await profileTrigger.click();
+	await expect(profileTrigger).toHaveAttribute('aria-haspopup', 'dialog');
+	await page.getByLabel('New profile name').fill('unsafe:name');
+	await page.getByRole('button', { name: 'Create profile' }).click();
+	await expect(page.getByRole('alert')).toContainText('without a colon');
+	await page.getByLabel('New profile name').fill(profileName);
+	await page.getByRole('button', { name: 'Create profile' }).click();
+	await profileTrigger.click();
+
+	const profileButton = page.getByRole('button', { name: profileName, exact: true });
+	await expect(profileButton).toHaveAttribute('aria-pressed', 'true');
+	const deleteButton = page.getByRole('button', { name: `Delete ${profileName} profile` });
+	await deleteButton.click();
+
+	const dialog = page.getByRole('dialog', { name: 'Delete profile' });
+	await expect(dialog).toBeVisible();
+	await expect(dialog).toContainText(`Delete “${profileName}”?`);
+	await dialog.getByRole('button', { name: 'Cancel' }).click();
+	await expect(dialog).toBeHidden();
+	await expect(page.getByRole('button', { name: profileName, exact: true })).toBeVisible();
+
+	await page.getByRole('button', { name: `Delete ${profileName} profile` }).click();
+	await page.getByRole('dialog', { name: 'Delete profile' }).getByRole('button', { name: 'Delete profile' }).click();
+	await expect(page.getByRole('button', { name: profileName, exact: true })).toHaveCount(0);
+	await expect(profileTrigger).toContainText('default');
 });

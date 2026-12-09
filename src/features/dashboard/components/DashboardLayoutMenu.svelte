@@ -38,6 +38,7 @@ function applyPreset(event: Event) {
 		variant="secondary"
 		size="sm"
 		ariaLabel="Customize dashboard widgets"
+		ariaHaspopup="dialog"
 		ariaExpanded={open}
 		onclick={() => (open = !open)}
 	>
@@ -49,9 +50,11 @@ function applyPreset(event: Event) {
 		align="end"
 		anchor={anchor}
 		onDismiss={() => (open = false)}
+		role="dialog"
+		labelledBy="dashboard-widget-menu-title"
 		panelClass="dashboard-layout-menu"
 	>
-		<div class="ds-menu-header">Dashboard widgets</div>
+		<div id="dashboard-widget-menu-title" class="ds-menu-header">Dashboard widgets</div>
 		<div class="dashboard-preset-picker">
 			<label for="dashboard-workspace-preset">Workspace preset</label>
 			<select id="dashboard-workspace-preset" value={selectedPreset} onchange={applyPreset}>

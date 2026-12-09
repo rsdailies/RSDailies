@@ -7,9 +7,10 @@ import {
 	deleteProfile,
 	getActiveProfile,
 	getAllProfilesGlobal,
+	normalizeProfileName,
 	setActiveProfile,
 } from '@shared/storage/storage-service';
-import { AppButton, AppPanel } from '@shared/ui';
+import { AppButton, AppPanel, ConfirmDialog } from '@shared/ui';
 import { onMount } from 'svelte';
 
 let { isOpen, onToggle } = $props();
@@ -17,6 +18,8 @@ let { isOpen, onToggle } = $props();
 let profiles = $state(getAllProfilesGlobal());
 let activeProfile = $state(getActiveProfile());
 let newProfileName = $state('');
+let profileToDelete = $state<string | null>(null);
+let profileNameError = $state('');
 
 function closeAndRestoreFocus() {
 	onToggle?.();
@@ -54,8 +57,12 @@ function handleSelect(name: string) {
 
 function handleAdd(event: SubmitEvent) {
 	event.preventDefault();
-	const name = newProfileName.trim();
-	if (!name) return;
+	const name = normalizeProfileName(newProfileName);
+	if (!name) {
+		profileNameError = 'Use 1–64 characters without a colon or control characters.';
+		return;
+	}
+	profileNameError = '';
 	setActiveProfile(name);
 	newProfileName = '';
 	refresh();
@@ -64,12 +71,19 @@ function handleAdd(event: SubmitEvent) {
 	closeAndRestoreFocus();
 }
 
-function handleRemove(event: MouseEvent, name: string) {
+function requestRemove(event: MouseEvent, name: string) {
 	event.stopPropagation();
+	profileToDelete = name;
+}
+
+function confirmRemove() {
+	const name = profileToDelete;
+	if (!name) return;
 	deleteProfile(name);
 	refresh();
 	settingsStore.reload();
 	void tracker.refreshActiveProfile();
+	profileToDelete = null;
 }
 </script>
 
@@ -81,6 +95,7 @@ function handleRemove(event: MouseEvent, name: string) {
 		title="Profiles"
 		aria-expanded={isOpen}
 		aria-controls="profile-control"
+		aria-haspopup="dialog"
 		onclick={onToggle}
 	>
 		<span id="profile-name">{activeProfile}</span>&#128100;<span class="ds-expand-label">&nbsp;Profiles</span>
@@ -92,7 +107,13 @@ function handleRemove(event: MouseEvent, name: string) {
 			<ul id="profile-list">
 				{#each profiles as profile}
 					<li class="profile-row">
-						<button type="button" class="profile-link" class:active={profile === activeProfile} onclick={() => handleSelect(profile)}>
+						<button
+							type="button"
+							class="profile-link"
+							class:active={profile === activeProfile}
+							aria-pressed={profile === activeProfile}
+							onclick={() => handleSelect(profile)}
+						>
 							{profile}
 						</button>
 						{#if profile !== 'default'}
@@ -102,7 +123,7 @@ function handleRemove(event: MouseEvent, name: string) {
 								className="profile-delete"
 								ariaLabel={`Delete ${profile} profile`}
 								title={`Delete ${profile} profile`}
-								onclick={(e) => handleRemove(e, profile)}
+								onclick={(e) => requestRemove(e, profile)}
 							>
 								&times;
 							</AppButton>
@@ -113,10 +134,31 @@ function handleRemove(event: MouseEvent, name: string) {
 			<form id="profile-form" onsubmit={handleAdd}>
 				<div class="profile-form-row">
 					<label class="visually-hidden" for="new-profile-name">New profile name</label>
-					<input id="new-profile-name" type="text" class="ds-field" placeholder="New Profile" bind:value={newProfileName} required />
+					<input
+						id="new-profile-name"
+						type="text"
+						class="ds-field"
+						placeholder="New Profile"
+						maxlength="64"
+						autocomplete="off"
+						aria-invalid={profileNameError ? 'true' : undefined}
+						aria-describedby={profileNameError ? 'profile-name-error' : undefined}
+						bind:value={newProfileName}
+						required
+					/>
 					<AppButton type="submit" variant="primary" ariaLabel="Create profile">+</AppButton>
 				</div>
+				{#if profileNameError}<small id="profile-name-error" class="settings-help" role="alert">{profileNameError}</small>{/if}
 			</form>
 		</AppPanel>
 	{/if}
 </li>
+
+<ConfirmDialog
+	isOpen={profileToDelete !== null}
+	title="Delete profile"
+	message={profileToDelete ? `Delete “${profileToDelete}”? This removes its local tracker state.` : ''}
+	confirmLabel="Delete profile"
+	onClose={() => (profileToDelete = null)}
+	onConfirm={confirmRemove}
+/>

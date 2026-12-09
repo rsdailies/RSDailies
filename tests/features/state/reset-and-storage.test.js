@@ -27,6 +27,54 @@ test('storage service isolates profile keys and export tokens', () => {
 	assert.ok(StorageService.buildExportToken().length > 10);
 });
 
+test('profile names are normalized at the storage namespace boundary', () => {
+	const storage = initMemoryProfile();
+
+	assert.equal(StorageService.normalizeProfileName('  main account  '), 'main account');
+	assert.equal(StorageService.normalizeProfileName('unsafe:name'), null);
+	assert.equal(StorageService.normalizeProfileName('unsafe\nname'), null);
+	assert.equal(StorageService.normalizeProfileName(''), null);
+	assert.equal(StorageService.normalizeProfileName('x'.repeat(64)), 'x'.repeat(64));
+	assert.equal(StorageService.normalizeProfileName('x'.repeat(65)), null);
+
+	StorageService.setActiveProfile('unsafe:name');
+	assert.equal(StorageService.getActiveProfile(), 'default');
+	assert.deepEqual(StorageService.getAllProfilesGlobal(), ['default']);
+	assert.equal(storage.getItem('rsdailies:unsafe:name:settings'), null);
+});
+
+test('profile lists always retain default and remove unsafe entries', () => {
+	const storage = initMemoryProfile();
+	storage.setItem('rsdailies:profiles', JSON.stringify(['valid', 'unsafe:name', '  trimmed  ', 'valid']));
+
+	assert.deepEqual(StorageService.getAllProfilesGlobal(), ['default', 'valid', 'trimmed']);
+});
+
+test('deleting a profile clears owned keys and falls back to default', () => {
+	const storage = initMemoryProfile();
+	StorageService.setActiveProfile('alternate');
+	StorageService.save('settings', { densityMode: 'comfortable' });
+	StorageService.save('customTasks', [{ id: 'owned-task' }]);
+
+	StorageService.deleteProfile('alternate');
+
+	assert.equal(StorageService.getActiveProfile(), 'default');
+	assert.equal(StorageService.getActiveProfileGlobal(), 'default');
+	assert.deepEqual(StorageService.getAllProfilesGlobal(), ['default']);
+	assert.equal(storage.getItem('rsdailies:alternate:settings'), null);
+	assert.equal(storage.getItem('rsdailies:alternate:customTasks'), null);
+});
+
+test('default profile cannot be deleted', () => {
+	initMemoryProfile();
+	StorageService.save('settings', { keep: true });
+
+	StorageService.deleteProfile('default');
+
+	assert.deepEqual(StorageService.getAllProfilesGlobal(), ['default']);
+	assert.deepEqual(StorageService.load('settings', null), { keep: true });
+});
+
 test('import export preserves unicode-safe payloads and restores the source profile', () => {
 	initMemoryProfile();
 	StorageService.save('note', { label: 'RuneScape ✓', detail: 'Vis Wax' });

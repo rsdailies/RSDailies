@@ -57,6 +57,7 @@ function handleToggle(event: MouseEvent) {
 		title="Settings"
 		aria-expanded={isOpen}
 		aria-controls="settings-control"
+		aria-haspopup="dialog"
 		onclick={handleToggle}
 	>
 		&#9881;<span class="ds-expand-label">&nbsp;Settings</span>
@@ -127,7 +128,7 @@ function handleToggle(event: MouseEvent) {
 
 			<div class="settings-actions">
 				<AppButton id="save-settings-button" variant="primary" size="sm" onclick={handleSave}>Save</AppButton>
-				{#if message}<span>{message}</span>{/if}
+				{#if message}<span role="status" aria-live="polite" aria-atomic="true">{message}</span>{/if}
 			</div>
 		</AppPanel>
 	{/if}

@@ -737,6 +737,8 @@ div.table_container[data-hide="hide"] .section-panel-controls .section-panel-exp
 	font: inherit;
 	font-size: 0.74rem;
 	line-height: 1.05rem;
+	min-height: 24px;
+	box-sizing: border-box;
 	cursor: pointer;
 }
 

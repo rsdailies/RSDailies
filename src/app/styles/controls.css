@@ -132,6 +132,11 @@
 	background: color-mix(in srgb, var(--ds-panel) 84%, transparent);
 }
 
+details > summary {
+	min-height: 24px;
+	box-sizing: border-box;
+}
+
 .ds-disclosure summary {
 	cursor: pointer;
 	padding: 0.45rem 0.6rem;

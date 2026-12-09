@@ -435,20 +435,20 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 
 ## 28. Profiles, settings, import, and sync
 
-- [ ] 346 Verify default profile always exists.
-- [ ] 347 Verify profile names are normalized.
-- [ ] 348 Verify profile names reject unsafe separators.
-- [ ] 349 Verify profile names respect length limits.
-- [ ] 350 Verify creating a profile switches to it.
+- [x] 346 Verify default profile always exists.
+- [x] 347 Verify profile names are normalized.
+- [x] 348 Verify profile names reject unsafe separators.
+- [x] 349 Verify profile names respect length limits.
+- [x] 350 Verify creating a profile switches to it.
 - [ ] 351 Verify creating a profile preserves the previous profile.
 - [ ] 352 Verify switching profiles reloads completions.
 - [ ] 353 Verify switching profiles reloads hidden rows.
 - [ ] 354 Verify switching profiles reloads pins.
 - [ ] 355 Verify switching profiles reloads columns.
 - [ ] 356 Verify switching profiles reloads settings.
-- [ ] 357 Verify deleting a profile selects a safe fallback.
-- [ ] 358 Verify deleting default is impossible.
-- [ ] 359 Verify profile deletion clears all owned keys.
+- [x] 357 Verify deleting a profile selects a safe fallback.
+- [x] 358 Verify deleting default is impossible.
+- [x] 359 Verify profile deletion clears all owned keys.
 - [ ] 360 Verify import previews the target profile.
 - [ ] 361 Verify import previews entry counts.
 - [ ] 362 Verify import rejects malformed payloads.
@@ -588,7 +588,7 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [ ] 481 Verify focus returns to the invoking control.
 - [ ] 482 Verify keyboard tab order follows visual order.
 - [ ] 483 Verify Escape behavior is consistent across surfaces.
-- [ ] 484 Verify pointer targets meet minimum size.
+- [x] 484 Verify pointer targets meet minimum size.
 - [ ] 485 Verify long tasks remain under the budget.
 - [ ] 486 Verify layout shift remains under the budget.
 - [ ] 487 Verify route payload remains under the budget.

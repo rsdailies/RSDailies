@@ -10,6 +10,7 @@ let {
 	panelClass = '',
 	id = '',
 	anchor = null,
+	role = 'menu',
 	labelledBy = '',
 	onDismiss = undefined,
 	children,
@@ -21,6 +22,7 @@ let {
 	panelClass?: string;
 	id?: string;
 	anchor?: HTMLElement | null;
+	role?: string;
 	labelledBy?: string;
 	onDismiss?: () => void;
 	children?: import('svelte').Snippet;
@@ -114,7 +116,7 @@ $effect(() => {
 			<AppPanel
 				id={id}
 				variant="menu"
-				role="menu"
+				role={role}
 				labelledBy={labelledBy}
 				className={`${align === 'end' ? 'ds-menu-end' : ''} ${portal ? 'ds-menu-portal' : ''} ${panelClass}`.trim()}
 			>

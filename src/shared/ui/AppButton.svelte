@@ -12,6 +12,7 @@ let {
 	disabled = false,
 	element = $bindable<HTMLButtonElement | null>(null),
 	ariaExpanded,
+	ariaHaspopup,
 	ariaPressed,
 	ariaControls = '',
 	ariaLabel = '',
@@ -30,6 +31,7 @@ let {
 	disabled?: boolean;
 	element?: HTMLButtonElement | null;
 	ariaExpanded?: boolean;
+	ariaHaspopup?: boolean | 'dialog' | 'menu' | 'listbox' | 'tree' | 'grid';
 	ariaPressed?: boolean;
 	ariaControls?: string;
 	ariaLabel?: string;
@@ -61,6 +63,7 @@ const classValue = $derived(
 	{title}
 	{disabled}
 	aria-expanded={ariaExpanded}
+	aria-haspopup={ariaHaspopup || undefined}
 	aria-pressed={ariaPressed}
 	aria-controls={ariaControls || undefined}
 	aria-label={ariaLabel || undefined}
