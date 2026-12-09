@@ -169,7 +169,7 @@ const groupCountdown = $derived.by(() => {
               wiki={task.wiki}
               pinned={isPinned(section.id, task.id)}
               hidden={isHidden(section.id, task.id)}
-              onPin={() => tracker.togglePin(section.id, task.id)}
+              onPin={() => tracker.togglePin(section.id, task.id, task.name)}
               onHide={() => tracker.hide(section.id, task.id, task.name)}
             />
 				{/if}

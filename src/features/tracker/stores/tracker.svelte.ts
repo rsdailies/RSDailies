@@ -273,6 +273,7 @@ class TrackerFacade {
 			this.pins.toggle(sectionKey, taskId);
 		}
 		this.undoState = { sectionKey, taskId, wasPinned };
+		this.announce(`${_taskName || 'Task'} hidden. Use Undo to restore it.`);
 		if (typeof window !== 'undefined') {
 			if (this.undoTimer !== null) window.clearTimeout(this.undoTimer);
 			this.undoTimer = window.setTimeout(() => {
@@ -292,6 +293,7 @@ class TrackerFacade {
 			this.pins.toggle(pending.sectionKey, pending.taskId);
 		}
 		this.undoState = null;
+		this.announce('Task restored.');
 		if (typeof window !== 'undefined' && this.undoTimer !== null) {
 			window.clearTimeout(this.undoTimer);
 			this.undoTimer = null;
@@ -302,6 +304,7 @@ class TrackerFacade {
 	restore(sectionKey: string, taskId: string) {
 		this.hidden.restore(sectionKey, taskId);
 		recordActivityEvent({ kind: 'restore', sectionId: sectionKey, taskId });
+		this.announce('Task restored.');
 		this.syncToServer();
 	}
 
@@ -327,10 +330,11 @@ class TrackerFacade {
 		this.syncToServer();
 	}
 
-	togglePin(sectionKey: string, taskId: string) {
+	togglePin(sectionKey: string, taskId: string, taskName = '') {
 		const nextPinned = !this.pins.map[`${sectionKey}::${taskId}`];
 		this.pins.toggle(sectionKey, taskId);
 		recordActivityEvent({ kind: nextPinned ? 'pin' : 'unpin', sectionId: sectionKey, taskId });
+		this.announce(`${taskName || 'Task'} ${nextPinned ? 'pinned to Overview' : 'removed from Overview'}.`);
 		this.syncToServer();
 	}
 

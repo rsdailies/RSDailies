@@ -148,6 +148,10 @@ test('command center exposes a live route queue and generated loadout checklist'
 	await expect(center.getByText('Stage requirements')).toBeVisible();
 	await expect(center.getByRole('heading', { name: 'Reset horizon' })).toHaveCount(0);
 	await expect(center.getByRole('heading', { name: 'Run flow' })).toHaveCount(0);
+	await center.getByText('How to use this page', { exact: true }).click();
+	await expect(
+		center.getByText('Use the checkbox at the far right to mark a task complete.', { exact: true }),
+	).toBeVisible();
 	await center.getByRole('button', { name: 'Customize dashboard widgets' }).click();
 	const menu = page.getByRole('menu');
 	await menu.getByRole('checkbox', { name: 'Reset horizon (advanced)' }).check();
@@ -727,10 +731,12 @@ test('pinned and hidden row state survives a reload', async ({ page }) => {
 	await taskRow(page, 'daily-challenge')
 		.getByRole('button', { name: /Pin to overview/i })
 		.click();
+	await expect(page.locator('[aria-live="polite"]')).toHaveText('Daily Challenge pinned to Overview.');
 	await hoverRow(page, 'jack-of-trades');
 	await taskRow(page, 'jack-of-trades')
 		.getByRole('button', { name: /Hide task/i })
 		.click();
+	await expect(page.locator('[aria-live="polite"]')).toHaveText('Jack of Trades hidden. Use Undo to restore it.');
 
 	await expect(page.locator('#overview-table tr[data-task-id="daily-challenge"]')).toBeVisible();
 	await expect(taskRow(page, 'jack-of-trades')).toHaveCount(0);

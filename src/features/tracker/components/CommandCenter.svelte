@@ -132,6 +132,15 @@ function isVisible(item: RoutePlanItem) {
 				<span><strong>{completionRate}%</strong><small>{hasHistory ? '30d complete' : 'snapshot'}</small></span>
 			</div>
 		</div>
+		<details class="ds-command-guide">
+			<summary>How to use this page</summary>
+			<ul>
+				<li>Use the checkbox at the far right to mark a task complete.</li>
+				<li>Use Pin to keep an important task in your Overview.</li>
+				<li>Timed rows have an explicit Start timer button; Pause and Clear appear after starting.</li>
+				<li>Use Customize only when you want extra charts or dashboard widgets.</li>
+			</ul>
+		</details>
 	</div>
 
 	<div class="ds-command-kpis" aria-label="Run summary">
@@ -160,7 +169,7 @@ function isVisible(item: RoutePlanItem) {
 							</div>
 							<div class="ds-route-actions">
 								<button type="button" class="ds-route-action" onclick={() => tracker.toggleComplete(item.sectionId, item.taskId, item.name)}>{item.completed ? 'Undo' : 'Done'}</button>
-								<button type="button" class="ds-route-action ds-route-action-muted" onclick={() => tracker.togglePin(item.sectionId, item.taskId)}>{item.pinned ? 'Pinned' : 'Pin'}</button>
+								<button type="button" class="ds-route-action ds-route-action-muted" onclick={() => tracker.togglePin(item.sectionId, item.taskId, item.name)}>{item.pinned ? 'Pinned' : 'Pin'}</button>
 							</div>
 						</li>
 					{/each}
@@ -270,6 +279,26 @@ function isVisible(item: RoutePlanItem) {
 		margin: 0.35rem 0 0;
 		color: var(--ds-muted);
 		font-size: 0.86rem;
+	}
+
+	.ds-command-guide {
+		max-width: 42rem;
+		margin-top: 0.55rem;
+		color: #b8c7d5;
+		font-size: 0.78rem;
+	}
+
+	.ds-command-guide summary {
+		width: fit-content;
+		color: #c9ddf0;
+		cursor: pointer;
+	}
+
+	.ds-command-guide ul {
+		display: grid;
+		gap: 0.2rem;
+		margin: 0.45rem 0 0;
+		padding-left: 1.1rem;
 	}
 
 	.ds-command-signal {

@@ -33,7 +33,7 @@ function handleToggle() {
 	tracker.toggleComplete(sectionKey, id, name);
 }
 function handlePin() {
-	tracker.togglePin(sectionKey, id);
+	tracker.togglePin(sectionKey, id, name);
 }
 function handleHide() {
 	tracker.hide(sectionKey, id, name);
