@@ -82,14 +82,13 @@ const isCollapsed = $derived(tracker.isCollapsedBlock('overview'));
 			/>
 
 			<tbody class="activity_body">
-				<tr class="overview-info-row">
-					<td colspan="3" class="overview-info-cell">
-						<div class="overview-note">Pinned tasks appear here for quick access across all tracker pages.</div>
-						<div class="overview-divider" aria-hidden="true"></div>
-					</td>
-				</tr>
-
 				{#if pinnedTasks.length > 0}
+					<tr class="overview-info-row">
+						<td colspan="3" class="overview-info-cell">
+							<div class="overview-note">Pinned tasks appear here for quick access across all tracker pages.</div>
+							<div class="overview-divider" aria-hidden="true"></div>
+						</td>
+					</tr>
 					{#each groupedPinnedTasks as group (group.sectionKey)}
 						<TrackerHeader
 							type="subgroup"

@@ -54,7 +54,7 @@ function handleHide() {
 		/>
 	{/if}
 	{#if hasColumn('activity_col_notes')}
-			<RowNotes {id} {note} {detailLines} {requirements} {activityTier} {accountState} {timerId} {cooldownMinutes} {completed} {sectionKey} onToggle={handleToggle} colspan={notesColspan} />
+			<RowNotes {id} taskName={name} {note} {detailLines} {requirements} {activityTier} {accountState} {timerId} {cooldownMinutes} {completed} {sectionKey} colspan={notesColspan} />
 	{/if}
 	{#if hasColumn('activity_col_status')}
 		<RowStatus {completed} onToggle={handleToggle} ariaLabel={`${completed ? 'Mark task incomplete' : 'Mark task complete'}: ${name}`} />

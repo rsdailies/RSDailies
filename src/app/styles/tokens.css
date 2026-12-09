@@ -34,8 +34,9 @@
 	--ds-row-complete-hover: rgba(16, 39, 0, 0.5);
 	--ds-row-incomplete: rgba(108, 49, 58, 0.34);
 	--ds-row-incomplete-hover: rgba(127, 62, 72, 0.42);
-	--ds-row-incomplete-solid: #34232b;
-	--ds-row-incomplete-solid-hover: #422832;
+	--ds-row-incomplete-solid: #252b33;
+	--ds-row-incomplete-solid-hover: #2d3742;
+	--ds-row-incomplete-accent: #5c748a;
 	--ds-row-hidden: rgba(74, 58, 8, 0.4);
 	--ds-row-hidden-hover: rgba(56, 44, 6, 0.5);
 

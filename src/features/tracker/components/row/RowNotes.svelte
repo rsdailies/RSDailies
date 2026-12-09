@@ -2,7 +2,7 @@
 import type { TaskRequirement } from '@entities/task/types';
 import { usePenguinStore } from '@features/penguins/stores/penguin.svelte';
 import { settingsStore } from '@features/settings';
-import { TimerDisplay, clearTimer, startTimer } from '@features/timers';
+import { TimerDisplay, clearTimer, getTimers, startTimer } from '@features/timers';
 import { load, save } from '@shared/storage/storage-service';
 import { nextDailyBoundary, nextMonthlyBoundary, nextWeeklyBoundary } from '@shared/time/boundaries';
 import { formatDurationMs } from '@shared/time/formatters';
@@ -10,6 +10,7 @@ import { timeStore } from '@shared/time/time-store';
 
 let {
 	id,
+	taskName = '',
 	note,
 	detailLines = [],
 	requirements = [] as TaskRequirement[],
@@ -19,13 +20,18 @@ let {
 	cooldownMinutes,
 	completed,
 	sectionKey = '',
-	onToggle,
 	colspan = 1,
 } = $props();
 
 const penguins = usePenguinStore();
 const displayNote = $derived(penguins.getLiveNote(id, note));
 const activeTimerId = $derived(timerId || (cooldownMinutes ? id : ''));
+let timerRevision = $state(0);
+const timerEntry = $derived.by(() => {
+	timerRevision;
+	$timeStore;
+	return activeTimerId ? getTimers({ load })[activeTimerId] : undefined;
+});
 const activitySummary = $derived(
 	[activityTier ? `Priority: ${activityTier}` : '', accountState ? `Account: ${accountState}` : '']
 		.filter(Boolean)
@@ -51,38 +57,24 @@ const formattedCountdown = $derived.by(() => {
 	return formatDurationMs(diff);
 });
 
-function handleClick(e: MouseEvent) {
-	if (activeTimerId) {
-		e.stopPropagation();
-		const timers = load('timers', {});
-		if (timers[activeTimerId]) {
-			clearTimer(activeTimerId, { load, save });
-		} else {
-			startTimer({ id: activeTimerId, cooldownMinutes }, { load, save });
-		}
-		return;
+function startTimerForTask(event: MouseEvent) {
+	event.stopPropagation();
+	if (!activeTimerId || timerEntry) return;
+	if (startTimer({ id: activeTimerId, name: taskName, cooldownMinutes }, { load, save })) {
+		timerRevision += 1;
 	}
+}
 
-	if (typeof onToggle === 'function') {
-		(onToggle as () => void)();
+function clearTimerForTask(event: MouseEvent) {
+	event.stopPropagation();
+	if (!activeTimerId || !timerEntry) return;
+	if (clearTimer(activeTimerId, { load, save })) {
+		timerRevision += 1;
 	}
 }
 </script>
 
-<td
-	class="activity_notes"
-	{colspan}
-	onclick={handleClick}
-	onkeydown={(event) => {
-		if (event.key === 'Enter' || event.key === ' ') {
-			event.preventDefault();
-			handleClick(event as unknown as MouseEvent);
-		}
-	}}
-	role="button"
-	tabindex="0"
-	aria-label="Toggle task or timer"
->
+<td class="activity_notes" {colspan}>
 	<div class="notes-container">
 		{#if displayNote}
 			<span class="note-text">{displayNote}</span>
@@ -102,8 +94,15 @@ function handleClick(e: MouseEvent) {
 			<span class="detail-line activity-metadata">{activitySummary}</span>
 		{/if}
 
-		{#if activeTimerId}
+		{#if activeTimerId && !timerEntry}
+			<button type="button" class="ds-timer-start-control" onclick={startTimerForTask}>
+				Start timer
+			</button>
+		{:else if activeTimerId}
 			<TimerDisplay id={activeTimerId} />
+			<button type="button" class="ds-timer-clear-control" onclick={clearTimerForTask}>
+				Clear timer
+			</button>
 		{/if}
 
 		{#if completed && !activeTimerId}

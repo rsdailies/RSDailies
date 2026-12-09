@@ -15,9 +15,9 @@ let anchor = $state<HTMLButtonElement | null>(null);
 const labels: Record<DashboardWidgetId, string> = {
 	route: 'Next best route',
 	requirements: 'Stage requirements',
-	'reset-horizon': 'Reset horizon',
-	'route-graph': 'Run flow',
-	'content-health': 'Content integrity',
+	'reset-horizon': 'Reset horizon (advanced)',
+	'route-graph': 'Run flow (advanced)',
+	'content-health': 'Content integrity (advanced)',
 };
 </script>
 

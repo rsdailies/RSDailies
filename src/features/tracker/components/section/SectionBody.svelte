@@ -182,15 +182,7 @@ const groupCountdown = $derived.by(() => {
 			{/if}
 
 			{#if columns.includes("penguin_col_notes")}
-			<td
-              class="activity_notes"
-              onclick={() => tracker.toggleComplete(section.id, task.id, task.name)}
-              onkeydown={(e) =>
-                e.key === "Enter" &&
-                tracker.toggleComplete(section.id, task.id, task.name)}
-              role="button"
-              tabindex="0"
-            >
+			<td class="activity_notes">
               <div class="notes-container">
                 {#if liveTask}
                   {@const parts = [liveTask.disguise, liveTask.location].filter(
@@ -205,15 +197,7 @@ const groupCountdown = $derived.by(() => {
 			{/if}
 
 			{#if columns.includes("penguin_col_warning")}
-			<td
-              class="activity_warning"
-              onclick={() => tracker.toggleComplete(section.id, task.id, task.name)}
-              onkeydown={(e) =>
-                e.key === "Enter" &&
-                tracker.toggleComplete(section.id, task.id, task.name)}
-              role="button"
-              tabindex="0"
-            >
+			<td class="activity_warning">
               <div
                 class="warning-container"
                 style="display: flex; flex-direction: column; gap: 2px;"

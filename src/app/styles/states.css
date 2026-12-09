@@ -99,7 +99,7 @@ div.table_container[data-show-hidden="true"] .activity_table tr[data-completed="
 .activity_table tr[data-completed="idle"] .activity_notes,
 .activity_table tr[data-completed="idle"] .activity_status {
 	background-color: var(--ds-row-incomplete-solid);
-	box-shadow: inset 0 0 0 9999px var(--ds-row-incomplete-solid);
+	box-shadow: inset 3px 0 0 var(--ds-row-incomplete-accent), inset 0 0 0 9999px var(--ds-row-incomplete-solid);
 }
 
 .activity_table tr:hover[data-completed="false"] .activity_notes,
@@ -107,5 +107,5 @@ div.table_container[data-show-hidden="true"] .activity_table tr[data-completed="
 .activity_table tr:hover[data-completed="idle"] .activity_notes,
 .activity_table tr:hover[data-completed="idle"] .activity_status {
 	background-color: var(--ds-row-incomplete-solid-hover);
-	box-shadow: inset 0 0 0 9999px var(--ds-row-incomplete-solid-hover);
+	box-shadow: inset 3px 0 0 var(--ds-row-incomplete-accent), inset 0 0 0 9999px var(--ds-row-incomplete-solid-hover);
 }

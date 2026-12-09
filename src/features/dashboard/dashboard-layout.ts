@@ -12,9 +12,15 @@ export const DEFAULT_DASHBOARD_LAYOUT: DashboardLayout = {
 	visible: {
 		route: true,
 		requirements: true,
-		'reset-horizon': true,
-		'route-graph': true,
-		'content-health': true,
+		// The route queue is the novice entry point. Clock diagnostics remain
+		// available from Customize instead of pushing the actual task list below
+		// several layers of dashboard instrumentation.
+		'reset-horizon': false,
+		// The graph is useful for advanced planning, but it is not a good first-run
+		// surface. Keep it available through Customize without making the default
+		// dashboard feel like a systems diagram.
+		'route-graph': false,
+		'content-health': false,
 	},
 };
 
@@ -39,11 +45,11 @@ export function normalizeDashboardLayout(value: unknown): DashboardLayout {
 		version: 1,
 		order,
 		visible: {
-			route: candidate.visible?.route !== false,
-			requirements: candidate.visible?.requirements !== false,
-			'reset-horizon': candidate.visible?.['reset-horizon'] !== false,
-			'route-graph': candidate.visible?.['route-graph'] !== false,
-			'content-health': candidate.visible?.['content-health'] !== false,
+			route: candidate.visible?.route ?? DEFAULT_DASHBOARD_LAYOUT.visible.route,
+			requirements: candidate.visible?.requirements ?? DEFAULT_DASHBOARD_LAYOUT.visible.requirements,
+			'reset-horizon': candidate.visible?.['reset-horizon'] ?? DEFAULT_DASHBOARD_LAYOUT.visible['reset-horizon'],
+			'route-graph': candidate.visible?.['route-graph'] ?? DEFAULT_DASHBOARD_LAYOUT.visible['route-graph'],
+			'content-health': candidate.visible?.['content-health'] ?? DEFAULT_DASHBOARD_LAYOUT.visible['content-health'],
 		},
 	};
 }

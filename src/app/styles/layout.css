@@ -687,7 +687,73 @@ div.table_container[data-hide="hide"] .section-panel-controls .section-panel-exp
 	color: var(--ds-muted-2);
 	font-size: 0.85rem;
 	position: relative;
+	cursor: default;
+}
+
+.activity_table td.activity_notes .notes-container {
+	display: grid;
+	gap: 0.12rem;
+	min-width: 0;
+}
+
+.activity_table td.activity_notes .note-text,
+.activity_table td.activity_notes .detail-line {
+	display: block;
+	min-width: 0;
+}
+
+.activity_table td.activity_notes .detail-line {
+	color: #b8c4d0;
+	font-size: 0.78rem;
+	line-height: 1.05rem;
+}
+
+.activity_table td.activity_notes .detail-line.duration,
+.activity_table td.activity_notes .activity_duration_note {
+	color: var(--ds-duration-note);
+}
+
+.activity_table td.activity_notes .detail-line.requirement {
+	color: #c7b9d8;
+}
+
+.activity_table td.activity_notes .activity-metadata {
+	color: #91a1b2;
+	font-size: 0.72rem;
+}
+
+.activity_table td.activity_notes .ds-timer-start-control,
+.activity_table td.activity_notes .ds-timer-clear-control {
+	width: fit-content;
+	margin-top: 0.18rem;
+	border: 1px solid rgba(143, 170, 196, 0.42);
+	border-radius: 4px;
+	padding: 0.16rem 0.46rem;
+	background: rgba(72, 95, 122, 0.22);
+	color: #d8e3ee;
+	font: inherit;
+	font-size: 0.74rem;
+	line-height: 1.05rem;
 	cursor: pointer;
+}
+
+.activity_table td.activity_notes .ds-timer-start-control:hover,
+.activity_table td.activity_notes .ds-timer-start-control:focus-visible {
+	border-color: #8fabc4;
+	background: rgba(72, 95, 122, 0.42);
+}
+
+.activity_table td.activity_notes .ds-timer-clear-control {
+	margin-left: 0.35rem;
+	border-color: rgba(184, 196, 208, 0.28);
+	background: transparent;
+	color: #aebdca;
+}
+
+.activity_table td.activity_notes .ds-timer-clear-control:hover,
+.activity_table td.activity_notes .ds-timer-clear-control:focus-visible {
+	border-color: #b8c4d0;
+	color: #eef4f8;
 }
 
 .activity_table td.activity_points {
@@ -1047,6 +1113,12 @@ div.table_container[data-hide="hide"] .section-panel-controls .section-panel-exp
 .activity_table tbody tr.custom-task-row td,
 .activity_table tbody tr.penguin-row td {
 	border: none !important;
+}
+
+.activity_table tbody tr.ds-task-row td,
+.activity_table tbody tr.custom-task-row td,
+.activity_table tbody tr.penguin-row td {
+	border-bottom: 1px solid rgba(255, 255, 255, 0.055) !important;
 }
 
 /* Custom col tag styling for penguin table group */

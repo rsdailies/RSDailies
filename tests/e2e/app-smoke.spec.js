@@ -146,6 +146,13 @@ test('command center exposes a live route queue and generated loadout checklist'
 	await expect(center.getByRole('heading', { name: 'Recommended route' })).toBeVisible();
 	await expect(center.locator('.ds-route-item')).not.toHaveCount(0);
 	await expect(center.getByText('Stage requirements')).toBeVisible();
+	await expect(center.getByRole('heading', { name: 'Reset horizon' })).toHaveCount(0);
+	await expect(center.getByRole('heading', { name: 'Run flow' })).toHaveCount(0);
+	await center.getByRole('button', { name: 'Customize dashboard widgets' }).click();
+	const menu = page.getByRole('menu');
+	await menu.getByRole('checkbox', { name: 'Reset horizon (advanced)' }).check();
+	await menu.getByRole('checkbox', { name: 'Content integrity (advanced)' }).check();
+	await menu.getByRole('checkbox', { name: 'Run flow (advanced)' }).check();
 	await expect(center.getByRole('heading', { name: 'Reset horizon' })).toBeVisible();
 	await expect(center.getByText('Rolling timers', { exact: true })).toBeVisible();
 	await expect(center.getByRole('heading', { name: 'Run flow' })).toBeVisible();
@@ -535,12 +542,31 @@ test('speedy growth persists beyond a reload', async ({ page }) => {
 test('farming timers can pause and resume without clearing progress', async ({ page }) => {
 	await page.goto('/rs3/timers');
 	const row = taskRow(page, 'timers::herb-falador');
-	await row.getByRole('button', { name: 'Toggle task or timer' }).click();
+	await row.getByRole('button', { name: 'Start timer' }).click();
 	await expect(row.getByRole('button', { name: 'Pause timer' })).toBeVisible();
 	await row.getByRole('button', { name: 'Pause timer' }).click();
 	await expect(row.getByRole('button', { name: 'Resume timer' })).toBeVisible();
 	await row.getByRole('button', { name: 'Resume timer' }).click();
 	await expect(row.getByRole('button', { name: 'Pause timer' })).toBeVisible();
+	await row.getByRole('button', { name: 'Clear timer' }).click();
+	await expect(row.getByRole('button', { name: 'Start timer' })).toBeVisible();
+});
+
+test('task descriptions are informational and do not toggle completion', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	const row = taskRow(page, 'daily-challenge');
+	await expect(row).toHaveAttribute('data-completed', 'false');
+	await row.locator('td.activity_notes').click();
+	await expect(row).toHaveAttribute('data-completed', 'false');
+});
+
+test('penguin notes and warnings are informational; the status control owns completion', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	const row = page.locator('tr.penguin-row').first();
+	await expect(row).toBeVisible();
+	await expect(row.locator('td.activity_notes')).not.toHaveAttribute('role', 'button');
+	await expect(row.locator('td.activity_warning')).not.toHaveAttribute('role', 'button');
+	await expect(row.getByRole('button', { name: /Mark task complete|Mark task incomplete/ })).toBeVisible();
 });
 
 test('tracker pages share the same header and row action framework', async ({ page }) => {
@@ -606,10 +632,10 @@ test('canonical tracker pages keep first-column labels left aligned', async ({ p
 test('overview reset menu renders above lower sections without clipping', async ({ page }) => {
 	await page.goto('/rs3/tasks');
 
-	const trigger = page.locator('#overview .section-panel-reset-button');
+	const trigger = page.locator('#overview-table .section-panel-reset-button');
 	await trigger.click();
 
-	const menu = page.locator('.tracker-header-menu').last();
+	const menu = page.getByRole('menu').last();
 	await expect(menu).toBeVisible();
 
 	const menuBox = await menu.boundingBox();

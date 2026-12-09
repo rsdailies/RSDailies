@@ -44,7 +44,7 @@
 }
 
 #overview-root .overview-empty-cell {
-	padding: 12px 14px 14px !important;
+	padding: 7px 14px 9px !important;
 	background: #2f353d;
 }
 
@@ -63,7 +63,7 @@
 }
 
 #overview-root .overview-empty-message {
-	min-height: 38px;
+	min-height: 28px;
 	display: flex;
 	align-items: center;
 	justify-content: center;
