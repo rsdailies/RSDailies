@@ -46,7 +46,7 @@ Acceptance: the route graph and its list fallback produce identical ordering and
 - [x] Add a current reset-load breakdown by rolling, daily, weekly, monthly, and mixed cadence with an explicit live-snapshot source.
 - Add row-level sparklines for completion latency, timer cycle regularity, and reset misses.
 - Add a stacked reset-load chart showing open work by cadence and account-state availability.
-- Add an anomaly view for repeated missed resets, clock drift, and content freshness changes.
+- [x] Add an anomaly view for repeated catch-up resets, clock drift, and content freshness changes; each signal shows its evidence and severity.
 - Add keyboard-focus data points and a visible data table for every interactive visualization.
 
 The renderer should start with semantic HTML plus SVG for small, bounded datasets. Canvas is appropriate only for dense repeated microcharts after accessibility and performance gates exist. WCAG non-text contrast and SVG accessibility guidance remain release requirements:

@@ -150,6 +150,28 @@ function percent(value: number, total: number) {
 			</tbody>
 		</table>
 	</section>
+
+	<section class="ds-anomaly-review" aria-labelledby="anomaly-review-heading">
+		<div class="ds-anomaly-review-heading">
+			<div>
+				<h4 id="anomaly-review-heading">Signal review</h4>
+				<p>Evidence-based checks for timing, content freshness, and automatic reset catch-up.</p>
+			</div>
+			<span>{selected.analytics.anomalies.length} signal{selected.analytics.anomalies.length === 1 ? '' : 's'}</span>
+		</div>
+		<ul class="ds-anomaly-list" aria-label="Dashboard anomaly signals">
+			{#each selected.analytics.anomalies as anomaly (anomaly.id)}
+				<li class:ds-anomaly-warning={anomaly.severity === 'warning'} class="ds-anomaly-item">
+					<div class="ds-anomaly-item-heading">
+						<strong>{anomaly.title}</strong>
+						<span>{anomaly.severity === 'warning' ? 'Review' : 'Info'}</span>
+					</div>
+					<p>{anomaly.summary}</p>
+					<small>{anomaly.evidence}</small>
+				</li>
+			{/each}
+		</ul>
+	</section>
 </section>
 
 <style>
@@ -191,6 +213,22 @@ function percent(value: number, total: number) {
 	.ds-reset-load-track { position: relative; height: 0.55rem; overflow: hidden; border-radius: 999px; background: rgba(129, 164, 196, 0.14); }
 	.ds-reset-load-track span { display: block; width: var(--load-width); height: 100%; border-radius: inherit; background: linear-gradient(90deg, rgba(77, 147, 222, 0.75), rgba(137, 217, 155, 0.8)); }
 	.ds-reset-load-table { margin-top: 0.7rem; }
+	.ds-anomaly-review { margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid rgba(255, 255, 255, 0.08); }
+	.ds-anomaly-review-heading, .ds-anomaly-item-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; }
+	.ds-anomaly-review-heading h4 { margin: 0; color: #f4f8fc; font-size: 0.92rem; }
+	.ds-anomaly-review-heading p { margin: 0.3rem 0 0; color: var(--ds-muted); font-size: 0.75rem; }
+	.ds-anomaly-review-heading > span { flex: 0 0 auto; color: #8295a7; font-size: 0.7rem; }
+	.ds-anomaly-list { display: grid; gap: 0.45rem; margin: 0.65rem 0 0; padding: 0; list-style: none; }
+	.ds-anomaly-item { padding: 0.6rem 0.65rem; border: 1px solid rgba(137, 217, 155, 0.22); border-radius: 6px; background: rgba(137, 217, 155, 0.045); }
+	.ds-anomaly-item.ds-anomaly-warning { border-color: rgba(240, 173, 78, 0.38); background: rgba(240, 173, 78, 0.08); }
+	.ds-anomaly-item-heading strong { color: #d9f3df; font-size: 0.76rem; }
+	.ds-anomaly-warning .ds-anomaly-item-heading strong { color: #ffe2ae; }
+	.ds-anomaly-item-heading span { flex: 0 0 auto; color: #9ccaa5; font-size: 0.65rem; font-weight: 800; text-transform: uppercase; }
+	.ds-anomaly-warning .ds-anomaly-item-heading span { color: #ffc86e; }
+	.ds-anomaly-item p { margin: 0.25rem 0 0; color: #b8cdbd; font-size: 0.73rem; line-height: 1.4; }
+	.ds-anomaly-warning .ds-anomaly-item p { color: #e5cda5; }
+	.ds-anomaly-item small { display: block; margin-top: 0.28rem; color: #829b88; font-size: 0.67rem; }
+	.ds-anomaly-warning .ds-anomaly-item small { color: #b9a27a; }
 	@media (max-width: 720px) { .ds-analytics-header { align-items: stretch; flex-direction: column; gap: 0.55rem; } .ds-analytics-controls { align-self: flex-start; } .ds-analytics-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	@media (max-width: 520px) { .ds-analytics-widget { padding: 0.7rem; } .ds-reset-load-row { grid-template-columns: 1fr; gap: 0.25rem; } .ds-reset-load-label { justify-content: flex-start; } .ds-reset-load-label span { margin-left: auto; } .ds-analytics-chart svg { height: 8rem; } }
 </style>

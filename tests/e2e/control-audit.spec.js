@@ -102,6 +102,8 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 	);
 	const analytics = center.locator('.ds-analytics-widget');
 	await expect(analytics.getByText('No local activity history in this window.')).toBeVisible();
+	await expect(analytics.getByRole('heading', { name: 'Signal review' })).toBeVisible();
+	await expect(analytics.getByText('No active anomaly signals')).toBeVisible();
 	await expect(analytics.getByRole('button', { name: 'Show the last 7 days' })).toBeVisible();
 	await analytics.getByRole('button', { name: 'Show the last 7 days' }).click();
 	await expect(analytics.getByText('7-day window', { exact: true })).toBeVisible();

@@ -1,3 +1,4 @@
+import { recordActivityEvent } from '../../shared/observability/activity-events.ts';
 import { StorageKeyBuilder } from '../../shared/storage/keys-builder.ts';
 import { currentDailyBoundary, currentMonthlyBoundary, currentWeeklyBoundary } from '../../shared/time/boundaries.ts';
 import { recordResetHistory } from './reset-history.ts';
@@ -62,6 +63,7 @@ export function checkAutoReset({ load, save, removeKey }: { load?: LoadFn; save?
 
 	write(StorageKeyBuilder.lastVisit(), now);
 	if (changed) {
+		recordActivityEvent({ kind: 'reset', source: 'system' }, { load, save });
 		recordResetHistory(
 			{
 				at: now,

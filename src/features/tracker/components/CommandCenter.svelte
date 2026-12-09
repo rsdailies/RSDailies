@@ -25,6 +25,7 @@ import { tracker } from '@features/tracker/stores/tracker.svelte';
 import { listActivityEvents } from '@shared/observability/activity-events';
 import { StorageKeyBuilder } from '@shared/storage/keys-builder';
 import { load, save } from '@shared/storage/storage-service';
+import { clockDiagnosticsStore } from '@shared/time/clock-diagnostics-store';
 import { formatDurationMs } from '@shared/time/formatters';
 import { timeStore } from '@shared/time/time-store';
 import AppSparkline from '@shared/ui/AppSparkline.svelte';
@@ -51,6 +52,7 @@ let widgetLayout = $state<DashboardLayout>(
 	normalizeDashboardLayout(load(StorageKeyBuilder.dashboardLayout(), DEFAULT_DASHBOARD_LAYOUT)),
 );
 const now = $derived($timeStore);
+const clockSignal = $derived($clockDiagnosticsStore);
 const sectionModels = $derived(allSections.map((entry) => entry.data));
 const visibleSectionIds = $derived(new Set(sections.map((entry) => entry.data.id)));
 const snapshot = $derived.by(() =>
@@ -76,7 +78,12 @@ const dashboardQueries = $derived.by(() => {
 	return Object.fromEntries(
 		DASHBOARD_HISTORY_WINDOWS.map((days) => [
 			days,
-			queryDashboard(querySnapshot, activityEvents, { now: new Date(now), days }),
+			queryDashboard(querySnapshot, activityEvents, {
+				now: new Date(now),
+				days,
+				clock: clockSignal,
+				contentChangeCount: contentDiff.length,
+			}),
 		]),
 	) as DashboardQueryMap;
 });

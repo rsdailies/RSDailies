@@ -73,3 +73,35 @@ test('dashboard analytics reports windowed activity and current reset load separ
 	assert.equal(result.analytics.cadenceLoad[1].openCount, 1);
 	assert.equal(result.analytics.cadenceLoad[2].openCount, 0);
 });
+
+test('dashboard analytics exposes only evidence-backed anomaly signals', () => {
+	const result = queryDashboard(snapshot, [], {
+		now: NOW,
+		days: 7,
+		clock: { clockShiftDetected: true, shiftMs: -180000 },
+		contentChangeCount: 2,
+	});
+
+	assert.deepEqual(
+		result.analytics.anomalies.map((anomaly) => [anomaly.id, anomaly.severity]),
+		[
+			['clock-drift', 'warning'],
+			['content-freshness', 'warning'],
+		],
+	);
+	assert.match(result.analytics.anomalies[0].evidence, /backward/);
+});
+
+test('dashboard analytics identifies repeated automatic catch-up resets', () => {
+	const result = queryDashboard(
+		snapshot,
+		[
+			{ id: 'reset-1', kind: 'reset', at: Date.parse('2026-12-08T08:00:00.000Z'), source: 'system' },
+			{ id: 'reset-2', kind: 'reset', at: Date.parse('2026-12-09T08:00:00.000Z'), source: 'system' },
+		],
+		{ now: NOW, days: 7 },
+	);
+
+	assert.equal(result.analytics.anomalies[0].id, 'catch-up-reset');
+	assert.equal(result.analytics.anomalies[0].severity, 'warning');
+});

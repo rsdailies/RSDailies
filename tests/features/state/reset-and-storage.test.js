@@ -105,4 +105,8 @@ test('auto reset clears custom daily completions exactly once after a missed bou
 	assert.equal(resetHistory.length, 1);
 	assert.deepEqual(resetHistory[0].frequencies, ['daily', 'rolling', 'weekly']);
 	assert.equal(resetHistory[0].timezone, 'UTC');
+	const activityEvents = StorageService.load(StorageKeyBuilder.activityEvents(), []);
+	assert.equal(activityEvents.length, 1);
+	assert.equal(activityEvents[0].kind, 'reset');
+	assert.equal(activityEvents[0].source, 'system');
 });

@@ -4,6 +4,7 @@ import {
 	type ActivityHistoryBucket,
 	buildActivityHistory,
 } from '../../../shared/observability/activity-events.ts';
+import { type DashboardAnomaly, buildDashboardAnomalies } from './dashboard-anomalies.ts';
 
 export const DASHBOARD_HISTORY_WINDOWS = [7, 30, 90] as const;
 export type DashboardHistoryWindow = (typeof DASHBOARD_HISTORY_WINDOWS)[number];
@@ -23,6 +24,11 @@ export type DashboardQuerySnapshot = {
 	items?: Array<{ resetFrequency: string; completed: boolean }>;
 };
 
+export type DashboardClockSignal = {
+	clockShiftDetected: boolean;
+	shiftMs: number;
+};
+
 export type DashboardAnalytics = {
 	days: DashboardHistoryWindow;
 	hasHistory: boolean;
@@ -33,6 +39,7 @@ export type DashboardAnalytics = {
 	activeDays: number;
 	recordedCompletionShare: number | null;
 	cadenceLoad: DashboardCadenceLoad[];
+	anomalies: DashboardAnomaly[];
 };
 
 export type DashboardQueryResult = {
@@ -95,7 +102,12 @@ function buildCadenceLoad(items: DashboardQuerySnapshot['items'] = []) {
 export function queryDashboard(
 	snapshot: DashboardQuerySnapshot,
 	events: ActivityEvent[],
-	options: { now?: Date; days?: DashboardHistoryWindow } = {},
+	options: {
+		now?: Date;
+		days?: DashboardHistoryWindow;
+		clock?: DashboardClockSignal;
+		contentChangeCount?: number;
+	} = {},
 ): DashboardQueryResult {
 	const now = options.now || new Date();
 	const days = options.days || 30;
@@ -119,6 +131,7 @@ export function queryDashboard(
 	];
 	const asOf = now.getTime();
 	const activeDays = new Set(meaningfulEvents.map((event) => eventDateKey(event.at))).size;
+	const systemResetCount = windowEvents.filter((event) => event.kind === 'reset' && event.source === 'system').length;
 
 	return {
 		completionRate,
@@ -139,6 +152,12 @@ export function queryDashboard(
 			activeDays,
 			recordedCompletionShare: outcomeCount > 0 ? Math.round((completedEvents / outcomeCount) * 100) : null,
 			cadenceLoad: buildCadenceLoad(snapshot.items),
+			anomalies: buildDashboardAnomalies({
+				clockShiftDetected: options.clock?.clockShiftDetected,
+				shiftMs: options.clock?.shiftMs,
+				contentChangeCount: options.contentChangeCount,
+				systemResetCount,
+			}),
 		},
 	};
 }
