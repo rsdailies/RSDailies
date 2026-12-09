@@ -65,6 +65,7 @@ async function collectUnresolvedImports(relativeTarget) {
 			!specifier ||
 			specifier.startsWith('.') ||
 			specifier.startsWith('/') ||
+			specifier.startsWith('node:') ||
 			allowedAliasPrefixes.some((prefix) => specifier.startsWith(prefix)) ||
 			builtinSpecifiers.has(specifier) ||
 			allowedVirtualImports.has(specifier)
