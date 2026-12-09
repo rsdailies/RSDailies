@@ -140,6 +140,27 @@ test('control audit: disabled preset save explains how to enable it', async ({ p
 	await expect(save).toBeEnabled();
 });
 
+test('control audit: modal focus remains inside the owning dialog', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	const trigger = page.getByRole('button', { name: 'Import / Export' });
+	await trigger.click();
+	const dialog = page.getByRole('dialog', { name: 'Import / Export' });
+	await expect(dialog).toBeVisible();
+	await expect(page.locator('#token-modal .ds-modal-close')).toBeFocused();
+
+	await page.keyboard.press('Shift+Tab');
+	await expect(dialog).toContainText('Transfer your tracker state between devices.');
+	await expect(dialog.evaluate((element) => element.contains(document.activeElement))).resolves.toBe(true);
+
+	for (let index = 0; index < 8; index += 1) await page.keyboard.press('Tab');
+	const focusInsideDialog = await dialog.evaluate((element) => element.contains(document.activeElement));
+	expect(focusInsideDialog).toBe(true);
+
+	await page.keyboard.press('Escape');
+	await expect(dialog).toBeHidden();
+	await expect(trigger).toBeFocused();
+});
+
 test('control audit: dashboard widget menu exposes reversible actions', async ({ page }) => {
 	await page.goto('/osrs/tasks');
 	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');

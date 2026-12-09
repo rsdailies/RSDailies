@@ -11,6 +11,8 @@ export interface CustomTask {
 	alertDaysBeforeReset?: number;
 	cooldownMinutes?: number;
 }
+
+export const CUSTOM_TASKS_CHANGED_EVENT = 'dailyscape:custom-tasks-changed';
 function uuid() {
 	return typeof crypto !== 'undefined' && 'randomUUID' in crypto
 		? crypto.randomUUID()
@@ -41,6 +43,7 @@ export function getCustomTasks(game: string | null = null) {
 }
 export function saveCustomTasks(tasks: CustomTask[]) {
 	StorageService.save(StorageKeyBuilder.customTasks(), tasks);
+	if (typeof window !== 'undefined') window.dispatchEvent(new CustomEvent(CUSTOM_TASKS_CHANGED_EVENT));
 	return tasks;
 }
 export function upsertCustomTask(task: Partial<CustomTask>) {

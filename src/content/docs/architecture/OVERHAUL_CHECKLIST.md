@@ -319,21 +319,21 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [x] 242 Verify every loading control prevents duplicate submission.
 - [ ] 243 Verify every failed action leaves recoverable state.
 - [ ] 244 Verify every action has a keyboard path.
-- [ ] 245 Verify every action is represented in the control coverage report.
+- [x] 245 Verify every action is represented in the control coverage report.
 
 ## 24. Row and task actions
 
-- [ ] 246 Verify a task name link opens the correct wiki target.
-- [ ] 247 Verify a missing wiki target renders as plain text.
+- [x] 246 Verify a task name link opens the correct wiki target.
+- [x] 247 Verify a missing wiki target renders as plain text.
 - [ ] 248 Verify long task names do not cover row controls.
 - [ ] 249 Verify long notes do not cover the completion control.
-- [ ] 250 Verify pin toggling is idempotent.
-- [ ] 251 Verify pin state is announced to assistive technology.
-- [ ] 252 Verify unpinning removes the matching overview entry.
+- [x] 250 Verify pin toggling is idempotent.
+- [x] 251 Verify pin state is announced to assistive technology.
+- [x] 252 Verify unpinning removes the matching overview entry.
 - [ ] 253 Verify hiding removes the row without deleting completion data.
-- [ ] 254 Verify hidden rows can be restored individually.
+- [x] 254 Verify hidden rows can be restored individually.
 - [ ] 255 Verify hidden rows can be restored in bulk.
-- [ ] 256 Verify undo restores the exact prior pin state.
+- [x] 256 Verify undo restores the exact prior pin state.
 - [ ] 257 Verify undo expires predictably.
 - [ ] 258 Verify completion toggling is independent from notes.
 - [ ] 259 Verify completion toggling is independent from wiki navigation.
@@ -342,10 +342,10 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [ ] 262 Verify completion state is profile-scoped.
 - [ ] 263 Verify row controls use the current live penguin name.
 - [ ] 264 Verify row controls use the current live penguin note.
-- [ ] 265 Verify custom-task delete removes only the selected task.
-- [ ] 266 Verify custom-task delete removes associated timer state.
-- [ ] 267 Verify custom-task delete removes associated pin state.
-- [ ] 268 Verify custom-task delete removes associated hidden state.
+- [x] 265 Verify custom-task delete removes only the selected task.
+- [x] 266 Verify custom-task delete removes associated timer state.
+- [x] 267 Verify custom-task delete removes associated pin state.
+- [x] 268 Verify custom-task delete removes associated hidden state.
 - [ ] 269 Verify community task actions remain namespaced.
 - [ ] 270 Verify row actions remain usable in forced-colors mode.
 

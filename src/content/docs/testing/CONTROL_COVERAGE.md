@@ -23,7 +23,7 @@ The tracker is intentionally built from shared controls, so coverage is tracked 
 - Profiles: create, switch, delete, active-profile isolation, import/export boundaries.
 - Settings: density, completed-task visibility, split-table preferences, reset timezone, notification preference.
 - Tracker rows: completion, pin, hide, undo, wiki link, explicit timer start/pause/resume.
-- Personal workspace: validated custom-task creation, cadence/timer fields, profile-local persistence, and deletion.
+- Personal workspace: validated custom-task creation, cadence/timer fields, profile-local persistence, Overview pinning, hidden-task restoration, and deletion cleanup for completion, hidden, pin, timer, and cooldown state.
 - Sections: collapse, reset confirmation, countdown, daily/weekly split, monthly view.
 - Table controls: visibility, order, width, saved presets, reset-to-default.
 - Command center: reset-aware queue, why-next explanations, pin-to-route transition, generated requirement checklist, activity pulse with explicit source/time labels, selectable activity analytics with no-history and table fallback states, reset horizon, route flow, content-integrity state, and reversible widget layout controls.
@@ -47,7 +47,7 @@ The inventory also opens and captures the shared resource menu, profile surface,
 
 The built-route audit catches missing server-rendered route markers. Playwright remains the authority for hydrated interaction behavior; unit tests cover state transitions and storage migrations. New controls must be added to this matrix and to the appropriate browser assertion before they are considered complete.
 
-The rendered control audit in `tests/e2e/control-audit.spec.js` opens the advanced drawers and checks every visible button, link, input, textarea, select, and disclosure for a usable accessible name and a real link target. It also verifies the widget dialog, profile creation label and validation, explicit profile deletion confirmation, settings labels, reversible widget actions, and 24px pointer targets on all five canonical routes.
+The rendered control audit in `tests/e2e/control-audit.spec.js` opens the advanced drawers and checks every visible button, link, input, textarea, select, and disclosure for a usable accessible name and a real link target. It also verifies the widget dialog, profile creation label and validation, explicit profile deletion confirmation, settings labels, reversible widget actions, modal focus containment/restoration, and 24px pointer targets on all five canonical routes.
 
 `tests/e2e/accessibility.spec.js` additionally runs critical axe checks against both game dashboards after opening the dashboard and extensions drawers, widget dialog, custom-task modal, resource menu, profile/settings dialogs, column dialog, and task-actions dialog. Link-only resource surfaces retain `role="menu"`/`menuitem`; mixed-control popovers use labelled dialog semantics so axe does not report invalid menu children.
 

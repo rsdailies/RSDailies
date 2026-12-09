@@ -571,9 +571,52 @@ test('custom task editor creates a repeating timer row and supports deletion', a
 	await expect(row).toContainText('OSRS Route Check');
 	await expect(row).toContainText('Repeating timer: 45m');
 	await row.hover();
+	await row.getByRole('button', { name: /Pin to overview/i }).click();
+	await expect(page.locator('#overview-table tr[data-task-id^="custom-osrs-route-check-"]')).toContainText(
+		'OSRS Route Check',
+	);
+	await row.getByRole('button', { name: /Start timer for OSRS Route Check/i }).click();
+	await expect(row.getByRole('button', { name: 'Clear timer for OSRS Route Check' })).toBeVisible();
 	await row.getByRole('button', { name: 'Delete custom task' }).click();
 	await page.getByRole('dialog', { name: 'Delete custom task' }).getByRole('button', { name: 'Delete task' }).click();
 	await expect(row).toHaveCount(0);
+	await expect(page.locator('#overview-table tr[data-task-id^="custom-osrs-route-check-"]')).toHaveCount(0);
+	const storedState = await page.evaluate(() => ({
+		pins: JSON.parse(localStorage.getItem('rsdailies:default:overviewPins') || '{}'),
+		timers: JSON.parse(localStorage.getItem('rsdailies:default:timers') || '{}'),
+	}));
+	expect(Object.keys(storedState.pins).some((key) => key.startsWith('custom::'))).toBe(false);
+	expect(Object.keys(storedState.timers).some((key) => key.startsWith('custom-osrs-route-check-'))).toBe(false);
+});
+
+test('hidden custom tasks provide an explicit restore path', async ({ page }) => {
+	await page.goto('/osrs/tasks');
+	await openExtensions(page);
+	await page.getByRole('button', { name: 'Add task', exact: true }).click();
+	await page.locator('#custom-task-name').fill('Hidden OSRS Reminder');
+	await page
+		.getByRole('dialog', { name: 'Add custom task' })
+		.getByRole('button', { name: 'Add task', exact: true })
+		.click();
+
+	const row = page.locator('tr[data-task-id^="custom-hidden-osrs-reminder-"]');
+	await expect(row.locator('a')).toHaveCount(0);
+	await row.hover();
+	await row.getByRole('button', { name: /Hide task/i }).click();
+	await expect(row).toHaveCount(0);
+	const hidden = page.locator('.custom-tasks-hidden');
+	await expect(hidden).toContainText('Hidden OSRS Reminder');
+	await hidden.getByRole('button', { name: 'Restore' }).click();
+	await expect(row).toBeVisible();
+	await row.hover();
+	await row.getByRole('button', { name: /Hide task/i }).click();
+	await page.locator('.custom-tasks-hidden').getByRole('button', { name: 'Delete' }).click();
+	await page.getByRole('dialog', { name: 'Delete custom task' }).getByRole('button', { name: 'Delete task' }).click();
+	await expect(page.locator('.custom-tasks-hidden')).toHaveCount(0);
+	const hiddenState = await page.evaluate(() =>
+		JSON.parse(localStorage.getItem('rsdailies:default:hiddenRows:custom') || '{}'),
+	);
+	expect(Object.keys(hiddenState)).toHaveLength(0);
 });
 
 test('completed-task and overview settings control rendered visibility', async ({ page }) => {
@@ -897,6 +940,30 @@ test('hiding a row offers an undo action', async ({ page }) => {
 	await expect(page.getByRole('row', { name: /Dailies .*1 hidden/ })).toBeVisible();
 	await page.getByRole('status').getByRole('button', { name: 'Undo' }).click();
 	await expect(taskRow(page, 'jack-of-trades')).toHaveCount(1);
+});
+
+test('pin toggling is idempotent and hide undo restores the prior pin state', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	await hoverRow(page, 'daily-challenge');
+	const row = page.locator('#rs3daily-table tr[data-task-id="daily-challenge"]');
+	const wikiLink = row.getByRole('link', { name: 'Daily Challenge' });
+	await expect(wikiLink).toHaveAttribute('href', 'https://runescape.wiki/w/Challenge_System');
+	await expect(wikiLink).toHaveAttribute('target', '_blank');
+	await expect(wikiLink).toHaveAttribute('rel', /noopener/);
+
+	await row.getByRole('button', { name: /Pin to overview/i }).click();
+	await expect(page.locator('#overview-table tr[data-task-id="daily-challenge"]')).toHaveCount(1);
+	await row.getByRole('button', { name: /Unpin from overview/i }).click();
+	await expect(page.locator('#overview-table tr[data-task-id="daily-challenge"]')).toHaveCount(0);
+
+	await row.getByRole('button', { name: /Pin to overview/i }).click();
+	await row.getByRole('button', { name: /Hide task/i }).click();
+	await expect(row).toHaveCount(0);
+	await page.getByRole('status').getByRole('button', { name: 'Undo' }).click();
+	await expect(row).toBeVisible();
+	await row.hover();
+	await expect(row.getByRole('button', { name: /Unpin from overview/i })).toBeVisible();
+	await expect(page.locator('#overview-table tr[data-task-id="daily-challenge"]')).toHaveCount(1);
 });
 
 test('disabled server sync is surfaced in the UI and API', async ({ page, request }) => {

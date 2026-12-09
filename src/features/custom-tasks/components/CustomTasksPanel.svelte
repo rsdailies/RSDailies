@@ -1,6 +1,9 @@
 <script lang="ts">
+import { clearCooldown } from '@features/cooldowns/cooldown-service';
+import { clearTimer } from '@features/timers';
 import TaskRow from '@features/tracker/components/TaskRow.svelte';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
+import { load, save } from '@shared/storage/storage-service';
 import { AppButton, AppEmptyState, ConfirmDialog } from '@shared/ui';
 import { onMount } from 'svelte';
 import { type CustomTask, getCustomTasks, removeCustomTask } from '../custom-task-state';
@@ -10,6 +13,7 @@ let { game = 'rs3' } = $props<{ game?: 'rs3' | 'osrs' }>();
 let tasks = $state<CustomTask[]>([]);
 let isModalOpen = $state(false);
 let taskToDelete = $state<CustomTask | null>(null);
+const hiddenTasks = $derived(tasks.filter((task) => tracker.hiddenRows.custom?.[task.id]));
 
 function refresh() {
 	tasks = getCustomTasks(game);
@@ -17,8 +21,11 @@ function refresh() {
 
 function deleteTask(task: CustomTask) {
 	removeCustomTask(task.id);
-	tracker.clearGroupCompletions('custom', [task.id]);
-	tracker.restore('custom', task.id);
+	if (tracker.completed.custom?.[task.id]) tracker.clearGroupCompletions('custom', [task.id]);
+	if (tracker.hiddenRows.custom?.[task.id]) tracker.restore('custom', task.id);
+	if (tracker.overviewPins[`custom::${task.id}`]) tracker.togglePin('custom', task.id, task.name);
+	clearTimer(task.id, { load, save });
+	clearCooldown(task.id, { load, save });
 	refresh();
 }
 
@@ -65,7 +72,64 @@ onMount(() => {
 			</table>
 		</div>
 	{/if}
+	{#if hiddenTasks.length > 0}
+		<div class="custom-tasks-hidden" aria-labelledby="custom-tasks-hidden-title">
+			<div class="custom-tasks-hidden-header">
+				<strong id="custom-tasks-hidden-title">Hidden custom tasks</strong>
+				<span>{hiddenTasks.length} hidden task{hiddenTasks.length === 1 ? '' : 's'}</span>
+			</div>
+			{#each hiddenTasks as task (task.id)}
+				<div class="custom-task-hidden-row">
+					<span>{task.name}</span>
+					<div class="custom-task-hidden-actions">
+						<AppButton variant="secondary" size="sm" onclick={() => tracker.restore('custom', task.id)}>Restore</AppButton>
+						<AppButton variant="ghost-danger" size="sm" onclick={() => (taskToDelete = task)}>Delete</AppButton>
+					</div>
+				</div>
+			{/each}
+		</div>
+	{/if}
 </section>
+
+<style>
+	.custom-tasks-hidden {
+		margin-top: 0.8rem;
+		padding: 0.7rem;
+		border: 1px solid rgba(220, 169, 92, 0.28);
+		border-radius: 8px;
+		background: rgba(220, 169, 92, 0.07);
+	}
+
+	.custom-tasks-hidden-header,
+	.custom-task-hidden-row,
+	.custom-task-hidden-actions {
+		display: flex;
+		align-items: center;
+		gap: 0.55rem;
+	}
+
+	.custom-tasks-hidden-header {
+		justify-content: space-between;
+		margin-bottom: 0.45rem;
+		color: #e4c58f;
+		font-size: 0.76rem;
+	}
+
+	.custom-task-hidden-row {
+		justify-content: space-between;
+		padding: 0.45rem 0;
+		border-top: 1px solid rgba(220, 169, 92, 0.16);
+		color: #d9e5ef;
+		font-size: 0.78rem;
+	}
+
+	@media (max-width: 520px) {
+		.custom-task-hidden-row {
+			align-items: flex-start;
+			flex-direction: column;
+		}
+	}
+</style>
 
 <CustomTaskModal
 	{game}

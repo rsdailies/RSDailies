@@ -100,6 +100,6 @@ const timerCount = sections.reduce(
 			<p>Daily, weekly, and recurring-run trackers are available here. Activity requirements and availability can vary by quest, diary, and account progression.</p>
 		</section>
 	)}
-	<Overview client:load {allSections} />
+	<Overview client:load {allSections} {game} />
 	<Dashboard client:load {sections} {allSections} {contentDiff} {game} />
 </MainLayout>
