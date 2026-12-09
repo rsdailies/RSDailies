@@ -2,15 +2,17 @@
 	position: fixed;
 	inset: 0 0 auto;
 	z-index: 1100;
-	background: linear-gradient(180deg, #111821, #0d131a);
-	border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+	background: rgba(7, 17, 29, 0.88);
+	backdrop-filter: blur(18px);
+	border-bottom: 1px solid rgba(122, 181, 231, 0.18);
+	box-shadow: 0 12px 32px rgba(0, 0, 0, 0.16);
 }
 
 .ds-topbar-shell {
 	display: flex;
 	align-items: center;
 	gap: 1rem;
-	min-height: 64px;
+	min-height: 68px;
 	padding-top: 0.55rem;
 	padding-bottom: 0.55rem;
 }
@@ -100,7 +102,8 @@
 .ds-nav-link:hover,
 .ds-nav-link:focus-visible,
 .ds-nav-link.active {
-	background: rgba(255, 255, 255, 0.08);
+	background: rgba(91, 161, 218, 0.16);
+	border-color: rgba(114, 184, 255, 0.22);
 	color: #fff;
 }
 
@@ -247,7 +250,7 @@
 }
 
 #dashboard-container {
-	width: min(100% - 1.5rem, 1320px);
+	width: min(100% - 3rem, 1480px);
 	margin: 0 auto;
 }
 

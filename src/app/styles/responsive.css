@@ -207,3 +207,292 @@
 		text-decoration: none !important;
 	}
 }
+
+/* Workspace refresh: the tracker is a set of focused work areas, not one
+ * uninterrupted spreadsheet. These rules are intentionally layered over the
+ * compatibility table styles so the existing controls and semantics remain
+ * intact while the visual hierarchy changes completely. */
+#dashboard-root {
+	display: block;
+}
+
+.ds-section {
+	margin: 0 0 1.1rem;
+}
+
+.ds-section .table_container {
+	margin-bottom: 0;
+	background: rgba(11, 28, 45, 0.72);
+	border: 1px solid rgba(102, 158, 203, 0.22);
+	border-radius: 16px;
+	box-shadow: 0 14px 35px rgba(0, 0, 0, 0.16);
+	overflow: hidden;
+}
+
+.ds-section .activity_table {
+	background: transparent;
+	border-radius: 0;
+}
+
+.ds-section .activity_table thead .header_like_color {
+	background: linear-gradient(100deg, #10243a, #183650) !important;
+	border-top: 0 !important;
+	border-bottom: 1px solid rgba(119, 183, 232, 0.2) !important;
+}
+
+.ds-section .activity_table .header_like_text {
+	color: #e8f4ff;
+	font-size: 0.9rem;
+	letter-spacing: 0.08em;
+	text-shadow: none;
+}
+
+.ds-section .activity_table tbody tr.subgroup-header-row td {
+	background: linear-gradient(100deg, rgba(24, 57, 85, 0.86), rgba(22, 46, 70, 0.86)) !important;
+	box-shadow: inset 0 -1px 0 rgba(123, 188, 233, 0.15) !important;
+}
+
+.ds-section .activity_table tbody tr.ds-task-row td {
+	border-bottom: 1px solid rgba(130, 169, 201, 0.1) !important;
+}
+
+.ds-section .activity_table tbody tr.ds-task-row:last-child td {
+	border-bottom: 0 !important;
+}
+
+.ds-section .activity_table td.activity_name {
+	background: rgba(24, 47, 70, 0.88);
+}
+
+.ds-section .activity_table td.activity_notes,
+.ds-section .activity_table td.activity_status {
+	background: rgba(12, 30, 48, 0.88);
+}
+
+.ds-section .activity_table tr[data-completed="true"] td,
+.ds-section .activity_table tr[data-completed="running"] td {
+	background: rgba(24, 126, 91, 0.26) !important;
+	box-shadow: inset 3px 0 0 rgba(78, 215, 165, 0.8) !important;
+}
+
+.ds-section .activity_table tr:hover td.activity_name,
+.ds-section .activity_table tr:focus-within td.activity_name {
+	background: rgba(33, 69, 100, 0.96);
+}
+
+.ds-section .activity_table tr:hover td.activity_notes,
+.ds-section .activity_table tr:hover td.activity_status,
+.ds-section .activity_table tr:focus-within td.activity_notes,
+.ds-section .activity_table tr:focus-within td.activity_status {
+	background: rgba(18, 46, 72, 0.96) !important;
+}
+
+#overview-root {
+	margin-bottom: 1.2rem;
+}
+
+#overview-root #overview-table.activity_table {
+	background: rgba(11, 28, 45, 0.72);
+	border: 1px solid rgba(102, 158, 203, 0.22);
+	box-shadow: 0 14px 35px rgba(0, 0, 0, 0.14);
+}
+
+#overview-root .overview-empty-cell,
+#overview-root .overview-info-cell {
+	background: rgba(15, 37, 58, 0.88);
+}
+
+#overview-root .overview-empty-message {
+	padding: 0.5rem 0;
+	color: #d6e7f6;
+}
+
+#overview-root .overview-empty-message strong {
+	color: #f1f8ff;
+}
+
+@media (max-width: 767px) {
+	body {
+		padding-top: 62px;
+	}
+
+	#dashboard-container {
+		width: min(100% - 1rem, 1480px);
+	}
+
+	.ds-section {
+		margin-bottom: 0.85rem;
+	}
+
+	.ds-section .table_container,
+	#overview-root #overview-container.table_container {
+		border-radius: 14px;
+	}
+
+	.activity_table {
+		display: block;
+		width: 100% !important;
+	}
+
+	.activity_table colgroup {
+		display: none;
+	}
+
+	.activity_table thead,
+	.activity_table tbody {
+		display: block;
+	}
+
+	.activity_table thead tr.header_like_row {
+		display: block;
+		min-height: 0;
+	}
+
+	.activity_table thead tr.header_like_row > td,
+	.activity_table tbody tr.subgroup-header-row > td {
+		display: block;
+		width: 100% !important;
+	}
+
+	.activity_table tbody tr.ds-task-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 46px;
+		grid-template-areas:
+			"name status"
+			"notes status";
+		width: 100%;
+		min-width: 0;
+		height: auto !important;
+		min-height: 0;
+		background: transparent;
+	}
+
+	.activity_table tbody tr.ds-task-row > td.activity_name {
+		display: block;
+		grid-area: name;
+		width: auto !important;
+		min-width: 0;
+		min-height: 0;
+		padding: 0.72rem 0.7rem 0.12rem !important;
+		background: rgba(24, 47, 70, 0.94);
+	}
+
+	.activity_table tbody tr.ds-task-row > td.activity_name a,
+	.activity_table tbody tr.ds-task-row > td.activity_name .activity_name_text {
+		height: auto;
+		min-height: 0;
+		padding: 0 !important;
+		font-size: 0.98rem;
+		line-height: 1.3;
+		white-space: normal;
+		text-overflow: clip;
+	}
+
+	.activity_table tbody tr.ds-task-row > td.activity_notes {
+		display: block;
+		grid-area: notes;
+		width: auto !important;
+		min-width: 0;
+		max-height: none;
+		padding: 0.1rem 0.7rem 0.72rem !important;
+		font-size: 0.83rem;
+		line-height: 1.3;
+		background: rgba(12, 30, 48, 0.94);
+	}
+
+	.activity_table tbody tr.ds-task-row > td.activity_notes .notes-container {
+		max-height: 9999px;
+		overflow: visible;
+	}
+
+	.activity_table tbody tr.ds-task-row > td.activity_notes .note-text,
+	.activity_table tbody tr.ds-task-row > td.activity_notes .detail-line {
+		font-size: 0.83rem;
+		line-height: 1.3;
+	}
+
+	.activity_table tbody tr.ds-task-row > td.activity_status {
+		display: block;
+		grid-area: status;
+		width: auto !important;
+		min-width: 0;
+		padding: 0 !important;
+		background: rgba(12, 30, 48, 0.94);
+		border-left: 1px solid rgba(117, 173, 216, 0.16) !important;
+	}
+
+	.activity_table tbody tr.ds-task-row > td.activity_status .activity-status-button {
+		min-height: 100%;
+		padding: 0;
+	}
+
+	.activity_table tbody tr.ds-task-row > td.activity_status .activity_check_off,
+	.activity_table tbody tr.ds-task-row > td.activity_status .activity_check_on {
+		min-height: 100%;
+	}
+
+	.activity_table td.activity_name .row-actions {
+		top: 0.72rem;
+		right: calc(46px + 0.6rem);
+		transform: none;
+	}
+
+	.activity_table tbody tr.ds-task-row td:nth-last-child(2) {
+		padding-right: 0.7rem !important;
+	}
+
+	.activity_table tbody tr.penguin-row > td.activity_points,
+	.activity_table tbody tr.penguin-row > td.activity_warning {
+		display: none;
+	}
+
+	.activity_table tbody tr.penguin-row > td.activity_notes {
+		grid-area: notes;
+	}
+
+	.activity_table tbody tr.subgroup-header-row {
+		display: block;
+	}
+
+	.activity_table tbody tr.subgroup-header-row .header_like_inner {
+		min-height: 38px;
+		padding: 0 0.75rem;
+	}
+
+	.activity_table tbody tr.subgroup-header-row .header_like_text {
+		font-size: 0.8rem;
+	}
+
+	#overview-root .overview-info-cell {
+		padding: 0.55rem 0.75rem 0 !important;
+	}
+
+	#overview-root #overview-table tbody tr.overview-empty-row,
+	#overview-root #overview-table tbody tr.overview-info-row {
+		display: block;
+		height: auto !important;
+	}
+
+	#overview-root #overview-table tbody tr.overview-empty-row > td,
+	#overview-root #overview-table tbody tr.overview-info-row > td {
+		display: block;
+		width: 100% !important;
+	}
+
+	#overview-root .overview-empty-message {
+		display: block;
+		min-height: 0;
+		padding: 0.15rem 0 0.25rem;
+		line-height: 1.45;
+	}
+
+	#overview-root .overview-note {
+		white-space: normal;
+		text-align: left;
+		line-height: 1.35;
+	}
+
+	#overview-root .overview-empty-cell {
+		padding: 0.55rem 0.75rem 0.7rem !important;
+	}
+}

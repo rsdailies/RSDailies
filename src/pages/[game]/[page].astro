@@ -64,12 +64,35 @@ const gameLabel = game === 'osrs' ? 'OSRS' : 'RS3';
 const pageLabel = pageEntry.data.title || page.charAt(0).toUpperCase() + page.slice(1);
 const pageHeading = page === 'tasks' ? 'Daily Tasks' : pageLabel;
 const showOsrsNotice = game === 'osrs';
+const countGroupPlots = (entry: (typeof sections)[number]) =>
+	(entry.data.groups || []).reduce((total, group) => total + (group.plots?.length || 0), 0);
+const visibleTaskCount = sections.reduce(
+	(total, entry) => total + (entry.data.items?.length || 0) + countGroupPlots(entry),
+	0,
+);
+const timerCount = sections.reduce(
+	(total, entry) =>
+		total +
+		(entry.data.items || []).filter((item) => item.timerId || item.cooldownMinutes).length +
+		countGroupPlots(entry),
+	0,
+);
 ---
 
 <MainLayout title={`${APP_NAME} - ${gameLabel} ${pageLabel}`} {game} {mode} {navItems}>
 	<header class="tracker-page-header">
-		<p class="tracker-kicker">{game === 'osrs' ? 'Old School RuneScape' : 'RuneScape 3'}</p>
-		<h1>{pageHeading}</h1>
+		<div class="tracker-page-header-main">
+			<div class="tracker-page-header-copy">
+				<p class="tracker-kicker">{game === 'osrs' ? 'Old School RuneScape' : 'RuneScape 3'} <span>·</span> personal workspace</p>
+				<h1>{pageHeading}</h1>
+				<p class="tracker-subtitle">A calm, glanceable checklist for the things worth doing before the next reset.</p>
+			</div>
+			<div class="tracker-hero-metrics" aria-label="Tracker summary">
+				<div class="tracker-hero-metric"><strong>{visibleTaskCount}</strong><span>activities</span></div>
+				<div class="tracker-hero-metric"><strong>{sections.length}</strong><span>work areas</span></div>
+				<div class="tracker-hero-metric"><strong>{timerCount}</strong><span>timed loops</span></div>
+			</div>
+		</div>
 	</header>
 	{showOsrsNotice && (
 		<section class="tracker-route-notice" aria-label="OSRS tracker status">

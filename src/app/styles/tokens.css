@@ -3,42 +3,42 @@
 
 :root {
 	/* Global Colors */
-	--ds-bg: rgba(0, 0, 0, 1);
-	--ds-text: rgba(195, 195, 195, 1);
-	--ds-muted: rgba(185, 185, 185, 1);
-	--ds-muted-2: rgba(207, 207, 207, 1);
-	--ds-footer: rgba(119, 119, 119, 1);
-	--ds-link-hover: rgba(64, 131, 202, 1);
+	--ds-bg: #07111d;
+	--ds-text: #d9e5f0;
+	--ds-muted: #91a5b8;
+	--ds-muted-2: #b9c9d8;
+	--ds-footer: #7890a5;
+	--ds-link-hover: #72b8ff;
 
 	/* UI Elements */
-	--ds-nav-bg: rgba(31, 47, 56, 1);
-	--ds-menu-bg: rgba(52, 58, 64, 1);
-	--ds-panel-bg: rgba(17, 17, 17, 1);
-	--ds-panel-border: rgba(42, 42, 42, 1);
+	--ds-nav-bg: #0c1b2a;
+	--ds-menu-bg: #14283b;
+	--ds-panel-bg: #0d1b2a;
+	--ds-panel-border: #28445f;
 
 	/* Headers */
-	--ds-panel-header-start: rgba(21, 21, 21, 1);
-	--ds-panel-header-end: rgba(29, 35, 43, 1);
-	--ds-panel-header-border: rgba(45, 45, 45, 1);
+	--ds-panel-header-start: #102238;
+	--ds-panel-header-end: #172d45;
+	--ds-panel-header-border: #315473;
 
 	/* Rows */
-	--ds-row-name-bg: rgba(47, 53, 61, 1); /* Synced to #2f353d Slate */
-	--ds-row-child-bg: rgba(10, 10, 10, 1);
-	--ds-row-group-start: rgba(20, 20, 20, 1);
-	--ds-row-group-end: rgba(27, 34, 42, 1);
-	--ds-row-subgroup-start: rgba(23, 23, 23, 1);
-	--ds-row-subgroup-end: rgba(32, 32, 32, 1);
+	--ds-row-name-bg: #17283a;
+	--ds-row-child-bg: #0b1724;
+	--ds-row-group-start: #13263b;
+	--ds-row-group-end: #1a3550;
+	--ds-row-subgroup-start: #142a42;
+	--ds-row-subgroup-end: #1b3853;
 
 	/* Completion States */
-	--ds-row-complete: rgba(27, 67, 0, 0.4);
-	--ds-row-complete-hover: rgba(16, 39, 0, 0.5);
-	--ds-row-incomplete: rgba(108, 49, 58, 0.34);
-	--ds-row-incomplete-hover: rgba(127, 62, 72, 0.42);
-	--ds-row-incomplete-solid: #252b33;
-	--ds-row-incomplete-solid-hover: #2d3742;
-	--ds-row-incomplete-accent: #5c748a;
-	--ds-row-hidden: rgba(74, 58, 8, 0.4);
-	--ds-row-hidden-hover: rgba(56, 44, 6, 0.5);
+	--ds-row-complete: rgba(26, 126, 91, 0.28);
+	--ds-row-complete-hover: rgba(26, 158, 112, 0.38);
+	--ds-row-incomplete: rgba(17, 34, 53, 0.92);
+	--ds-row-incomplete-hover: rgba(27, 53, 79, 0.98);
+	--ds-row-incomplete-solid: #12243a;
+	--ds-row-incomplete-solid-hover: #183553;
+	--ds-row-incomplete-accent: #4f9bd0;
+	--ds-row-hidden: rgba(146, 108, 32, 0.35);
+	--ds-row-hidden-hover: rgba(166, 126, 42, 0.45);
 
 	/* Special States */
 	--ds-row-name-overlay: rgba(40, 130, 73, 0.18);
@@ -46,9 +46,9 @@
 	--ds-row-status-border: rgba(0, 0, 0, 0.18);
 
 	/* Notes & Metadata */
-	--ds-duration-note: rgba(170, 212, 255, 1);
-	--ds-location-note: rgba(184, 216, 176, 1);
-	--ds-profit: rgba(193, 153, 28, 1);
+	--ds-duration-note: #8bc8ff;
+	--ds-location-note: #9bd9b5;
+	--ds-profit: #f1c86a;
 
 	/* Borders */
 	--ds-checkbox-border: rgba(255, 255, 255, 0.15);

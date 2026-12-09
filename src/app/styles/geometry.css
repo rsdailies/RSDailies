@@ -4,37 +4,37 @@
 
 :root {
 	/* Base Column Sizing */
-	--ds-name-col-width: 280px;
+	--ds-name-col-width: 260px;
 	/* Ultra-condensed wrap for longest standard tasks */
 	--ds-checkbox-width: 50px;
 	--ds-checkbox-width-sm: 42px;
 
 	/* Layout Spacing */
-	--ds-section-gap: 4px;
-	--ds-rounding-radius: 20px;
+	--ds-section-gap: 8px;
+	--ds-rounding-radius: 16px;
 
 	/* Default Density (Compact) */
-	--ds-row-height: 30px;
-	--ds-table-font-size: 0.95rem;
-	--ds-row-padding-y: 0.15rem;
-	--ds-row-padding-x: 0.6rem;
-	--ds-name-padding-left: 22px;
-	--ds-name-padding-right: 12px;
+	--ds-row-height: 44px;
+	--ds-table-font-size: 0.94rem;
+	--ds-row-padding-y: 0.35rem;
+	--ds-row-padding-x: 0.85rem;
+	--ds-name-padding-left: 20px;
+	--ds-name-padding-right: 14px;
 	--ds-row-action-button-size: 24px;
 }
 
 :root[data-density="compact"] {
-	--ds-row-height: 30px;
-	--ds-table-font-size: 0.95rem;
-	--ds-row-padding-y: 0.15rem;
-	--ds-row-padding-x: 0.6rem;
-	--ds-name-padding-left: 22px;
-	--ds-name-padding-right: 12px;
+	--ds-row-height: 44px;
+	--ds-table-font-size: 0.94rem;
+	--ds-row-padding-y: 0.35rem;
+	--ds-row-padding-x: 0.85rem;
+	--ds-name-padding-left: 20px;
+	--ds-name-padding-right: 14px;
 	--ds-row-action-button-size: 24px;
 }
 
 :root[data-density="comfortable"] {
-	--ds-row-height: 38px;
+	--ds-row-height: 52px;
 	--ds-table-font-size: 1.02rem;
 	--ds-row-padding-y: 0.4rem;
 	--ds-row-padding-x: 0.8rem;

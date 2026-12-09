@@ -44,6 +44,18 @@ async function openSettingsMenu(page) {
 	await expect(page.locator('#settings-control')).toBeVisible();
 }
 
+async function openInsights(page) {
+	const drawer = page.locator('.ds-insights-drawer');
+	if ((await drawer.getAttribute('open')) === null) await drawer.locator(':scope > summary').click();
+	await expect(drawer).toHaveAttribute('open', '');
+}
+
+async function openExtensions(page) {
+	const drawer = page.locator('.ds-extensions-drawer');
+	if ((await drawer.getAttribute('open')) === null) await drawer.locator(':scope > summary').click();
+	await expect(drawer).toHaveAttribute('open', '');
+}
+
 async function openImportExport(page) {
 	await page.getByRole('button', { name: /Import \/ Export/i }).click();
 	await expect(page.locator('#token-modal')).toBeVisible();
@@ -139,6 +151,7 @@ test('osrs canonical tasks route renders the current osrs task, weekly, and time
 
 test('command center exposes a live route queue and generated loadout checklist', async ({ page }) => {
 	await page.goto('/osrs/tasks');
+	await openInsights(page);
 
 	const center = page.locator('.ds-command-center');
 	await expect(center).toBeVisible();
@@ -168,6 +181,7 @@ test('command center exposes a live route queue and generated loadout checklist'
 
 test('dashboard widgets can be hidden, persisted, and restored without changing tracker rows', async ({ page }) => {
 	await page.goto('/rs3/tasks');
+	await openInsights(page);
 
 	const center = page.locator('.ds-command-center');
 	const customize = center.getByRole('button', { name: 'Customize dashboard widgets' });
@@ -182,6 +196,7 @@ test('dashboard widgets can be hidden, persisted, and restored without changing 
 	await page.reload();
 	await expect(page.locator('.ds-command-center').getByRole('heading', { name: 'Stage requirements' })).toHaveCount(0);
 
+	await openInsights(page);
 	await page.locator('.ds-command-center').getByRole('button', { name: 'Customize dashboard widgets' }).click();
 	await page.getByRole('menu').getByRole('button', { name: 'Reset dashboard layout' }).click();
 	await expect(page.locator('.ds-command-center').getByRole('heading', { name: 'Stage requirements' })).toBeVisible();
@@ -220,6 +235,7 @@ test('dashboard checklist actions persist and canonical pages have no mobile ove
 	}
 
 	await page.goto('/osrs/tasks');
+	await openInsights(page);
 	const sourceRow = taskRow(page, 'osrs-zaff-battlestaves');
 	await sourceRow.hover();
 	await sourceRow.getByRole('button', { name: 'Pin to overview' }).click();
@@ -232,6 +248,7 @@ test('dashboard checklist actions persist and canonical pages have no mobile ove
 
 test('community content packs require provenance and render only after opt-in install', async ({ page }) => {
 	await page.goto('/osrs/tasks');
+	await openExtensions(page);
 	const packJson = JSON.stringify({
 		schemaVersion: 1,
 		id: 'smoke-pack',
@@ -450,6 +467,7 @@ test('reset timezone preference persists and previews all reset boundaries', asy
 
 test('custom task editor creates a repeating timer row and supports deletion', async ({ page }) => {
 	await page.goto('/osrs/tasks');
+	await openExtensions(page);
 	await page.getByRole('button', { name: 'Add task', exact: true }).click();
 	await expect(page.getByRole('dialog', { name: 'Add custom task' })).toBeVisible();
 	await page.locator('#custom-task-name').fill('OSRS Route Check');

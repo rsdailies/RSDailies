@@ -7,9 +7,10 @@
 body {
 	margin: 0;
 	min-height: 100vh;
-	background: #000;
-	color: #c3c3c3;
-	padding-top: 72px;
+	background: radial-gradient(circle at 12% -8%, rgba(54, 122, 184, 0.2), transparent 34rem),
+		linear-gradient(180deg, #07111d 0%, #091521 44%, #07111c 100%);
+	color: var(--ds-text);
+	padding-top: 68px;
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans",
 		"Liberation Sans", sans-serif;
 }
@@ -23,12 +24,12 @@ a {
 }
 
 .ds-shell-container {
-	width: min(100% - 3rem, 1760px);
+	width: min(100% - 3rem, 1480px);
 	margin: 0 auto;
 }
 
 .ds-shell-container-wide {
-	width: min(100% - 2rem, 1840px);
+	width: min(100% - 2rem, 1480px);
 	margin: 0 auto;
 }
 
