@@ -62,6 +62,7 @@ function deletePreset(name: string) {
 		iconOnly={true}
 		title="Choose visible columns"
 		ariaLabel="Choose visible columns"
+		ariaHaspopup="dialog"
 		ariaExpanded={open}
 		onclick={() => (open = !open)}
 	>
@@ -73,10 +74,12 @@ function deletePreset(name: string) {
 		portal={true}
 		anchor={trigger}
 		onDismiss={() => (open = false)}
+		role="dialog"
+		labelledBy="column-visibility-menu-title"
 		panelClass="column-visibility-menu"
 	>
-		<div class="ds-menu-header">Visible columns</div>
-		<div class="ds-menu-divider"></div>
+		<div id="column-visibility-menu-title" class="ds-menu-header">Visible columns</div>
+		<div class="ds-menu-divider" role="separator"></div>
 		<div class="column-visibility-list" role="list" aria-label="Reorder columns">
 		{#each orderedColumns as column, index}
 			<div
@@ -136,7 +139,7 @@ function deletePreset(name: string) {
 			</div>
 		{/each}
 		</div>
-		<div class="ds-menu-divider"></div>
+		<div class="ds-menu-divider" role="separator"></div>
 		<div class="column-preset-editor">
 			<label for={`column-preset-${sectionId}`}>Save layout preset</label>
 			<div class="column-preset-save-row">
@@ -165,7 +168,7 @@ function deletePreset(name: string) {
 				</div>
 			{/each}
 		</div>
-		<div class="ds-menu-divider"></div>
+		<div class="ds-menu-divider" role="separator"></div>
 		<button type="button" class="ds-menu-item tracker-header-menu-item-emphasis" onclick={() => tracker.resetColumns(sectionId)}>
 			Reset columns
 		</button>

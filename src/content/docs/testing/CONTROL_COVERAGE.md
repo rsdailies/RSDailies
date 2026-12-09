@@ -32,6 +32,8 @@ The tracker is intentionally built from shared controls, so coverage is tracked 
 
 The built-route audit catches missing server-rendered route markers. Playwright remains the authority for hydrated interaction behavior; unit tests cover state transitions and storage migrations. New controls must be added to this matrix and to the appropriate browser assertion before they are considered complete.
 
-The rendered control audit in `tests/e2e/control-audit.spec.js` opens the advanced drawers and checks every visible button, link, input, textarea, select, and disclosure for a usable accessible name and a real link target. It also verifies the widget menu, profile creation label, settings labels, and reversible widget actions on all five canonical routes.
+The rendered control audit in `tests/e2e/control-audit.spec.js` opens the advanced drawers and checks every visible button, link, input, textarea, select, and disclosure for a usable accessible name and a real link target. It also verifies the widget dialog, profile creation label and validation, explicit profile deletion confirmation, settings labels, reversible widget actions, and 24px pointer targets on all five canonical routes.
+
+`tests/e2e/accessibility.spec.js` additionally runs critical axe checks against both game dashboards after opening the dashboard and extensions drawers, widget dialog, custom-task modal, resource menu, profile/settings dialogs, column dialog, and task-actions dialog. Link-only resource surfaces retain `role="menu"`/`menuitem`; mixed-control popovers use labelled dialog semantics so axe does not report invalid menu children.
 
 The source-level `audit:control-semantics` gate complements that browser matrix by rejecting native buttons without an explicit type, anchors without a usable href, unsafe target-blank links, and unlabeled native form controls before a build can pass.

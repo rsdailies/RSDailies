@@ -43,6 +43,7 @@ const variantClass = $derived(
 	{target}
 	{rel}
 	{title}
+	role={variant === 'menu' ? 'menuitem' : undefined}
 	data-astro-prefetch={prefetch ? true : undefined}
 	{onclick}
 >

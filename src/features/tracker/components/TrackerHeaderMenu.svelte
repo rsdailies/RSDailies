@@ -101,6 +101,7 @@ function handleRestoreAll() {
 		onclick={toggleDropdown}
 		title="Open task actions"
 		aria-expanded={open}
+		ariaHaspopup="dialog"
 		ariaLabel="Open task actions"
 	>
 		<span aria-hidden="true">&#8943;</span>
@@ -111,9 +112,12 @@ function handleRestoreAll() {
 		portal={true}
 		anchor={triggerButton}
 		onDismiss={closeDropdown}
+		role="dialog"
+		labelledBy="tracker-header-menu-title"
 		panelClass="tracker-header-menu"
 	>
 		<div data-app-menu-root="tracker-header">
+			<div id="tracker-header-menu-title" class="ds-menu-header" role="presentation">Task actions</div>
 			<div class="ds-menu-header">Completed</div>
 			<div class="ds-menu-divider"></div>
 			<div class="ds-menu-header">Tasks</div>

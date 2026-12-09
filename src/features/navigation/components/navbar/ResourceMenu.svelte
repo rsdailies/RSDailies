@@ -51,14 +51,14 @@ const resourceGroupLabel = $derived(game === 'osrs' ? 'OSRS resources' : 'RS3 re
 		More Resources
 	</button>
 	<AppMenu id="resources-control" open={isOpen} labelledBy="resources-button">
-		<div class="ds-menu-header">{resourceGroupLabel}</div>
+		<div class="ds-menu-header" role="presentation">{resourceGroupLabel}</div>
 		{#each resourceLinks.slice(0, 5) as link}
 			<AppLink variant="menu" href={link.href} target="_blank" rel="noreferrer noopener" onclick={onItemClick}>
 				{link.label}
 			</AppLink>
 		{/each}
-		<div class="ds-menu-divider"></div>
-		<h6 class="ds-menu-header">Community links</h6>
+		<div class="ds-menu-divider" role="separator"></div>
+		<h6 class="ds-menu-header" role="presentation">Community links</h6>
 		{#each resourceLinks.slice(5) as link}
 			<AppLink variant="menu" href={link.href} target="_blank" rel="noreferrer noopener" onclick={onItemClick}>
 				{link.label}

@@ -374,7 +374,10 @@ test('More Resources exposes game-specific links and closes accessibly', async (
 	await expect(resourcesButton).toBeVisible();
 	await resourcesButton.click();
 	await expect(page.locator('#resources-control')).toBeVisible();
-	await expect(page.getByRole('link', { name: 'RuneScape Wiki' })).toHaveAttribute('href', 'https://runescape.wiki/');
+	await expect(page.locator('#resources-control a', { hasText: 'RuneScape Wiki' })).toHaveAttribute(
+		'href',
+		'https://runescape.wiki/',
+	);
 
 	await page.keyboard.press('Escape');
 	await expect(page.locator('#resources-control')).toHaveCount(0);
@@ -382,7 +385,7 @@ test('More Resources exposes game-specific links and closes accessibly', async (
 
 	await page.goto('/osrs/tasks');
 	await page.getByRole('button', { name: 'More Resources' }).click();
-	await expect(page.getByRole('link', { name: 'Old School RuneScape Wiki' })).toHaveAttribute(
+	await expect(page.locator('#resources-control a', { hasText: 'Old School RuneScape Wiki' })).toHaveAttribute(
 		'href',
 		'https://oldschool.runescape.wiki/',
 	);
@@ -730,7 +733,7 @@ test('overview reset menu renders above lower sections without clipping', async 
 	const trigger = page.locator('#overview-table .section-panel-reset-button');
 	await trigger.click();
 
-	const menu = page.getByRole('menu').last();
+	const menu = page.getByRole('dialog', { name: 'Task actions' });
 	await expect(menu).toBeVisible();
 
 	const menuBox = await menu.boundingBox();

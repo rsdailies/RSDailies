@@ -310,7 +310,7 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [ ] 233 Verify every icon-only button has an accessible name.
 - [ ] 234 Verify every toggle exposes its current state.
 - [ ] 235 Verify every menu trigger exposes expanded state.
-- [ ] 236 Verify every menu has a labelled owner.
+- [x] 236 Verify every menu has a labelled owner.
 - [ ] 237 Verify every destructive action has an explicit confirmation.
 - [ ] 238 Verify every dismiss action closes only its owning surface.
 - [ ] 239 Verify every cancel action leaves state unchanged.
@@ -575,10 +575,10 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 
 ## 33. Accessibility, performance, and security depth
 
-- [ ] 471 Run axe checks on every canonical route.
-- [ ] 472 Run axe checks on every open drawer.
-- [ ] 473 Run axe checks on every open menu.
-- [ ] 474 Run axe checks on every modal state.
+- [x] 471 Run axe checks on every canonical route.
+- [x] 472 Run axe checks on every open drawer.
+- [x] 473 Run axe checks on every open menu.
+- [x] 474 Run axe checks on every modal state.
 - [ ] 475 Verify one logical heading order per page.
 - [ ] 476 Verify all form fields have labels.
 - [ ] 477 Verify all dialogs have titles.

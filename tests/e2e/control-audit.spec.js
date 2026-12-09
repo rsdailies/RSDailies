@@ -127,7 +127,7 @@ test('control audit: More Resources is game-specific, safe, and closes cleanly',
 		await expect(menu).toHaveRole('menu');
 		await expect(menu).toHaveAttribute('aria-labelledby', 'resources-button');
 		await expect(menu.getByText(expectedLabel, { exact: true })).toBeVisible();
-		const wiki = menu.getByRole('link', { name: expectedWiki });
+		const wiki = menu.locator('a', { hasText: expectedWiki });
 		await expect(wiki).toHaveAttribute('target', '_blank');
 		await expect(wiki).toHaveAttribute('rel', /noopener/);
 
@@ -137,7 +137,7 @@ test('control audit: More Resources is game-specific, safe, and closes cleanly',
 		await expect(trigger).toHaveAttribute('aria-expanded', 'false');
 
 		await trigger.click();
-		await menu.getByRole('link', { name: expectedWiki }).click({ noWaitAfter: true });
+		await menu.locator('a', { hasText: expectedWiki }).click({ noWaitAfter: true });
 		await expect(menu).toBeHidden();
 	}
 });
