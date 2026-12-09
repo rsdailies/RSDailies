@@ -12,6 +12,7 @@ let {
 	disabled = false,
 	element = $bindable<HTMLButtonElement | null>(null),
 	ariaExpanded,
+	ariaPressed,
 	ariaControls = '',
 	ariaLabel = '',
 	onclick,
@@ -29,6 +30,7 @@ let {
 	disabled?: boolean;
 	element?: HTMLButtonElement | null;
 	ariaExpanded?: boolean;
+	ariaPressed?: boolean;
 	ariaControls?: string;
 	ariaLabel?: string;
 	onclick?: ((event: MouseEvent) => void) | undefined;
@@ -59,6 +61,7 @@ const classValue = $derived(
 	{title}
 	{disabled}
 	aria-expanded={ariaExpanded}
+	aria-pressed={ariaPressed}
 	aria-controls={ariaControls || undefined}
 	aria-label={ariaLabel || undefined}
 	{onclick}

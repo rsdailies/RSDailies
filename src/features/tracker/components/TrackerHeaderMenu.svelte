@@ -99,11 +99,11 @@ function handleRestoreAll() {
 		variant="secondary"
 		className={buttonClass}
 		onclick={toggleDropdown}
-		title="Manage completed and removed tasks"
+		title="Open task actions"
 		aria-expanded={open}
-		ariaLabel="Manage completed and removed tasks"
+		ariaLabel="Open task actions"
 	>
-		&#8635;
+		<span aria-hidden="true">&#8943;</span>
 	</AppButton>
 	<AppMenu
 		{open}
@@ -118,7 +118,7 @@ function handleRestoreAll() {
 			<div class="ds-menu-divider"></div>
 			<div class="ds-menu-header">Tasks</div>
 			{#each completedTasks as task}
-				<button class="ds-menu-item" onclick={() => handleToggleComplete(task)}>
+				<button type="button" class="ds-menu-item" aria-label={`Mark ${penguins.getLiveName(task.id, task.name)} incomplete`} onclick={() => handleToggleComplete(task)}>
 					{penguins.getLiveName(task.id, task.name)}
 				</button>
 			{/each}
@@ -130,21 +130,21 @@ function handleRestoreAll() {
 				<div class="ds-menu-confirm" role="group" aria-label="Confirm completed task reset">
 					<strong>Clear all completed tasks?</strong>
 					<div class="ds-menu-confirm-actions">
-						<button class="ds-menu-item tracker-header-menu-item-emphasis" onclick={confirmResetAll}>Confirm reset</button>
-						<button class="ds-menu-item" onclick={cancelResetAll}>Cancel</button>
+						<button type="button" class="ds-menu-item tracker-header-menu-item-emphasis" onclick={confirmResetAll}>Confirm reset</button>
+						<button type="button" class="ds-menu-item" onclick={cancelResetAll}>Cancel</button>
 					</div>
 				</div>
 			{:else}
-				<button class="ds-menu-item tracker-header-menu-item-emphasis" onclick={requestResetAll}>
-					Reset All Completed
+				<button type="button" class="ds-menu-item tracker-header-menu-item-emphasis" onclick={requestResetAll}>
+					Clear all completed
 				</button>
 			{/if}
 
-			<div class="ds-menu-header tracker-header-menu-section-gap">Removed</div>
+			<div class="ds-menu-header tracker-header-menu-section-gap">Hidden</div>
 			<div class="ds-menu-divider"></div>
 			<div class="ds-menu-header">Tasks</div>
 			{#each hiddenTasks as task}
-				<button class="ds-menu-item" onclick={() => handleRestore(task)}>
+				<button type="button" class="ds-menu-item" aria-label={`Restore ${penguins.getLiveName(task.id, task.name)}`} onclick={() => handleRestore(task)}>
 					{penguins.getLiveName(task.id, task.name)}
 				</button>
 			{/each}
@@ -152,8 +152,8 @@ function handleRestoreAll() {
 				<div class="ds-menu-item tracker-header-menu-item-muted">None</div>
 			{/if}
 			<div class="ds-menu-divider"></div>
-			<button class="ds-menu-item tracker-header-menu-item-emphasis" onclick={handleRestoreAll}>
-				Reset All Removed
+			<button type="button" class="ds-menu-item tracker-header-menu-item-emphasis" onclick={handleRestoreAll}>
+				Restore all hidden
 			</button>
 		</div>
 	</AppMenu>

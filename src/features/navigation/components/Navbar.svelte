@@ -36,9 +36,9 @@ function toggleMenu(name: string) {
 }
 
 function handleAction(name: string) {
-	return (e: MouseEvent) => {
-		e.stopPropagation();
-		lastMenuTrigger = e.currentTarget as HTMLButtonElement;
+	return (e?: MouseEvent) => {
+		e?.stopPropagation();
+		if (e?.currentTarget instanceof HTMLButtonElement) lastMenuTrigger = e.currentTarget;
 		toggleMenu(name);
 	};
 }

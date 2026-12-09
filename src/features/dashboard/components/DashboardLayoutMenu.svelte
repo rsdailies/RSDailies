@@ -1,6 +1,7 @@
 <script lang="ts">
 import { AppButton, AppMenu } from '@shared/ui';
 import type { DashboardLayout, DashboardWidgetId } from '../dashboard-layout';
+import { getDashboardWidgetDefinition } from '../widget-registry';
 
 let { layout, onToggle, onMove, onReset } = $props<{
 	layout: DashboardLayout;
@@ -12,13 +13,10 @@ let { layout, onToggle, onMove, onReset } = $props<{
 let open = $state(false);
 let anchor = $state<HTMLButtonElement | null>(null);
 
-const labels: Record<DashboardWidgetId, string> = {
-	route: 'Next best route',
-	requirements: 'Stage requirements',
-	'reset-horizon': 'Reset horizon (advanced)',
-	'route-graph': 'Run flow (advanced)',
-	'content-health': 'Content integrity (advanced)',
-};
+function widgetLabel(id: DashboardWidgetId) {
+	const widget = getDashboardWidgetDefinition(id);
+	return widget.advanced ? `${widget.label} (advanced)` : widget.label;
+}
 </script>
 
 <div class="dashboard-layout-menu-shell">
@@ -44,13 +42,13 @@ const labels: Record<DashboardWidgetId, string> = {
 		<div class="ds-menu-divider"></div>
 		{#each layout.order as id, index (id)}
 			<div class="dashboard-layout-row">
-				<label>
+				<label title={getDashboardWidgetDefinition(id).description}>
 					<input type="checkbox" checked={layout.visible[id]} onchange={() => onToggle(id)} />
-					<span>{labels[id]}</span>
+					<span>{widgetLabel(id)}</span>
 				</label>
 				<div class="dashboard-layout-move">
-					<button type="button" aria-label={`Move ${labels[id]} up`} disabled={index === 0} onclick={() => onMove(id, -1)}>↑</button>
-					<button type="button" aria-label={`Move ${labels[id]} down`} disabled={index === layout.order.length - 1} onclick={() => onMove(id, 1)}>↓</button>
+					<button type="button" aria-label={`Move ${widgetLabel(id)} up`} disabled={index === 0} onclick={() => onMove(id, -1)}>↑</button>
+					<button type="button" aria-label={`Move ${widgetLabel(id)} down`} disabled={index === layout.order.length - 1} onclick={() => onMove(id, 1)}>↓</button>
 				</div>
 			</div>
 		{/each}
@@ -61,7 +59,7 @@ const labels: Record<DashboardWidgetId, string> = {
 
 <style>
 	.dashboard-layout-menu-shell { display: inline-flex; }
-	.dashboard-layout-menu { min-width: 280px; }
+	:global(.dashboard-layout-menu) { min-width: 280px; }
 	.dashboard-layout-row { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; padding: 0.35rem 0.65rem; color: #edf2f8; }
 	.dashboard-layout-row label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
 	.dashboard-layout-row input { accent-color: var(--ds-link-hover); }

@@ -158,6 +158,7 @@ test('command center exposes a live route queue and generated loadout checklist'
 	await expect(center.getByRole('heading', { name: 'Next best run' })).toBeVisible();
 	await expect(center.getByRole('heading', { name: 'Recommended route' })).toBeVisible();
 	await expect(center.locator('.ds-route-item')).not.toHaveCount(0);
+	await expect(center.locator('.ds-route-item').first()).toContainText('Why next:');
 	await expect(center.getByText('Stage requirements')).toBeVisible();
 	await expect(center.getByRole('heading', { name: 'Reset horizon' })).toHaveCount(0);
 	await expect(center.getByRole('heading', { name: 'Run flow' })).toHaveCount(0);
@@ -520,7 +521,7 @@ test('reset all completed tasks requires explicit confirmation', async ({ page }
 	await menu.click();
 	const panel = page.locator('.tracker-header-menu').last();
 	await expect(panel).toBeVisible();
-	await panel.getByRole('button', { name: 'Reset All Completed' }).click();
+	await panel.getByRole('button', { name: 'Clear all completed' }).click();
 	await expect(page.getByText('Clear all completed tasks?', { exact: true })).toBeVisible();
 	await expect(row).toHaveCSS('display', 'none');
 	await panel.getByRole('button', { name: 'Cancel' }).click();
@@ -528,7 +529,7 @@ test('reset all completed tasks requires explicit confirmation', async ({ page }
 
 	await menu.click();
 	const reopenedPanel = page.locator('.tracker-header-menu').last();
-	await reopenedPanel.getByRole('button', { name: 'Reset All Completed' }).click();
+	await reopenedPanel.getByRole('button', { name: 'Clear all completed' }).click();
 	await reopenedPanel.getByRole('button', { name: 'Confirm reset' }).click();
 	await expect(row).toHaveCount(1);
 });
@@ -608,7 +609,7 @@ test('column visibility keeps table structure aligned and persists per profile',
 	await expect(dailyTable.locator('col')).toHaveCount(3);
 
 	await page.locator('.column-visibility-menu-shell').first().getByRole('button').click();
-	const detailsToggle = page.locator('.column-visibility-menu').getByRole('button', { name: 'Details' });
+	const detailsToggle = page.locator('.column-visibility-menu').getByRole('button', { name: 'Details', exact: true });
 	await expect(detailsToggle).toHaveAttribute('aria-pressed', 'true');
 	await detailsToggle.click();
 
@@ -631,12 +632,12 @@ test('column layout presets restore a saved table arrangement', async ({ page })
 	await menu.locator('#column-preset-rs3daily').fill('Focus layout');
 	await menu.getByRole('button', { name: 'Save', exact: true }).click();
 
-	const detailsToggle = menu.getByRole('button', { name: 'Details' });
+	const detailsToggle = menu.getByRole('button', { name: 'Details', exact: true });
 	await detailsToggle.click();
 	await expect(dailyTable.locator('col')).toHaveCount(2);
 
 	await menu.getByRole('button', { name: 'Apply', exact: true }).click();
-	await expect(menu.getByRole('button', { name: 'Details' })).toHaveAttribute('aria-pressed', 'true');
+	await expect(menu.getByRole('button', { name: 'Details', exact: true })).toHaveAttribute('aria-pressed', 'true');
 	await expect(dailyTable.locator('col')).toHaveCount(3);
 });
 
@@ -688,19 +689,22 @@ test('profile lifecycle isolates tracker state across profiles', async ({ page }
 	await expect(taskRow(page, 'daily-challenge')).toHaveAttribute('data-completed', 'true');
 
 	await openProfileMenu(page);
-	await page.getByRole('button', { name: 'default' }).click();
+	await page.getByRole('button', { name: 'default', exact: true }).click();
 	await expect(page.locator('#profile-name')).toHaveText('default');
 	await expect(taskRow(page, 'daily-challenge')).toHaveAttribute('data-completed', 'false');
 
 	await openProfileMenu(page);
-	await page.getByRole('button', { name: 'alt-profile' }).click();
+	await page.getByRole('button', { name: 'alt-profile', exact: true }).click();
 	await expect(page.locator('#profile-name')).toHaveText('alt-profile');
 	await expect(taskRow(page, 'daily-challenge')).toHaveAttribute('data-completed', 'true');
 
 	await openProfileMenu(page);
-	await page.locator('.profile-row', { hasText: 'alt-profile' }).getByRole('button', { name: '×' }).click();
+	await page
+		.locator('.profile-row', { hasText: 'alt-profile' })
+		.getByRole('button', { name: 'Delete alt-profile profile' })
+		.click();
 	await expect(page.locator('#profile-name')).toHaveText('default');
-	await expect(page.getByRole('button', { name: 'alt-profile' })).toHaveCount(0);
+	await expect(page.getByRole('button', { name: 'alt-profile', exact: true })).toHaveCount(0);
 });
 
 test('import export round trip restores profile state', async ({ page }) => {
@@ -732,7 +736,6 @@ test('import export round trip restores profile state', async ({ page }) => {
 	await page.locator('#import-token').fill(token);
 	await expect(page.getByText('Preview:')).toBeVisible();
 	await page.getByRole('button', { name: 'Confirm Import' }).click();
-	await page.reload();
 
 	await expect(page.locator('#profile-name')).toHaveText('default');
 	await expect(page.locator('#rs3daily-table tr[data-task-id="daily-challenge"]')).toHaveAttribute(

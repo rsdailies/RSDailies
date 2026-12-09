@@ -1,30 +1,17 @@
-export type DashboardWidgetId = 'route' | 'requirements' | 'reset-horizon' | 'route-graph' | 'content-health';
+import type { DashboardLayout, DashboardWidgetId } from '@entities/dashboard/types';
+import { DASHBOARD_WIDGET_BY_ID, DEFAULT_DASHBOARD_WIDGET_ORDER } from './widget-registry.ts';
 
-export type DashboardLayout = {
-	order: DashboardWidgetId[];
-	visible: Record<DashboardWidgetId, boolean>;
-	version: 1;
-};
+export type { DashboardLayout, DashboardWidgetId } from '@entities/dashboard/types';
 
 export const DEFAULT_DASHBOARD_LAYOUT: DashboardLayout = {
 	version: 1,
-	order: ['route', 'requirements', 'reset-horizon', 'route-graph', 'content-health'],
-	visible: {
-		route: true,
-		requirements: true,
-		// The route queue is the novice entry point. Clock diagnostics remain
-		// available from Customize instead of pushing the actual task list below
-		// several layers of dashboard instrumentation.
-		'reset-horizon': false,
-		// The graph is useful for advanced planning, but it is not a good first-run
-		// surface. Keep it available through Customize without making the default
-		// dashboard feel like a systems diagram.
-		'route-graph': false,
-		'content-health': false,
-	},
+	order: [...DEFAULT_DASHBOARD_WIDGET_ORDER],
+	visible: Object.fromEntries(
+		DEFAULT_DASHBOARD_WIDGET_ORDER.map((id) => [id, DASHBOARD_WIDGET_BY_ID[id].defaultVisible]),
+	) as Record<DashboardWidgetId, boolean>,
 };
 
-const WIDGET_IDS = new Set<DashboardWidgetId>(DEFAULT_DASHBOARD_LAYOUT.order);
+const WIDGET_IDS = new Set<DashboardWidgetId>(DEFAULT_DASHBOARD_WIDGET_ORDER);
 
 export function normalizeDashboardLayout(value: unknown): DashboardLayout {
 	if (!value || typeof value !== 'object') return structuredClone(DEFAULT_DASHBOARD_LAYOUT);
@@ -44,13 +31,9 @@ export function normalizeDashboardLayout(value: unknown): DashboardLayout {
 	return {
 		version: 1,
 		order,
-		visible: {
-			route: candidate.visible?.route ?? DEFAULT_DASHBOARD_LAYOUT.visible.route,
-			requirements: candidate.visible?.requirements ?? DEFAULT_DASHBOARD_LAYOUT.visible.requirements,
-			'reset-horizon': candidate.visible?.['reset-horizon'] ?? DEFAULT_DASHBOARD_LAYOUT.visible['reset-horizon'],
-			'route-graph': candidate.visible?.['route-graph'] ?? DEFAULT_DASHBOARD_LAYOUT.visible['route-graph'],
-			'content-health': candidate.visible?.['content-health'] ?? DEFAULT_DASHBOARD_LAYOUT.visible['content-health'],
-		},
+		visible: Object.fromEntries(
+			DEFAULT_DASHBOARD_WIDGET_ORDER.map((id) => [id, candidate.visible?.[id] ?? DEFAULT_DASHBOARD_LAYOUT.visible[id]]),
+		) as Record<DashboardWidgetId, boolean>,
 	};
 }
 

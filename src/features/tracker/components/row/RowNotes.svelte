@@ -95,12 +95,12 @@ function clearTimerForTask(event: MouseEvent) {
 		{/if}
 
 		{#if activeTimerId && !timerEntry}
-			<button type="button" class="ds-timer-start-control" onclick={startTimerForTask}>
+			<button type="button" class="ds-timer-start-control" aria-label={`Start timer for ${taskName}`} onclick={startTimerForTask}>
 				Start timer
 			</button>
 		{:else if activeTimerId}
 			<TimerDisplay id={activeTimerId} />
-			<button type="button" class="ds-timer-clear-control" onclick={clearTimerForTask}>
+			<button type="button" class="ds-timer-clear-control" aria-label={`Clear timer for ${taskName}`} onclick={clearTimerForTask}>
 				Clear timer
 			</button>
 		{/if}

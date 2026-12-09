@@ -33,6 +33,7 @@ function handleAction(fn?: () => void) {
 	iconOnly={true}
 	className="pin-button"
 	active={pinned}
+	ariaPressed={pinned}
 	title={pinned ? 'Unpin from overview' : 'Pin to overview'}
 	ariaLabel={pinned ? 'Unpin from overview' : 'Pin to overview'}
 	onclick={handleAction(onPin)}

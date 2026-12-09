@@ -5,13 +5,14 @@ description: How Dailyscape turns tracker state into a reset-aware run plan.
 
 # Command center
 
-The command center is the first user-dashboard layer above the existing tracker tables. It appears on every RS3 and OSRS tracker route without replacing the established table workflow.
+The command center is the advanced user-dashboard layer below the primary tracker sections. It appears on every RS3 and OSRS tracker route without interrupting the novice task-first workflow.
 
 ## What it does
 
 - Builds one priority queue across the current game's daily, weekly, monthly, and rolling timer sections.
 - Treats pinned tasks as an intentional route; when no tasks are pinned, it proposes the highest-urgency active items.
 - Orders work by reset urgency, explicit timer readiness, recommended activity tier, and pin state.
+- Explains why each route item is next, such as a ready timer, a pin, a recommended tier, or an unmet requirement.
 - Generates a temporary loadout checklist from the selected route's typed requirements.
 - Shows a compact activity pulse backed by a privacy-safe local history when events exist; otherwise it clearly labels the current snapshot.
 - Provides a profile-scoped `Customize` menu for hiding, reordering, and resetting dashboard widgets without changing tracker state.

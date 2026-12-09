@@ -109,6 +109,16 @@ function urgencyLabel(item: RoutePlanItem) {
 	return formatDurationMs(item.minutesUntilReset * 60 * 1000);
 }
 
+function whyNext(item: RoutePlanItem) {
+	if (item.timerState === 'ready') return 'Timer ready';
+	if (item.pinned) return 'Pinned by you';
+	if (item.activityTier === 'recommended') return 'Recommended';
+	if (item.timerState === 'paused') return 'Paused timer';
+	if (item.requirements.length > 0)
+		return `${item.requirements.length} requirement${item.requirements.length === 1 ? '' : 's'}`;
+	return `${item.resetFrequency} reset`;
+}
+
 function isVisible(item: RoutePlanItem) {
 	return visibleSectionIds.has(item.sectionId);
 }
@@ -166,6 +176,7 @@ function isVisible(item: RoutePlanItem) {
 							<div class="ds-route-copy">
 								<strong>{item.name}</strong>
 								<span>{item.sectionLabel} · {urgencyLabel(item)}</span>
+								<small>Why next: {whyNext(item)}</small>
 							</div>
 							<div class="ds-route-actions">
 								<button type="button" class="ds-route-action" onclick={() => tracker.toggleComplete(item.sectionId, item.taskId, item.name)}>{item.completed ? 'Undo' : 'Done'}</button>
@@ -365,6 +376,7 @@ function isVisible(item: RoutePlanItem) {
 	.ds-route-copy { display: grid; flex: 1; min-width: 0; gap: 0.12rem; }
 	.ds-route-copy strong { overflow: hidden; color: #edf4fb; text-overflow: ellipsis; white-space: nowrap; }
 	.ds-route-copy span { overflow: hidden; color: #91a2b2; font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
+	.ds-route-copy small { overflow: hidden; color: #82b9dc; font-size: 0.7rem; text-overflow: ellipsis; white-space: nowrap; }
 	.ds-route-actions { gap: 0.3rem; }
 	.ds-route-action { min-height: 29px; padding: 0.25rem 0.45rem; border: 1px solid rgba(112, 164, 214, 0.48); border-radius: 5px; background: rgba(64, 131, 202, 0.1); color: #d8eafa; cursor: pointer; font: inherit; font-size: 0.72rem; }
 	.ds-route-action:hover,
@@ -386,7 +398,9 @@ function isVisible(item: RoutePlanItem) {
 	.ds-content-warning .ds-content-health-dot { background: #f0ad4e; box-shadow: 0 0 0 3px rgba(240, 173, 78, 0.12); }
 
 	@media (max-width: 720px) {
-		.ds-command-center-header { align-items: flex-start; }
+		.ds-command-center-header { align-items: stretch; flex-direction: column; }
+		.ds-command-header-tools { justify-content: space-between; width: 100%; }
+		.ds-command-guide { margin-top: 0; }
 		.ds-command-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 		.ds-command-grid { grid-template-columns: 1fr; }
 	}

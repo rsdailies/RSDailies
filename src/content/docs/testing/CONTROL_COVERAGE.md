@@ -26,8 +26,10 @@ The tracker is intentionally built from shared controls, so coverage is tracked 
 - Personal workspace: validated custom-task creation, cadence/timer fields, profile-local persistence, and deletion.
 - Sections: collapse, reset confirmation, countdown, daily/weekly split, monthly view.
 - Table controls: visibility, order, width, saved presets, reset-to-default.
-- Command center: reset-aware queue, pin-to-route transition, generated requirement checklist, activity pulse, and content-integrity state.
+- Command center: reset-aware queue, why-next explanations, pin-to-route transition, generated requirement checklist, activity pulse, content-integrity state, and reversible widget layout controls.
 - Community content packs: JSON validation, provenance/license requirements, opt-in installation, namespaced task rows, and removal.
 - Content: RS3 task/gathering/timer sections, OSRS daily/weekly/monthly-review/timer sections, source links, cadence metadata.
 
 The built-route audit catches missing server-rendered route markers. Playwright remains the authority for hydrated interaction behavior; unit tests cover state transitions and storage migrations. New controls must be added to this matrix and to the appropriate browser assertion before they are considered complete.
+
+The rendered control audit in `tests/e2e/control-audit.spec.js` opens the advanced drawers and checks every visible button, link, input, textarea, select, and disclosure for a usable accessible name and a real link target. It also verifies the widget menu, profile creation label, settings labels, and reversible widget actions on all five canonical routes.

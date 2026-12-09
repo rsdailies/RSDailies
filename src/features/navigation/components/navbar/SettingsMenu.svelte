@@ -63,8 +63,8 @@ function handleToggle(event: MouseEvent) {
 	</button>
 
 	{#if isOpen}
-		<AppPanel id="settings-control" variant="popover" className="ds-nav-popover" role="dialog">
-			<strong>Settings</strong>
+		<AppPanel id="settings-control" variant="popover" className="ds-nav-popover" role="dialog" labelledBy="settings-panel-title">
+			<strong id="settings-panel-title">Settings</strong>
 			<div class="ds-checkbox">
 				<input type="checkbox" id="split-dailies" bind:checked={settings.splitDailyTables} />
 				<label for="split-dailies">Split Dailies</label>

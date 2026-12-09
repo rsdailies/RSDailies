@@ -77,9 +77,12 @@ function deletePreset(name: string) {
 	>
 		<div class="ds-menu-header">Visible columns</div>
 		<div class="ds-menu-divider"></div>
+		<div class="column-visibility-list" role="list" aria-label="Reorder columns">
 		{#each orderedColumns as column, index}
 			<div
 				class="column-visibility-row"
+				role="listitem"
+				aria-label={`${getTableColumnLabel(column)} column`}
 				class:is-dragging={draggedColumn === column}
 				draggable="true"
 				ondragstart={(event) => handleDragStart(column, event)}
@@ -103,7 +106,7 @@ function deletePreset(name: string) {
 					class="column-order-button"
 					disabled={index === 0}
 					title={`Move ${getTableColumnLabel(column)} left`}
-					aria-label="Move column left"
+					 aria-label={`Move ${getTableColumnLabel(column)} left`}
 					onclick={() => moveColumn(column, -1)}
 				>
 					&#8592;
@@ -113,7 +116,7 @@ function deletePreset(name: string) {
 					class="column-order-button"
 					disabled={index === orderedColumns.length - 1}
 					title={`Move ${getTableColumnLabel(column)} right`}
-					aria-label="Move column right"
+					 aria-label={`Move ${getTableColumnLabel(column)} right`}
 					onclick={() => moveColumn(column, 1)}
 				>
 					&#8594;
@@ -132,6 +135,7 @@ function deletePreset(name: string) {
 				/>
 			</div>
 		{/each}
+		</div>
 		<div class="ds-menu-divider"></div>
 		<div class="column-preset-editor">
 			<label for={`column-preset-${sectionId}`}>Save layout preset</label>
@@ -162,7 +166,7 @@ function deletePreset(name: string) {
 			{/each}
 		</div>
 		<div class="ds-menu-divider"></div>
-		<button class="ds-menu-item tracker-header-menu-item-emphasis" onclick={() => tracker.resetColumns(sectionId)}>
+		<button type="button" class="ds-menu-item tracker-header-menu-item-emphasis" onclick={() => tracker.resetColumns(sectionId)}>
 			Reset columns
 		</button>
 	</AppMenu>

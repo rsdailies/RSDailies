@@ -7,6 +7,16 @@ import {
 	resetDashboardLayout,
 	toggleDashboardWidget,
 } from '../../src/features/dashboard/dashboard-layout.ts';
+import { DASHBOARD_WIDGETS } from '../../src/features/dashboard/widget-registry.ts';
+
+test('dashboard widget registry provides one honest contract per widget', () => {
+	assert.equal(new Set(DASHBOARD_WIDGETS.map((widget) => widget.id)).size, DASHBOARD_WIDGETS.length);
+	assert.ok(DASHBOARD_WIDGETS.every((widget) => widget.label && widget.description));
+	assert.deepEqual(
+		DASHBOARD_WIDGETS.filter((widget) => widget.defaultVisible).map((widget) => widget.id),
+		['route', 'requirements'],
+	);
+});
 
 test('dashboard layout normalization repairs unknown, duplicate, and missing widgets', () => {
 	const layout = normalizeDashboardLayout({

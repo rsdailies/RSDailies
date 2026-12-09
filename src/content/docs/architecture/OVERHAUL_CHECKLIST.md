@@ -1,11 +1,11 @@
 ---
 title: Dailyscape overhaul checklist
-description: A 220-item engineering, content, UX, and operations scope for the tracker overhaul.
+description: A 520-item engineering, content, UX, accessibility, data, and operations scope for the tracker overhaul.
 ---
 
 # Dailyscape overhaul checklist
 
-This is the working 220-item scope for the overhaul. A checked item is covered by the current repository implementation or verification gates; an unchecked item remains an explicit follow-up rather than an implicit deferred promise.
+This is the working 520-item scope for the overhaul. A checked item is covered by the current repository implementation or verification gates; an unchecked item remains an explicit follow-up rather than an implicit deferred promise. Items 001–220 record the completed baseline overhaul. Items 221–520 expand the 1:1 control, visual, data, accessibility, and next-generation dashboard audit; they must be checked only when implementation and evidence exist.
 
 ## 1. Baseline and ownership
 
@@ -153,7 +153,7 @@ This is the working 220-item scope for the overhaul. A checked item is covered b
 ## 12. Completion and hiding behavior
 
 - [x] 111 Toggle completion from the status control.
-- [x] 112 Toggle completion from notes/timer cells.
+- [x] 112 Keep notes informational and expose explicit labelled timer controls instead of hidden completion actions.
 - [x] 113 Restore hidden rows individually.
 - [x] 114 Restore all hidden rows in a section.
 - [x] 115 Clear completions by section.
@@ -284,7 +284,7 @@ This is the working 220-item scope for the overhaul. A checked item is covered b
 
 - [x] 211 Preserve the compact RuneScape routine-tracker identity.
 - [x] 212 Make the tracker local-first and profile-aware.
-- [x] 213 Make row actions discoverable without changing the visual language.
+- [x] 213 Make row actions discoverable within the refreshed workspace visual language.
 - [x] 214 Make table structure user-configurable.
 - [x] 215 Keep RS3 and OSRS as first-class game surfaces.
 - [x] 216 Add route planning across daily, weekly, and timer activities.
@@ -292,3 +292,339 @@ This is the working 220-item scope for the overhaul. A checked item is covered b
 - [x] 218 Add a “next best route” view ordered by reset urgency.
 - [x] 219 Add opt-in community content packs with provenance.
 - [x] 220 Add a content diff view so stale game data is visible before release.
+
+## 23. Control inventory and semantics
+
+- [ ] 221 Inventory every interactive element on the landing route.
+- [ ] 222 Inventory every interactive element on every RS3 route.
+- [ ] 223 Inventory every interactive element on every OSRS route.
+- [ ] 224 Inventory every interactive element in the shared navigation.
+- [ ] 225 Inventory every interactive element in the profile surface.
+- [ ] 226 Inventory every interactive element in the settings surface.
+- [ ] 227 Inventory every interactive element in import and export.
+- [ ] 228 Inventory every interactive element in community packs.
+- [ ] 229 Inventory every interactive element in custom tasks.
+- [ ] 230 Inventory every interactive element in dashboard widgets.
+- [ ] 231 Verify every button has an explicit type.
+- [ ] 232 Verify every icon-only button has a visible tooltip.
+- [ ] 233 Verify every icon-only button has an accessible name.
+- [ ] 234 Verify every toggle exposes its current state.
+- [ ] 235 Verify every menu trigger exposes expanded state.
+- [ ] 236 Verify every menu has a labelled owner.
+- [ ] 237 Verify every destructive action has an explicit confirmation.
+- [ ] 238 Verify every dismiss action closes only its owning surface.
+- [ ] 239 Verify every cancel action leaves state unchanged.
+- [ ] 240 Verify every save action reports success or failure.
+- [ ] 241 Verify every disabled control explains why it is disabled.
+- [ ] 242 Verify every loading control prevents duplicate submission.
+- [ ] 243 Verify every failed action leaves recoverable state.
+- [ ] 244 Verify every action has a keyboard path.
+- [ ] 245 Verify every action is represented in the control coverage report.
+
+## 24. Row and task actions
+
+- [ ] 246 Verify a task name link opens the correct wiki target.
+- [ ] 247 Verify a missing wiki target renders as plain text.
+- [ ] 248 Verify long task names do not cover row controls.
+- [ ] 249 Verify long notes do not cover the completion control.
+- [ ] 250 Verify pin toggling is idempotent.
+- [ ] 251 Verify pin state is announced to assistive technology.
+- [ ] 252 Verify unpinning removes the matching overview entry.
+- [ ] 253 Verify hiding removes the row without deleting completion data.
+- [ ] 254 Verify hidden rows can be restored individually.
+- [ ] 255 Verify hidden rows can be restored in bulk.
+- [ ] 256 Verify undo restores the exact prior pin state.
+- [ ] 257 Verify undo expires predictably.
+- [ ] 258 Verify completion toggling is independent from notes.
+- [ ] 259 Verify completion toggling is independent from wiki navigation.
+- [ ] 260 Verify completion state persists after navigation.
+- [ ] 261 Verify completion state persists after reload.
+- [ ] 262 Verify completion state is profile-scoped.
+- [ ] 263 Verify row controls use the current live penguin name.
+- [ ] 264 Verify row controls use the current live penguin note.
+- [ ] 265 Verify custom-task delete removes only the selected task.
+- [ ] 266 Verify custom-task delete removes associated timer state.
+- [ ] 267 Verify custom-task delete removes associated pin state.
+- [ ] 268 Verify custom-task delete removes associated hidden state.
+- [ ] 269 Verify community task actions remain namespaced.
+- [ ] 270 Verify row actions remain usable in forced-colors mode.
+
+## 25. Timers, cooldowns, and reset behavior
+
+- [ ] 271 Verify every explicit timer row has a start action.
+- [ ] 272 Verify every running timer has a pause action.
+- [ ] 273 Verify every paused timer has a resume action.
+- [ ] 274 Verify every timer has a clear action when active.
+- [ ] 275 Verify timer action labels include task context where needed.
+- [ ] 276 Verify timer state survives a route change.
+- [ ] 277 Verify timer state survives a reload.
+- [ ] 278 Verify timer state remains profile-scoped.
+- [ ] 279 Verify timer state is not changed by completion toggles.
+- [ ] 280 Verify timer state is not changed by column changes.
+- [ ] 281 Verify ready timers announce readiness.
+- [ ] 282 Verify paused timers display the paused duration.
+- [ ] 283 Verify timer duration uses the selected reset timezone.
+- [ ] 284 Verify timer duration handles daylight-saving transitions.
+- [ ] 285 Verify timer cleanup does not remove paused timers.
+- [ ] 286 Verify cooldown cleanup does not remove active timers.
+- [ ] 287 Verify timer rows render explicit single-cycle durations.
+- [ ] 288 Verify timer rows render farming growth durations.
+- [ ] 289 Verify speedy-growth settings alter only intended durations.
+- [ ] 290 Verify section countdowns use the correct cadence.
+- [ ] 291 Verify rolling timers do not use daily reset text.
+- [ ] 292 Verify daily reset text uses UTC by default.
+- [ ] 293 Verify local reset text uses the browser timezone.
+- [ ] 294 Verify reset menus confirm bulk completion changes.
+- [ ] 295 Verify reset menus never silently clear timer data.
+
+## 26. Tables, rows, columns, and responsive geometry
+
+- [ ] 296 Verify every table has a stable unique id.
+- [ ] 297 Verify every table has matching colgroup and cell structure.
+- [ ] 298 Verify hidden columns remove matching cells.
+- [ ] 299 Verify hidden columns preserve row identity.
+- [ ] 300 Verify visible-column toggles expose pressed state.
+- [ ] 301 Verify column order changes persist per profile.
+- [ ] 302 Verify column widths remain within safe bounds.
+- [ ] 303 Verify column widths survive reload.
+- [ ] 304 Verify drag reorder has a keyboard alternative.
+- [ ] 305 Verify drag reorder has a visible drop target.
+- [ ] 306 Verify drag reorder has an accessible name.
+- [ ] 307 Verify the first column remains readable on narrow screens.
+- [ ] 308 Verify the notes column wraps long words safely.
+- [ ] 309 Verify the status column remains targetable on narrow screens.
+- [ ] 310 Verify penguin column layouts use their own schema.
+- [ ] 311 Verify timer-child rows align with their parent table.
+- [ ] 312 Verify subgroup headers span the visible column count.
+- [ ] 313 Verify collapsed sections hide their owned rows only.
+- [ ] 314 Verify expanded sections restore their owned rows only.
+- [ ] 315 Verify table presets normalize unsafe names.
+- [ ] 316 Verify duplicate preset names have defined behavior.
+- [ ] 317 Verify deleting a preset cannot delete a task.
+- [ ] 318 Verify resetting columns does not reset completions.
+- [ ] 319 Verify no table causes horizontal document overflow.
+- [ ] 320 Verify no control becomes unreachable at 200% zoom.
+
+## 27. Navigation and resource menus
+
+- [ ] 321 Verify every primary navigation link resolves directly.
+- [ ] 322 Verify every secondary navigation link resolves directly.
+- [ ] 323 Verify active navigation state follows the canonical route.
+- [ ] 324 Verify legacy aliases redirect to canonical routes.
+- [ ] 325 Verify the mobile navigation opens from the menu button.
+- [ ] 326 Verify the mobile navigation closes from the menu button.
+- [ ] 327 Verify Escape closes the mobile navigation.
+- [ ] 328 Verify Escape returns focus to the mobile navigation trigger.
+- [ ] 329 Verify outside click closes the mobile navigation.
+- [ ] 330 Verify outside click does not activate a link accidentally.
+- [ ] 331 Verify More Resources opens on RS3.
+- [ ] 332 Verify More Resources opens on OSRS.
+- [ ] 333 Verify More Resources uses game-specific links.
+- [ ] 334 Verify More Resources has a labelled menu.
+- [ ] 335 Verify external resource links use safe target attributes.
+- [ ] 336 Verify resource links are visibly distinguishable.
+- [ ] 337 Verify resource menu closes after navigation.
+- [ ] 338 Verify resource menu closes on Escape.
+- [ ] 339 Verify profile menu closes after profile selection.
+- [ ] 340 Verify settings menu closes without accidental navigation.
+- [ ] 341 Verify import/export opens from the navigation.
+- [ ] 342 Verify each navigation trigger exposes expanded state.
+- [ ] 343 Verify each navigation trigger restores focus.
+- [ ] 344 Verify navigation remains usable with a keyboard only.
+- [ ] 345 Verify navigation remains usable in forced-colors mode.
+
+## 28. Profiles, settings, import, and sync
+
+- [ ] 346 Verify default profile always exists.
+- [ ] 347 Verify profile names are normalized.
+- [ ] 348 Verify profile names reject unsafe separators.
+- [ ] 349 Verify profile names respect length limits.
+- [ ] 350 Verify creating a profile switches to it.
+- [ ] 351 Verify creating a profile preserves the previous profile.
+- [ ] 352 Verify switching profiles reloads completions.
+- [ ] 353 Verify switching profiles reloads hidden rows.
+- [ ] 354 Verify switching profiles reloads pins.
+- [ ] 355 Verify switching profiles reloads columns.
+- [ ] 356 Verify switching profiles reloads settings.
+- [ ] 357 Verify deleting a profile selects a safe fallback.
+- [ ] 358 Verify deleting default is impossible.
+- [ ] 359 Verify profile deletion clears all owned keys.
+- [ ] 360 Verify import previews the target profile.
+- [ ] 361 Verify import previews entry counts.
+- [ ] 362 Verify import rejects malformed payloads.
+- [ ] 363 Verify import rejects unscoped entries.
+- [ ] 364 Verify import updates the visible profile label immediately.
+- [ ] 365 Verify import updates tracker rows without manual reload.
+- [ ] 366 Verify export includes the selected profile only.
+- [ ] 367 Verify export warns about sensitive webhook settings.
+- [ ] 368 Verify settings save reports success.
+- [ ] 369 Verify settings failure reports a useful message.
+- [ ] 370 Verify server sync remains opt-in and recoverable.
+
+## 29. RS3, OSRS, Ironman, and content integrity
+
+- [ ] 371 Verify RS3 task counts match the audited source.
+- [ ] 372 Verify RS3 gathering counts match the audited source.
+- [ ] 373 Verify RS3 timer counts match the audited source.
+- [ ] 374 Verify OSRS task counts match the audited source.
+- [ ] 375 Verify OSRS Ironman counts match the audited source.
+- [ ] 376 Verify every visible activity has a source URL.
+- [ ] 377 Verify every visible activity has a reset cadence.
+- [ ] 378 Verify every visible activity has an account-state classification.
+- [ ] 379 Verify requirement text is actionable for novices.
+- [ ] 380 Verify unavailable activities explain why they are unavailable.
+- [ ] 381 Verify OSRS monthly content is not silently omitted.
+- [ ] 382 Verify OSRS timer content is not silently omitted.
+- [ ] 383 Verify Ironman-only requirements remain optional where intended.
+- [ ] 384 Verify RS3 removed activities do not return through stale data.
+- [ ] 385 Verify changed cadences are reflected in the row text.
+- [ ] 386 Verify Soul Reaper weekly cap semantics are explicit.
+- [ ] 387 Verify recurring-run rows explain their repeat behavior.
+- [ ] 388 Verify explicit timer rows expose their durations.
+- [ ] 389 Verify rows with no reset do not invent a reset.
+- [ ] 390 Verify source links open the correct game wiki.
+- [ ] 391 Verify OSRS resource links never point to RS3 pages.
+- [ ] 392 Verify RS3 resource links never point to OSRS pages.
+- [ ] 393 Verify content-pack tasks cannot overwrite built-in ids.
+- [ ] 394 Verify community-pack provenance is shown before install.
+- [ ] 395 Verify content freshness failures block release claims.
+
+## 30. Dashboard widgets and personal workspace
+
+- [ ] 396 Verify the default widget set is novice-safe.
+- [ ] 397 Verify widget labels have one source of truth.
+- [ ] 398 Verify widget descriptions explain the decision they support.
+- [ ] 399 Verify advanced widgets are clearly marked.
+- [ ] 400 Verify hidden widgets remain hidden after reload.
+- [ ] 401 Verify widget order persists per profile.
+- [ ] 402 Verify widget reset is reversible through a clear action.
+- [ ] 403 Verify widget reset does not alter tracker state.
+- [ ] 404 Verify widget layout does not overflow on mobile.
+- [ ] 405 Verify widget menu closes on Escape.
+- [ ] 406 Verify widget menu restores focus.
+- [ ] 407 Verify route queue explains why each item is next.
+- [ ] 408 Verify route queue indicates completion state.
+- [ ] 409 Verify route queue indicates pin state.
+- [ ] 410 Verify route queue indicates reset urgency.
+- [ ] 411 Verify route queue exposes duration where known.
+- [ ] 412 Verify requirements list deduplicates item names.
+- [ ] 413 Verify requirements list identifies source tasks.
+- [ ] 414 Verify reset horizon distinguishes rolling timers.
+- [ ] 415 Verify reset horizon distinguishes daily resets.
+- [ ] 416 Verify reset horizon distinguishes weekly resets.
+- [ ] 417 Verify reset horizon distinguishes monthly resets.
+- [ ] 418 Verify route graph explains dependency direction.
+- [ ] 419 Verify route graph remains readable when empty.
+- [ ] 420 Verify content-health widgets expose data freshness.
+
+## 31. Charts, market intelligence, and next-generation data tools
+
+- [ ] 421 Define the dashboard query contract before adding charts.
+- [ ] 422 Define timestamp semantics for every time series.
+- [ ] 423 Display a source badge on every chart.
+- [ ] 424 Display freshness age on every chart.
+- [ ] 425 Display an unavailable state for missing data.
+- [ ] 426 Display a stale state for old data.
+- [ ] 427 Display an error state for failed data loads.
+- [ ] 428 Display a no-history state instead of a fake trend.
+- [ ] 429 Add accessible text for every sparkline.
+- [ ] 430 Add keyboard-readable data tables for every graph.
+- [ ] 431 Add unit labels to every axis.
+- [ ] 432 Add timezone labels to every time axis.
+- [ ] 433 Add range controls with explicit selected state.
+- [ ] 434 Add a reset-range action.
+- [ ] 435 Add a data-export action where supported.
+- [ ] 436 Define OSRS price-feed adapter boundaries.
+- [ ] 437 Define RS3 price-feed adapter boundaries.
+- [ ] 438 Verify price-feed licensing and attribution.
+- [ ] 439 Verify price-feed rate-limit behavior.
+- [ ] 440 Verify price-feed cache behavior.
+- [ ] 441 Verify price-feed failure recovery.
+- [ ] 442 Verify price-feed currency and unit formatting.
+- [ ] 443 Verify market graphs never imply financial certainty.
+- [ ] 444 Add flowchart semantics for task dependencies.
+- [ ] 445 Validate chart performance on low-power devices.
+
+## 32. Visual system and responsive polish
+
+- [ ] 446 Score every canonical route at desktop width.
+- [ ] 447 Score every canonical route at tablet width.
+- [ ] 448 Score every canonical route at mobile width.
+- [ ] 449 Score heading hierarchy on every route.
+- [ ] 450 Score line length on every route.
+- [ ] 451 Score text contrast on every route.
+- [ ] 452 Score control grouping on every route.
+- [ ] 453 Score spacing rhythm on every route.
+- [ ] 454 Score row density on every route.
+- [ ] 455 Score timer readability on every route.
+- [ ] 456 Score header layout with long labels.
+- [ ] 457 Score header layout with long countdowns.
+- [ ] 458 Score header layout with all column controls.
+- [ ] 459 Score header layout with hidden columns.
+- [ ] 460 Score row layout with the longest task name.
+- [ ] 461 Score row layout with the longest requirement.
+- [ ] 462 Score row layout with the longest note.
+- [ ] 463 Score row layout with both row actions visible.
+- [ ] 464 Score dashboard layout with every advanced widget.
+- [ ] 465 Score drawer layout with no widgets.
+- [ ] 466 Score modal layout with validation errors.
+- [ ] 467 Score menu layout near the viewport edge.
+- [ ] 468 Score menu layout near the viewport bottom.
+- [ ] 469 Score layout at 200% text size.
+- [ ] 470 Score layout with reduced motion enabled.
+
+## 33. Accessibility, performance, and security depth
+
+- [ ] 471 Run axe checks on every canonical route.
+- [ ] 472 Run axe checks on every open drawer.
+- [ ] 473 Run axe checks on every open menu.
+- [ ] 474 Run axe checks on every modal state.
+- [ ] 475 Verify one logical heading order per page.
+- [ ] 476 Verify all form fields have labels.
+- [ ] 477 Verify all dialogs have titles.
+- [ ] 478 Verify all live regions are concise.
+- [ ] 479 Verify all status changes are announced once.
+- [ ] 480 Verify focus never enters hidden content.
+- [ ] 481 Verify focus returns to the invoking control.
+- [ ] 482 Verify keyboard tab order follows visual order.
+- [ ] 483 Verify Escape behavior is consistent across surfaces.
+- [ ] 484 Verify pointer targets meet minimum size.
+- [ ] 485 Verify long tasks remain under the budget.
+- [ ] 486 Verify layout shift remains under the budget.
+- [ ] 487 Verify route payload remains under the budget.
+- [ ] 488 Verify charts do not block first interaction.
+- [ ] 489 Verify external links use safe rel attributes.
+- [ ] 490 Verify imported content is schema validated.
+- [ ] 491 Verify imported content is size limited.
+- [ ] 492 Verify profile data never leaks across profiles.
+- [ ] 493 Verify error reports redact identifiers.
+- [ ] 494 Verify API writes are rate limited.
+- [ ] 495 Verify production headers remain enforced.
+
+## 34. Release, evidence, and long-term maintenance
+
+- [ ] 496 Record the exact commit under verification.
+- [ ] 497 Record the exact runtime under verification.
+- [ ] 498 Record the exact dependency lock state.
+- [ ] 499 Record the exact browser version under verification.
+- [ ] 500 Record the exact canonical routes tested.
+- [ ] 501 Record the exact control inventory count.
+- [ ] 502 Record the exact unit-test count.
+- [ ] 503 Record the exact browser-test count.
+- [ ] 504 Record the exact accessibility result.
+- [ ] 505 Record the exact content-audit result.
+- [ ] 506 Record the exact build result.
+- [ ] 507 Record the exact deployment id.
+- [ ] 508 Record the exact live deployment URL.
+- [ ] 509 Run live smoke checks after every release.
+- [ ] 510 Run profile API health checks after every release.
+- [ ] 511 Compare live screenshots against approved references.
+- [ ] 512 Check browser console errors on live routes.
+- [ ] 513 Check mobile overflow on live routes.
+- [ ] 514 Check direct-load behavior on live routes.
+- [ ] 515 Check legacy redirects on live routes.
+- [ ] 516 Confirm rollback instructions remain executable.
+- [ ] 517 Confirm stale-data monitoring remains active.
+- [ ] 518 Confirm source links remain reachable.
+- [ ] 519 Confirm deferred dashboard items remain visible in the roadmap.
+- [ ] 520 Re-run the complete 520-item checklist before claiming completion.

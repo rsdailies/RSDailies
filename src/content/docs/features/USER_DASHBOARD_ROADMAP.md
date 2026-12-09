@@ -18,7 +18,7 @@ The command center is the foundation. The next phase turns Dailyscape into a per
 ## Phase A: event and widget foundations
 
 - [x] Add a privacy-safe local event ledger for completion, timer start/pause/resume/clear, pin, hide/restore, and reset events.
-- Define `WidgetDefinition`, `WidgetInstance`, `WidgetLayout`, and `DashboardSnapshot` contracts in the domain layer.
+- [x] Define the dashboard widget definition and layout contracts in the domain layer.
 - [x] Add a migration-safe dashboard layout store with a versioned per-profile layout.
 - [x] Add a reset-horizon widget with separate rolling, daily, weekly, and monthly lanes.
 - Add a query layer that derives KPI values from events and current tracker state without coupling components to storage keys.

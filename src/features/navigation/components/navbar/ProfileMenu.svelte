@@ -2,6 +2,7 @@
 import { getSettings } from '@features/settings';
 import { settingsStore } from '@features/settings';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
+import { STORAGE_EVENT_NAME } from '@shared/storage/namespace';
 import {
 	deleteProfile,
 	getActiveProfile,
@@ -9,12 +10,23 @@ import {
 	setActiveProfile,
 } from '@shared/storage/storage-service';
 import { AppButton, AppPanel } from '@shared/ui';
+import { onMount } from 'svelte';
 
 let { isOpen, onToggle } = $props();
 
 let profiles = $state(getAllProfilesGlobal());
 let activeProfile = $state(getActiveProfile());
 let newProfileName = $state('');
+
+onMount(() => {
+	const handleStorageChange = () => refresh();
+	window.addEventListener(STORAGE_EVENT_NAME, handleStorageChange);
+	window.addEventListener('storage', handleStorageChange);
+	return () => {
+		window.removeEventListener(STORAGE_EVENT_NAME, handleStorageChange);
+		window.removeEventListener('storage', handleStorageChange);
+	};
+});
 
 function refresh() {
 	profiles = getAllProfilesGlobal();
@@ -68,8 +80,8 @@ function handleRemove(event: MouseEvent, name: string) {
 	</button>
 
 	{#if isOpen}
-		<AppPanel id="profile-control" variant="popover" className="ds-nav-popover" role="dialog">
-			<strong>Profiles</strong>
+		<AppPanel id="profile-control" variant="popover" className="ds-nav-popover" role="dialog" labelledBy="profile-panel-title">
+			<strong id="profile-panel-title">Profiles</strong>
 			<ul id="profile-list">
 				{#each profiles as profile}
 					<li class="profile-row">
@@ -77,7 +89,14 @@ function handleRemove(event: MouseEvent, name: string) {
 							{profile}
 						</button>
 						{#if profile !== 'default'}
-							<AppButton variant="ghost-danger" size="sm" className="profile-delete" onclick={(e) => handleRemove(e, profile)}>
+							<AppButton
+								variant="ghost-danger"
+								size="sm"
+								className="profile-delete"
+								ariaLabel={`Delete ${profile} profile`}
+								title={`Delete ${profile} profile`}
+								onclick={(e) => handleRemove(e, profile)}
+							>
 								&times;
 							</AppButton>
 						{/if}
@@ -86,8 +105,9 @@ function handleRemove(event: MouseEvent, name: string) {
 			</ul>
 			<form id="profile-form" onsubmit={handleAdd}>
 				<div class="profile-form-row">
-					<input type="text" class="ds-field" placeholder="New Profile" bind:value={newProfileName} required />
-					<AppButton type="submit" variant="primary">+</AppButton>
+					<label class="visually-hidden" for="new-profile-name">New profile name</label>
+					<input id="new-profile-name" type="text" class="ds-field" placeholder="New Profile" bind:value={newProfileName} required />
+					<AppButton type="submit" variant="primary" ariaLabel="Create profile">+</AppButton>
 				</div>
 			</form>
 		</AppPanel>

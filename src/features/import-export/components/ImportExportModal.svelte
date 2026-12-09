@@ -42,7 +42,7 @@ function handleImportInput() {
 
 function handleImport() {
 	if (importProfileToken(importValue)) {
-		message = 'Import complete. Please reload.';
+		message = 'Import complete. The active profile and tracker are updated.';
 		preview = null;
 		importValue = '';
 	} else {

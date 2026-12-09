@@ -39,7 +39,8 @@ const resourceGroupLabel = $derived(game === 'osrs' ? 'OSRS resources' : 'RS3 re
 		id="resources-button"
 		aria-controls="resources-control"
 		aria-expanded={isOpen}
-		onclick={onToggle}
+		aria-haspopup="menu"
+		onclick={(event) => onToggle?.(event)}
 	>
 		More Resources
 	</button>
