@@ -173,7 +173,7 @@ test('command center exposes a live route queue and generated loadout checklist'
 	await menu.getByRole('checkbox', { name: 'Content integrity (advanced)' }).check();
 	await menu.getByRole('checkbox', { name: 'Run flow (advanced)' }).check();
 	await expect(center.getByRole('heading', { name: 'Reset horizon' })).toBeVisible();
-	await expect(center.getByText('Rolling timers', { exact: true })).toBeVisible();
+	await expect(center.getByLabel('Reset horizon details').getByText('Rolling timers', { exact: true })).toBeVisible();
 	await expect(center.getByRole('heading', { name: 'Run flow' })).toBeVisible();
 	await expect(center.getByText('Content integrity: Verified')).toBeVisible();
 

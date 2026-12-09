@@ -17,6 +17,16 @@ function nodeX(x: number) {
 function nodeY(y: number) {
 	return y * 2.05;
 }
+
+function requirementLabels(item: (typeof graph.items)[number]) {
+	return item.requirements.length > 0
+		? item.requirements.map((requirement) => requirement.label).join(', ')
+		: 'None listed';
+}
+
+function routeState(item: (typeof graph.items)[number]) {
+	return item.timerState === 'ready' ? 'Ready now' : 'Route activity';
+}
 </script>
 
 <section class="ds-route-graph-widget" aria-labelledby="route-graph-heading">
@@ -57,6 +67,29 @@ function nodeY(y: number) {
 		{/each}
 		{#if graph.items.length === 0}<li class="ds-route-graph-empty">No open activities are available to map.</li>{/if}
 	</ol>
+
+	<details class="ds-route-graph-data">
+		<summary>View route data table</summary>
+		<div class="ds-route-graph-table-wrap">
+			<table id="route-graph-data-table" class="ds-route-graph-table">
+				<caption>Keyboard-readable run flow data</caption>
+				<thead><tr><th scope="col">Step</th><th scope="col">Activity</th><th scope="col">Area</th><th scope="col">State</th><th scope="col">Requirements</th></tr></thead>
+				<tbody>
+					{#each graph.items as item, index (item.key)}
+						<tr>
+							<td>{index + 1}</td>
+							<th scope="row">{item.name}</th>
+							<td>{item.sectionLabel}</td>
+							<td>{routeState(item)}</td>
+							<td>{requirementLabels(item)}</td>
+						</tr>
+					{:else}
+						<tr><td colspan="5">No open activities are available to map.</td></tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	</details>
 </section>
 
 <style>
@@ -80,6 +113,13 @@ function nodeY(y: number) {
 	.ds-route-graph-fallback strong { overflow: hidden; color: #dcecff; font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; }
 	.ds-route-graph-fallback small { overflow: hidden; color: #8295a7; font-size: 0.66rem; text-overflow: ellipsis; white-space: nowrap; }
 	.ds-route-graph-empty { color: #8295a7; font-size: 0.75rem; }
+	.ds-route-graph-data { margin-top: 0.7rem; color: #bdd7ed; font-size: 0.74rem; }
+	.ds-route-graph-data summary { width: fit-content; cursor: pointer; }
+	.ds-route-graph-table-wrap { overflow-x: auto; margin-top: 0.45rem; }
+	.ds-route-graph-table { width: 100%; border-collapse: collapse; color: #bdcad5; font-size: 0.69rem; }
+	.ds-route-graph-table caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+	.ds-route-graph-table th, .ds-route-graph-table td { padding: 0.35rem 0.45rem; border-top: 1px solid rgba(255, 255, 255, 0.07); text-align: left; vertical-align: top; }
+	.ds-route-graph-table th:first-child, .ds-route-graph-table td:first-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 	@media (max-width: 720px) { .ds-route-graph-fallback { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	@media (max-width: 520px) { .ds-route-graph-canvas svg { min-height: 9rem; } .ds-route-graph-fallback { grid-template-columns: 1fr; } }
 </style>

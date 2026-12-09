@@ -30,6 +30,13 @@ function resetLabel(lane: (typeof lanes)[number]) {
 	if (lane.totalCount === 0) return 'No schedule';
 	return lane.minutesUntilReset === 0 ? 'Due now' : formatDurationMs(lane.minutesUntilReset * 60 * 1000);
 }
+
+function resetAtLabel(lane: (typeof lanes)[number]) {
+	if (lane.totalCount === 0) return 'No schedule';
+	const options: Intl.DateTimeFormatOptions = { dateStyle: 'medium', timeStyle: 'short' };
+	if (timezone === 'UTC') options.timeZone = 'UTC';
+	return new Intl.DateTimeFormat(undefined, options).format(new Date(lane.resetAt));
+}
 </script>
 
 <section class="ds-horizon-widget" aria-labelledby="reset-horizon-heading">
@@ -42,8 +49,8 @@ function resetLabel(lane: (typeof lanes)[number]) {
 		<div class="ds-horizon-meta"><span>{populatedCount} active clocks · {timezone}</span><DataSourceBadge {source} compact={true} /></div>
 	</div>
 
-	<div class="ds-horizon-visual" role="img" aria-label="Reset horizon graph showing the next reset for each game clock">
-		<div class="ds-horizon-axis" aria-hidden="true"><span>Now</span><span>Next reset window</span></div>
+	<div class="ds-horizon-visual" role="img" aria-label={`Reset horizon graph showing time to next reset in ${timezone}`}>
+		<div class="ds-horizon-axis" aria-label="Relative time from now to the next reset"><span>Now</span><span>Next reset (relative)</span></div>
 		{#each lanes as lane (lane.id)}
 			<div class:ds-horizon-lane-empty={lane.totalCount === 0} class="ds-horizon-lane">
 				<div class="ds-horizon-lane-label"><strong>{lane.shortLabel}</strong><span>{lane.openCount} open</span></div>
@@ -64,6 +71,30 @@ function resetLabel(lane: (typeof lanes)[number]) {
 			</li>
 		{/each}
 	</ol>
+
+	<details class="ds-horizon-data">
+		<summary>View clock data table</summary>
+		<div class="ds-horizon-table-wrap">
+			<table id="reset-horizon-data-table" class="ds-horizon-table">
+				<caption>Reset horizon data; displayed times use the {timezone} reset timezone.</caption>
+				<thead>
+					<tr><th scope="col">Clock</th><th scope="col">Open</th><th scope="col">Tracked</th><th scope="col">Complete</th><th scope="col">Time remaining</th><th scope="col">Next reset</th></tr>
+				</thead>
+				<tbody>
+					{#each lanes as lane (lane.id)}
+						<tr>
+							<th scope="row">{lane.label}</th>
+							<td>{lane.openCount}</td>
+							<td>{lane.totalCount}</td>
+							<td>{lane.completionRate}%</td>
+							<td>{resetLabel(lane)}</td>
+							<td>{resetAtLabel(lane)}</td>
+						</tr>
+					{/each}
+				</tbody>
+			</table>
+		</div>
+	</details>
 </section>
 
 <style>
@@ -93,6 +124,13 @@ function resetLabel(lane: (typeof lanes)[number]) {
 	.ds-horizon-list strong { overflow: hidden; color: #dcecff; font-size: 0.72rem; text-overflow: ellipsis; white-space: nowrap; }
 	.ds-horizon-list span { overflow: hidden; color: #8295a7; font-size: 0.66rem; text-overflow: ellipsis; white-space: nowrap; }
 	.ds-horizon-list-empty .ds-horizon-list-dot { background: #718294; box-shadow: none; }
+	.ds-horizon-data { margin-top: 0.7rem; color: #bdd7ed; font-size: 0.74rem; }
+	.ds-horizon-data summary { width: fit-content; cursor: pointer; }
+	.ds-horizon-table-wrap { overflow-x: auto; margin-top: 0.45rem; }
+	.ds-horizon-table { width: 100%; border-collapse: collapse; color: #bdcad5; font-size: 0.69rem; }
+	.ds-horizon-table caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+	.ds-horizon-table th, .ds-horizon-table td { padding: 0.35rem 0.45rem; border-top: 1px solid rgba(255, 255, 255, 0.07); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+	.ds-horizon-table th:first-child { text-align: left; }
 	@media (max-width: 720px) { .ds-horizon-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 	@media (max-width: 520px) { .ds-horizon-header { align-items: flex-start; flex-direction: column; gap: 0.35rem; } .ds-horizon-axis { margin-left: 4.7rem; } .ds-horizon-lane { gap: 0.4rem; } .ds-horizon-lane-label { flex-basis: 4.3rem; } .ds-horizon-lane-time { flex-basis: 5.5rem; } .ds-horizon-lane-time span { display: none; } }
 </style>

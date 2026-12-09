@@ -171,6 +171,14 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 	await expect(center.getByRole('heading', { name: 'Run flow' })).toBeVisible();
 	await expect(center.getByRole('heading', { name: 'Activity analytics' })).toBeVisible();
 	await expect(center.getByRole('heading', { name: 'Market intelligence' })).toBeVisible();
+	const horizon = center.locator('.ds-horizon-widget');
+	await horizon.getByText('View clock data table', { exact: true }).click();
+	await expect(horizon.locator('#reset-horizon-data-table')).toBeVisible();
+	await expect(horizon.locator('#reset-horizon-data-table')).toContainText('Reset horizon data');
+	const routeGraph = center.locator('.ds-route-graph-widget');
+	await routeGraph.getByText('View route data table', { exact: true }).click();
+	await expect(routeGraph.locator('#route-graph-data-table')).toBeVisible();
+	await expect(routeGraph.locator('#route-graph-data-table')).toContainText('Requirements');
 	await expect(center.locator('.ds-horizon-widget .ds-horizon-meta .ds-source-badge')).toHaveAttribute(
 		'aria-label',
 		/^Live snapshot, as of /,

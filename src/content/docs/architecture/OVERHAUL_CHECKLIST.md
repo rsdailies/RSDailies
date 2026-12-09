@@ -528,7 +528,7 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [x] 427 Display an error state for failed data loads.
 - [x] 428 Display a no-history state instead of a fake trend.
 - [x] 429 Add accessible text for every sparkline.
-- [ ] 430 Add keyboard-readable data tables for every graph.
+- [x] 430 Add keyboard-readable data tables for every graph.
 - [ ] 431 Add unit labels to every axis.
 - [ ] 432 Add timezone labels to every time axis.
 - [x] 433 Add range controls with explicit selected state.
