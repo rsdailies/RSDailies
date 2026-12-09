@@ -58,6 +58,7 @@ for (const route of routes) {
 
 test('control audit: dashboard widget menu exposes reversible actions', async ({ page }) => {
 	await page.goto('/osrs/tasks');
+	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
 	await page.locator('.ds-insights-drawer > summary').click();
 
 	const center = page.locator('.ds-command-center');
@@ -70,6 +71,33 @@ test('control audit: dashboard widget menu exposes reversible actions', async ({
 
 	await page.keyboard.press('Escape');
 	await expect(menu).toBeHidden();
+});
+
+test('control audit: dashboard visuals expose honest source and freshness labels', async ({ page }) => {
+	await page.goto('/osrs/tasks');
+	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
+	await page.locator('.ds-insights-drawer > summary').click();
+
+	const center = page.locator('.ds-command-center');
+	const sparklineSource = center.locator('.ds-sparkline-group .ds-source-badge');
+	await expect(sparklineSource).toHaveAttribute('aria-label', /^Live snapshot, as of /);
+	await expect(center.locator('.ds-sparkline svg')).toHaveAttribute('aria-label', /Current activity snapshot/);
+
+	await center.getByRole('button', { name: 'Customize dashboard widgets' }).click();
+	const menu = page.getByRole('menu');
+	await menu.getByRole('checkbox', { name: 'Reset horizon (advanced)' }).check();
+	await menu.getByRole('checkbox', { name: 'Run flow (advanced)' }).check();
+
+	await expect(center.getByRole('heading', { name: 'Reset horizon' })).toBeVisible();
+	await expect(center.getByRole('heading', { name: 'Run flow' })).toBeVisible();
+	await expect(center.locator('.ds-horizon-widget .ds-horizon-meta .ds-source-badge')).toHaveAttribute(
+		'aria-label',
+		/^Live snapshot, as of /,
+	);
+	await expect(center.locator('.ds-route-graph-widget .ds-route-graph-header .ds-source-badge')).toHaveAttribute(
+		'aria-label',
+		/^Live snapshot, as of /,
+	);
 });
 
 test('control audit: profile and settings controls expose novice-safe labels', async ({ page }) => {

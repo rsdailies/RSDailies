@@ -21,10 +21,10 @@ The command center is the foundation. The next phase turns Dailyscape into a per
 - [x] Define the dashboard widget definition and layout contracts in the domain layer.
 - [x] Add a migration-safe dashboard layout store with a versioned per-profile layout.
 - [x] Add a reset-horizon widget with separate rolling, daily, weekly, and monthly lanes.
-- Add a query layer that derives KPI values from events and current tracker state without coupling components to storage keys.
-- Add a time-source badge to every chart: live snapshot, local history, or external feed.
+- [x] Add a query layer that derives KPI values from events and current tracker state without coupling components to storage keys.
+- [x] Add a time-source badge to every chart: live snapshot, local history, or external feed.
 
-Current implementation: the command center exposes a `Customize` menu that hides, reorders, and resets its route, requirements, and content-integrity widgets. The event ledger powers the 30-day completion pulse when history exists. Remaining Phase A work is the generic widget contract and cross-profile acceptance coverage.
+Current implementation: the command center exposes a `Customize` menu that hides, reorders, and resets its route, requirements, and content-integrity widgets. The dashboard query service now separates current-state KPIs from the local event ledger, and the sparkline, reset horizon, and route graph expose explicit source/time badges. Cross-profile acceptance coverage remains an active verification requirement.
 
 Acceptance: a user can rearrange and hide widgets, reload, switch profiles, and recover the default layout without changing completion/timer data.
 
@@ -32,8 +32,8 @@ Acceptance: a user can rearrange and hide widgets, reload, switch profiles, and 
 
 - [x] Add a horizontal reset horizon with rolling, daily, weekly, and monthly lanes and explicit countdowns.
 - [x] Add a bounded route flowchart: start point -> activity cluster -> requirements.
-- Add dependency edges from requirements and account-state metadata, with an accessible ordered-list fallback.
-- Add “why this is next” explanations to route items: timer ready, reset window, pinned, recommended tier, or requirement satisfied.
+- [x] Add dependency edges from requirements and account-state metadata, with an accessible ordered-list fallback.
+- [x] Add “why this is next” explanations to route items: timer ready, reset window, pinned, recommended tier, or requirement satisfied.
 - Add route duration estimates only when source data supports them; otherwise display “duration unknown”.
 
 Acceptance: the route graph and its list fallback produce identical ordering and no task is hidden solely because a chart failed to render.

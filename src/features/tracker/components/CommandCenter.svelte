@@ -13,10 +13,11 @@ import {
 	resetDashboardLayout,
 	toggleDashboardWidget,
 } from '@features/dashboard/dashboard-layout';
+import { queryDashboard } from '@features/dashboard/services/dashboard-query';
 import { settingsStore } from '@features/settings';
 import { getTimers } from '@features/timers/services/timer-runtime';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
-import { buildActivityHistory, listActivityEvents } from '@shared/observability/activity-events';
+import { listActivityEvents } from '@shared/observability/activity-events';
 import { StorageKeyBuilder } from '@shared/storage/keys-builder';
 import { load, save } from '@shared/storage/storage-service';
 import { formatDurationMs } from '@shared/time/formatters';
@@ -58,23 +59,23 @@ const snapshot = $derived.by(() =>
 		{ now: new Date(now), timezone: settingsStore.value.resetTimezone },
 	),
 );
-const history = $derived(buildActivityHistory(listActivityEvents(), { now: new Date(now), days: 30 }));
-const hasHistory = $derived(history.some((bucket) => bucket.completed || bucket.timerStarts || bucket.resets));
+const dashboardQuery = $derived(
+	queryDashboard(
+		{
+			totalCount: snapshot.totalCount,
+			activeCount: snapshot.activeItems.length,
+			readyCount: snapshot.readyCount,
+			completedCount: snapshot.completedCount,
+		},
+		listActivityEvents(),
+		{ now: new Date(now), days: 30 },
+	),
+);
 const requirements = $derived(getPlanRequirements(snapshot));
 const contentStatus = $derived(contentDiff.length === 0 ? 'Verified' : `${contentDiff.length} changed`);
 const planItems = $derived(
 	snapshot.selectedItems.length > 0 ? snapshot.selectedItems.slice(0, 6) : snapshot.activeItems.slice(0, 6),
 );
-const completionRate = $derived(
-	snapshot.totalCount > 0 ? Math.round((snapshot.completedCount / snapshot.totalCount) * 100) : 0,
-);
-const sparkline = $derived([
-	Math.max(0, snapshot.totalCount - snapshot.activeItems.length),
-	snapshot.activeItems.length,
-	snapshot.readyCount,
-	Math.max(0, snapshot.activeItems.length - snapshot.readyCount),
-]);
-const sparklineValues = $derived(hasHistory ? history.map((bucket) => bucket.completed) : sparkline);
 
 function requirementKey(kind: string, label: string) {
 	return `${kind}:${label}`;
@@ -137,9 +138,13 @@ function isVisible(item: RoutePlanItem) {
 		</div>
 		<div class="ds-command-header-tools">
 			<DashboardLayoutMenu layout={widgetLayout} onToggle={toggleWidget} onMove={moveWidget} onReset={resetLayout} />
-			<div class="ds-command-signal" aria-label={`${completionRate}% of tracked activities complete`}>
-				<AppSparkline values={sparklineValues} label={hasHistory ? '30-day completion history' : 'Current activity snapshot'} />
-				<span><strong>{completionRate}%</strong><small>{hasHistory ? '30d complete' : 'snapshot'}</small></span>
+			<div class="ds-command-signal" aria-label={`${dashboardQuery.completionRate}% of tracked activities complete`}>
+				<AppSparkline
+					values={dashboardQuery.sparklineValues}
+					label={dashboardQuery.hasHistory ? '30-day completion history' : 'Current activity snapshot'}
+					source={dashboardQuery.historySource}
+				/>
+				<span><strong>{dashboardQuery.completionRate}%</strong><small>{dashboardQuery.hasHistory ? '30d complete' : 'snapshot'}</small></span>
 			</div>
 		</div>
 		<details class="ds-command-guide">
@@ -216,11 +221,16 @@ function isVisible(item: RoutePlanItem) {
 		{/if}
 
 		{#if widgetId === 'reset-horizon' && widgetLayout.visible['reset-horizon']}
-			<ResetHorizon snapshot={snapshot} now={new Date(now)} timezone={settingsStore.value.resetTimezone} />
+			<ResetHorizon
+				snapshot={snapshot}
+				now={new Date(now)}
+				timezone={settingsStore.value.resetTimezone}
+				source={dashboardQuery.snapshotSource}
+			/>
 		{/if}
 
 		{#if widgetId === 'route-graph' && widgetLayout.visible['route-graph']}
-			<RouteGraph snapshot={snapshot} />
+			<RouteGraph snapshot={snapshot} source={dashboardQuery.snapshotSource} />
 		{/if}
 
 		{#if widgetId === 'content-health' && widgetLayout.visible['content-health']}

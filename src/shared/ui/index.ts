@@ -11,6 +11,7 @@ export { default as AppSectionHeader } from './AppSectionHeader.svelte';
 export { default as AppSubsectionHeader } from './AppSubsectionHeader.svelte';
 export { default as AppTableShell } from './AppTableShell.svelte';
 export { default as ConfirmDialog } from './ConfirmDialog.svelte';
+export { default as DataSourceBadge } from './DataSourceBadge.svelte';
 export { getTableColumnLabel, normalizeTableColumns, TABLE_COLUMNS } from './table-columns';
 export type { TableColumnDefinition, TableColumnId } from './table-columns';
 export { default as StatusChip } from './StatusChip.svelte';

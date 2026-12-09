@@ -40,7 +40,7 @@ Summary:
 ```text
 lint: repo-managed Biome expected via devDependencies
 check: 0 errors, 0 warnings, 0 hints
-unit tests: 80 pass, 0 fail
+unit tests: 82 pass, 0 fail
 content audit: pass for 5 pages and 10 sections
 content id audit: pass with globally unique task ids across games and sections
 content freshness audit: pass for 5 pages, 10 sections, and 97/97 activities with direct wiki sources (OSRS 17/17; RS3 80/80)
@@ -51,18 +51,18 @@ bootstrap JS audit: pass
 bootstrap vocabulary audit: pass
 legacy shipped-surface audit: pass
 hash action-link audit: pass
-mojibake audit: pass for 272 text files
-line-ending audit: pass for 272 LF-only text files
+mojibake audit: pass for 275 text files
+line-ending audit: pass for 275 LF-only text files
 dependency audit: pass
-repository hygiene audit: pass for 290 tracked files
+repository hygiene audit: pass for 293 tracked files
 route audit: pass for 5 canonical routes
 timer audit: pass for 40 timer entries across 2 timer sections
 build: pass, canonical routes built and server output generated
 heading audit: pass for 5 canonical routes
-asset budget audit: pass, largest CSS bundle 59.8 KB raw and /rs3/tasks route CSS 74.9 KB raw
+asset budget audit: pass, largest CSS bundle 59.8 KB raw and /rs3/tasks route CSS 76.0 KB raw
 runtime: Node.js 24.21.0 satisfies the Node.js 22.12.0 minimum
 control coverage audit: pass for 6 built routes and 50 route markers, including shared navigation controls, rendered-control naming, command center, reversible widget layout, community-pack installation, custom-task controls, expanded OSRS content, profile/settings controls, and Ironman route coverage
-e2e: 52 pass, 0 fail, including visual snapshots, critical axe accessibility smoke coverage, rendered-control audits across five canonical routes, profile API health, command-center route planning and why-next explanations, reset-horizon and route-flow widgets, profile-scoped dashboard widget hide/reorder/reset persistence, persisted loadout checks, five-route mobile overflow and duplicate-id geometry checks, provenance-gated community-pack installation, OSRS requirement/timer content, Ironman route requirements and durations, reset-timezone persistence and boundary previews, custom-task creation/deletion, live announcements, reset confirmation, timer pause/resume/clear, mobile screenshots and column strategy, profile-scoped column layout controls, focus restoration, immediate import/export profile restoration, performance budgets, forced-colors/large-text modes, legacy redirects, and all five canonical routes
+e2e: 53 pass, 0 fail, including visual snapshots, critical axe accessibility smoke coverage, rendered-control audits across five canonical routes, profile API health, command-center route planning and why-next explanations, live-snapshot data-source labels, reset-horizon and route-flow widgets, profile-scoped dashboard widget hide/reorder/reset persistence, persisted loadout checks, five-route mobile overflow and duplicate-id geometry checks, provenance-gated community-pack installation, OSRS requirement/timer content, Ironman route requirements and durations, reset-timezone persistence and boundary previews, custom-task creation/deletion, live announcements, reset confirmation, timer pause/resume/clear, mobile screenshots and column strategy, profile-scoped column layout controls, focus restoration, immediate import/export profile restoration, performance budgets, forced-colors/large-text modes, legacy redirects, and all five canonical routes
 checklist scope: 520 numbered audit items recorded; future dashboard and market-data items remain explicitly unchecked until implemented and evidenced
 live deployment smoke: pass for 6 routes at https://rsdailies-83je3bvco-zahzr.vercel.app; profile API health monitor: pass in 306 ms
 ```

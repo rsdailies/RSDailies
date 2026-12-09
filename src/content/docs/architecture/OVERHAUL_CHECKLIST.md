@@ -492,8 +492,8 @@ This is the working 520-item scope for the overhaul. A checked item is covered b
 ## 30. Dashboard widgets and personal workspace
 
 - [ ] 396 Verify the default widget set is novice-safe.
-- [ ] 397 Verify widget labels have one source of truth.
-- [ ] 398 Verify widget descriptions explain the decision they support.
+- [x] 397 Verify widget labels have one source of truth.
+- [x] 398 Verify widget descriptions explain the decision they support.
 - [ ] 399 Verify advanced widgets are clearly marked.
 - [ ] 400 Verify hidden widgets remain hidden after reload.
 - [ ] 401 Verify widget order persists per profile.
@@ -502,7 +502,7 @@ This is the working 520-item scope for the overhaul. A checked item is covered b
 - [ ] 404 Verify widget layout does not overflow on mobile.
 - [ ] 405 Verify widget menu closes on Escape.
 - [ ] 406 Verify widget menu restores focus.
-- [ ] 407 Verify route queue explains why each item is next.
+- [x] 407 Verify route queue explains why each item is next.
 - [ ] 408 Verify route queue indicates completion state.
 - [ ] 409 Verify route queue indicates pin state.
 - [ ] 410 Verify route queue indicates reset urgency.
@@ -513,21 +513,21 @@ This is the working 520-item scope for the overhaul. A checked item is covered b
 - [ ] 415 Verify reset horizon distinguishes daily resets.
 - [ ] 416 Verify reset horizon distinguishes weekly resets.
 - [ ] 417 Verify reset horizon distinguishes monthly resets.
-- [ ] 418 Verify route graph explains dependency direction.
+- [x] 418 Verify route graph explains dependency direction.
 - [ ] 419 Verify route graph remains readable when empty.
 - [ ] 420 Verify content-health widgets expose data freshness.
 
 ## 31. Charts, market intelligence, and next-generation data tools
 
-- [ ] 421 Define the dashboard query contract before adding charts.
-- [ ] 422 Define timestamp semantics for every time series.
-- [ ] 423 Display a source badge on every chart.
-- [ ] 424 Display freshness age on every chart.
+- [x] 421 Define the dashboard query contract before adding charts.
+- [x] 422 Define timestamp semantics for every time series.
+- [x] 423 Display a source badge on every chart.
+- [x] 424 Display freshness age on every chart.
 - [ ] 425 Display an unavailable state for missing data.
 - [ ] 426 Display a stale state for old data.
 - [ ] 427 Display an error state for failed data loads.
-- [ ] 428 Display a no-history state instead of a fake trend.
-- [ ] 429 Add accessible text for every sparkline.
+- [x] 428 Display a no-history state instead of a fake trend.
+- [x] 429 Add accessible text for every sparkline.
 - [ ] 430 Add keyboard-readable data tables for every graph.
 - [ ] 431 Add unit labels to every axis.
 - [ ] 432 Add timezone labels to every time axis.
@@ -542,7 +542,7 @@ This is the working 520-item scope for the overhaul. A checked item is covered b
 - [ ] 441 Verify price-feed failure recovery.
 - [ ] 442 Verify price-feed currency and unit formatting.
 - [ ] 443 Verify market graphs never imply financial certainty.
-- [ ] 444 Add flowchart semantics for task dependencies.
+- [x] 444 Add flowchart semantics for task dependencies.
 - [ ] 445 Validate chart performance on low-power devices.
 
 ## 32. Visual system and responsive polish

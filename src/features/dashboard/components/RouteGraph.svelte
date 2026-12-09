@@ -1,8 +1,13 @@
 <script lang="ts">
+import type { DashboardDataSource } from '@entities/dashboard/types';
 import type { RoutePlanSnapshot } from '@features/tracker/services/route-planner';
+import DataSourceBadge from '@shared/ui/DataSourceBadge.svelte';
 import { buildRouteGraph, getRouteGraphNode } from '../services/route-graph';
 
-let { snapshot } = $props<{ snapshot: RoutePlanSnapshot }>();
+let { snapshot, source = { kind: 'live-snapshot' } as DashboardDataSource } = $props<{
+	snapshot: RoutePlanSnapshot;
+	source?: DashboardDataSource;
+}>();
 const graph = $derived(buildRouteGraph(snapshot));
 
 function nodeX(x: number) {
@@ -21,7 +26,7 @@ function nodeY(y: number) {
 			<h3 id="route-graph-heading">Run flow</h3>
 			<p class="ds-route-graph-subtitle">See what starts the route, what is next, and which requirements gate the run.</p>
 		</div>
-		<span class="ds-horizon-meta">{graph.items.length} mapped stops</span>
+		<div class="ds-horizon-meta"><span>{graph.items.length} mapped stops</span><DataSourceBadge {source} compact={true} /></div>
 	</div>
 
 	<div class="ds-route-graph-canvas" role="img" aria-label="Route flowchart from the start of the run through activities and requirements">
@@ -59,6 +64,7 @@ function nodeY(y: number) {
 	.ds-route-graph-header { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
 	.ds-route-graph-header h3 { margin: 0; color: #f4f8fc; font-size: 1rem; }
 	.ds-route-graph-subtitle { margin: 0.3rem 0 0; color: var(--ds-muted); font-size: 0.78rem; }
+	.ds-horizon-meta { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; color: #8fa1b2; font-size: 0.72rem; }
 	.ds-route-graph-canvas { margin: 0.8rem 0 0; overflow: hidden; border: 1px solid rgba(120, 165, 207, 0.14); border-radius: 7px; background: radial-gradient(circle at 50% 50%, rgba(64, 131, 202, 0.08), transparent 65%); }
 	.ds-route-graph-canvas svg { display: block; width: 100%; min-height: 12rem; }
 	.ds-route-graph-canvas line { stroke: #5e88b0; stroke-dasharray: 3 3; stroke-width: 1.2; }

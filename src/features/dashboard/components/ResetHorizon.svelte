@@ -1,17 +1,21 @@
 <script lang="ts">
+import type { DashboardDataSource } from '@entities/dashboard/types';
 import type { RoutePlanSnapshot } from '@features/tracker/services/route-planner';
 import type { BoundaryTimezone } from '@shared/time/boundaries';
 import { formatDurationMs } from '@shared/time/formatters';
+import DataSourceBadge from '@shared/ui/DataSourceBadge.svelte';
 import { buildResetHorizon, getHorizonPositionPercent } from '../services/reset-horizon';
 
 let {
 	snapshot,
 	now,
 	timezone = 'UTC',
+	source = { kind: 'live-snapshot' } as DashboardDataSource,
 } = $props<{
 	snapshot: RoutePlanSnapshot;
 	now: Date;
 	timezone?: BoundaryTimezone;
+	source?: DashboardDataSource;
 }>();
 
 const lanes = $derived(buildResetHorizon(snapshot, now, timezone));
@@ -35,7 +39,7 @@ function resetLabel(lane: (typeof lanes)[number]) {
 			<h3 id="reset-horizon-heading">Reset horizon</h3>
 			<p class="ds-horizon-subtitle">Separate game clocks keep rolling timers from disguising daily, weekly, and monthly work.</p>
 		</div>
-		<span class="ds-horizon-meta">{populatedCount} active clocks · {timezone}</span>
+		<div class="ds-horizon-meta"><span>{populatedCount} active clocks · {timezone}</span><DataSourceBadge {source} compact={true} /></div>
 	</div>
 
 	<div class="ds-horizon-visual" role="img" aria-label="Reset horizon graph showing the next reset for each game clock">
@@ -68,7 +72,7 @@ function resetLabel(lane: (typeof lanes)[number]) {
 	.ds-horizon-header { justify-content: space-between; gap: 1rem; }
 	.ds-horizon-header h3 { margin: 0; color: #f4f8fc; font-size: 1rem; }
 	.ds-horizon-subtitle { margin: 0.3rem 0 0; color: var(--ds-muted); font-size: 0.78rem; }
-	.ds-horizon-meta { color: #8fa1b2; font-size: 0.72rem; white-space: nowrap; }
+	.ds-horizon-meta { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 0.35rem; color: #8fa1b2; font-size: 0.72rem; }
 	.ds-horizon-axis { justify-content: space-between; margin: 0.8rem 0 0.3rem 6rem; color: #748a9f; font-size: 0.66rem; letter-spacing: 0.04em; text-transform: uppercase; }
 	.ds-horizon-lane { gap: 0.65rem; min-height: 2.2rem; }
 	.ds-horizon-lane-label { display: grid; flex: 0 0 5.35rem; gap: 0.08rem; }

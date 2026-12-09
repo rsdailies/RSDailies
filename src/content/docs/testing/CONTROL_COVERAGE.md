@@ -26,7 +26,7 @@ The tracker is intentionally built from shared controls, so coverage is tracked 
 - Personal workspace: validated custom-task creation, cadence/timer fields, profile-local persistence, and deletion.
 - Sections: collapse, reset confirmation, countdown, daily/weekly split, monthly view.
 - Table controls: visibility, order, width, saved presets, reset-to-default.
-- Command center: reset-aware queue, why-next explanations, pin-to-route transition, generated requirement checklist, activity pulse, content-integrity state, and reversible widget layout controls.
+- Command center: reset-aware queue, why-next explanations, pin-to-route transition, generated requirement checklist, activity pulse with explicit source/time labels, reset horizon, route flow, content-integrity state, and reversible widget layout controls.
 - Community content packs: JSON validation, provenance/license requirements, opt-in installation, namespaced task rows, and removal.
 - Content: RS3 task/gathering/timer sections, OSRS daily/weekly/monthly-review/timer sections, source links, cadence metadata.
 
