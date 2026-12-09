@@ -30,7 +30,8 @@ export function getTaskAlertConfig(task: AlertTask) {
 }
 
 export function getTaskNextReset(task: AlertTask) {
-	return getHostedTaskNextReset(String(task?.reset || ''));
+	const settings = getHostedSettings();
+	return getHostedTaskNextReset(String(task?.reset || ''), settings.resetTimezone);
 }
 
 export function getTaskAlertTarget(task: AlertTask) {
@@ -45,6 +46,8 @@ export function maybeNotifyTaskAlert(
 	{ load, save }: { load: LoadFn; save: SaveFn },
 ) {
 	if (!task?.reset) return;
+	const settings = getHostedSettings();
+	if (!settings.browserNotif && !settings.webhookUrl) return;
 
 	const target = getTaskAlertTarget(task);
 	if (Date.now() < target.getTime()) return;

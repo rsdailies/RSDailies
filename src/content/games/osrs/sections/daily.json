@@ -2,6 +2,18 @@
 	"id": "osrs-daily",
 	"game": "osrs",
 	"label": "Daily Tasks",
+	"contentVersion": 2,
+	"verifiedAt": "2026-12-08",
+	"sourceUrls": [
+		"https://oldschool.runescape.wiki/w/Repeatable_events",
+		"https://oldschool.runescape.wiki/w/Zaff",
+		"https://oldschool.runescape.wiki/w/Bert",
+		"https://oldschool.runescape.wiki/w/Wizard_Cromperty",
+		"https://oldschool.runescape.wiki/w/Robin",
+		"https://oldschool.runescape.wiki/w/Thirus",
+		"https://oldschool.runescape.wiki/w/Managing_Miscellania",
+		"https://oldschool.runescape.wiki/w/High_Alchemy"
+	],
 	"displayOrder": 101,
 	"resetFrequency": "daily",
 	"renderVariant": "standard",
@@ -14,58 +26,106 @@
 	},
 	"items": [
 		{
-			"id": "zaff-battlestaves",
+			"id": "osrs-zaff-battlestaves",
 			"name": "Zaff's Battlestaves",
-			"wiki": "https://oldschool.runescape.wiki/w/Battlestave",
-			"note": "Varrock Diary reward"
+			"wiki": "https://oldschool.runescape.wiki/w/Zaff",
+			"note": "Claim the Varrock Diary tier from Toby first; 15 / 30 / 60 / 120 noted battlestaves by diary tier. Resets at 00:00 UTC.",
+			"reset": "daily",
+			"activityType": "reward",
+			"requirements": [{ "kind": "diary", "label": "Varrock Diary tier" }]
 		},
 		{
-			"id": "bert-sand",
+			"id": "osrs-bert-sand",
 			"name": "Bert's Sand",
 			"wiki": "https://oldschool.runescape.wiki/w/Bert",
-			"note": "84 Buckets of sand"
+			"note": "The Hand in the Sand unlocks the claim; elite Ardougne Diary can bank 84 buckets automatically. UIM accounts cannot receive the bank delivery.",
+			"reset": "daily",
+			"activityType": "reward",
+			"requirements": [
+				{ "kind": "quest", "label": "The Hand in the Sand" },
+				{ "kind": "diary", "label": "Ardougne Diary for automatic delivery", "note": "Optional" }
+			]
 		},
 		{
 			"id": "ardougne-essence",
 			"name": "Ardougne Pure Essence",
 			"wiki": "https://oldschool.runescape.wiki/w/Wizard_Cromperty",
-			"note": "Wizard Cromperty reward"
+			"note": "Ardougne Diary reward: 100 / 150 / 250 noted pure essence for medium / hard / elite. Resets at 00:00 UTC.",
+			"reset": "daily",
+			"activityType": "reward",
+			"requirements": [{ "kind": "diary", "label": "Ardougne Diary tier" }]
 		},
 		{
 			"id": "flax-bowstring",
 			"name": "Kandarin Bowstrings",
 			"wiki": "https://oldschool.runescape.wiki/w/Flax_keeper",
-			"note": "Convert flax to bowstring"
+			"note": "A low-effort repeatable conversion route; this is a utility task, not a diary-locked free reward.",
+			"reset": "daily",
+			"activityType": "route",
+			"requirements": [{ "kind": "account", "label": "Flax and bowstring route" }]
 		},
 		{
 			"id": "ogre-arrows",
 			"name": "Rantz Ogre Arrows",
 			"wiki": "https://oldschool.runescape.wiki/w/Rantz",
-			"note": "Western Provinces Diary"
+			"note": "Check the Rantz / Western Provinces route for the account's unlocked reward; keep this row configurable because the quantity depends on diary progress.",
+			"reset": "daily",
+			"activityType": "reward",
+			"requirements": [{ "kind": "diary", "label": "Western Provinces progression" }]
 		},
 		{
 			"id": "robin-prayer",
 			"name": "Robin's Bonemeal",
 			"wiki": "https://oldschool.runescape.wiki/w/Robin",
-			"note": "Bonemeal & Slime"
+			"note": "After medium Morytania Diary, Robin exchanges 13 / 26 / 39 unnoted bones per day for matching bonemeal and slime by diary tier.",
+			"reset": "daily",
+			"activityType": "reward",
+			"requirements": [{ "kind": "diary", "label": "Morytania Diary tier" }]
 		},
 		{
 			"id": "nmz-herb-boxes",
 			"name": "NMZ Herb Boxes",
 			"wiki": "https://oldschool.runescape.wiki/w/Herb_box",
-			"note": "15 boxes per day"
+			"note": "Nightmare Zone reward chest: up to 15 herb boxes per day for 142,500 points; the shop reset is 00:00 UTC.",
+			"reset": "daily",
+			"activityType": "reward",
+			"requirements": [{ "kind": "points", "label": "142,500 Nightmare Zone points" }]
 		},
 		{
 			"id": "dynamite-thirus",
 			"name": "Thirus Dynamite",
 			"wiki": "https://oldschool.runescape.wiki/w/Thirus",
-			"note": "Kourend Diary reward"
+			"note": "Claim 20 / 40 / 80 dynamite daily after medium / hard / elite Kourend & Kebos Diary.",
+			"reset": "daily",
+			"activityType": "reward",
+			"requirements": [{ "kind": "diary", "label": "Kourend & Kebos Diary tier" }]
 		},
 		{
 			"id": "explorers-ring-alc",
 			"name": "Explorer's Ring Alchemy",
-			"wiki": "https://oldschool.runescape.wiki/w/Explorer%27s_ring",
-			"note": "Lumbridge Diary reward"
+			"wiki": "https://oldschool.runescape.wiki/w/High_Alchemy",
+			"note": "Explorer's ring 4 provides up to 30 free High Level Alchemy casts per day; lower diary tiers provide Low Level Alchemy instead.",
+			"reset": "daily",
+			"activityType": "reward",
+			"requirements": [{ "kind": "diary", "label": "Lumbridge & Draynor Diary tier" }]
+		},
+		{
+			"id": "miscellania-approval",
+			"name": "Miscellania Approval",
+			"wiki": "https://oldschool.runescape.wiki/w/Managing_Miscellania",
+			"note": "Check approval and keep the kingdom funded; popularity decays daily",
+			"reset": "daily",
+			"activityType": "maintenance",
+			"requirements": [{ "kind": "quest", "label": "Throne of Miscellania" }]
+		},
+		{
+			"id": "miscellania-resources",
+			"name": "Miscellania Resources",
+			"wiki": "https://oldschool.runescape.wiki/w/Managing_Miscellania",
+			"note": "Collect kingdom resources; production is credited daily at midnight UTC",
+			"reset": "daily",
+			"activityType": "reward",
+			"requirements": [{ "kind": "quest", "label": "Throne of Miscellania" }]
 		}
 	],
 	"containerId": "osrsdaily-container",

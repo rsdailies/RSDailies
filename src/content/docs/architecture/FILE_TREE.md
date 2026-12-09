@@ -28,7 +28,8 @@ src/entities/ + src/shared/
 |- entities/game/              Game-specific resolvers such as penguin enrichment
 |- shared/storage/             Profile-scoped local storage and key building
 |- shared/time/                Reset boundaries, time formatting, and live time store
-|- shared/ui/                  Modal primitives and shared UI atoms
+|- shared/ui/                  Modal primitives, shared UI atoms, and table-column definitions
+|- tracker/stores/             Tracker state, including profile-scoped column visibility
 \- shared/utils/               Reusable formatting and routing helpers
 ```
 

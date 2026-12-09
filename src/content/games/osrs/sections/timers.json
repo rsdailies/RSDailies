@@ -2,6 +2,15 @@
 	"id": "osrs-timers",
 	"game": "osrs",
 	"label": "Timers & Runs",
+	"contentVersion": 2,
+	"verifiedAt": "2026-12-08",
+	"sourceUrls": [
+		"https://oldschool.runescape.wiki/w/Farming_training",
+		"https://oldschool.runescape.wiki/w/Farming_patches",
+		"https://oldschool.runescape.wiki/w/Herb_patch",
+		"https://oldschool.runescape.wiki/w/Seaweed_(Farming)",
+		"https://oldschool.runescape.wiki/w/Bird_house_trapping"
+	],
 	"displayOrder": 103,
 	"resetFrequency": "rolling",
 	"renderVariant": "timer-groups",
@@ -20,60 +29,149 @@
 		{
 			"id": "osrs-bird-houses",
 			"label": "Bird House Run",
+			"note": "Inventory: 4 bird houses (or logs, hammer, and chisel), seeds for each trap, and a Digsite pendant for the Fossil Island route. Full traps are ready after about 50 minutes.",
 			"plots": [
 				{
 					"id": "bird-house-1",
 					"name": "Bird House 1",
 					"wiki": "https://oldschool.runescape.wiki/w/Bird_house_trapping",
-					"cycleMinutes": 50
+					"cycleMinutes": 50,
+					"timerKind": "cooldown",
+					"timerCategory": "hunter"
 				},
 				{
 					"id": "bird-house-2",
 					"name": "Bird House 2",
 					"wiki": "https://oldschool.runescape.wiki/w/Bird_house_trapping",
-					"cycleMinutes": 50
+					"cycleMinutes": 50,
+					"timerKind": "cooldown",
+					"timerCategory": "hunter"
 				},
 				{
 					"id": "bird-house-3",
 					"name": "Bird House 3",
 					"wiki": "https://oldschool.runescape.wiki/w/Bird_house_trapping",
-					"cycleMinutes": 50
+					"cycleMinutes": 50,
+					"timerKind": "cooldown",
+					"timerCategory": "hunter"
 				},
 				{
 					"id": "bird-house-4",
 					"name": "Bird House 4",
 					"wiki": "https://oldschool.runescape.wiki/w/Bird_house_trapping",
-					"cycleMinutes": 50
+					"cycleMinutes": 50,
+					"timerKind": "cooldown",
+					"timerCategory": "hunter"
 				}
 			]
 		},
 		{
 			"id": "osrs-herbs",
 			"label": "Herb Run",
+			"note": "Bring herb seeds, a seed dibber, spade, and compost or ultracompost. Herb growth is about 80 minutes; patch access varies by quest, diary, Farming level, and the Varlamore unlock.",
 			"plots": [
 				{
 					"id": "herb-catherby",
 					"name": "Catherby",
 					"wiki": "https://oldschool.runescape.wiki/w/Herb_patch",
-					"cycleMinutes": 80
+					"cycleMinutes": 80,
+					"timerKind": "cooldown",
+					"timerCategory": "farming"
 				},
 				{
 					"id": "herb-falador",
 					"name": "Falador",
 					"wiki": "https://oldschool.runescape.wiki/w/Herb_patch",
-					"cycleMinutes": 80
+					"cycleMinutes": 80,
+					"timerKind": "cooldown",
+					"timerCategory": "farming"
 				},
 				{
 					"id": "herb-ardougne",
 					"name": "Ardougne",
 					"wiki": "https://oldschool.runescape.wiki/w/Herb_patch",
-					"cycleMinutes": 80
+					"cycleMinutes": 80,
+					"timerKind": "cooldown",
+					"timerCategory": "farming"
 				},
 				{
 					"id": "herb-phasmatys",
 					"name": "Port Phasmatys",
 					"wiki": "https://oldschool.runescape.wiki/w/Herb_patch",
-					"cycleMinutes": 80
+					"cycleMinutes": 80,
+					"timerKind": "cooldown",
+					"timerCategory": "farming"
+				},
+				{
+					"id": "herb-hosidius",
+					"name": "Hosidius",
+					"wiki": "https://oldschool.runescape.wiki/w/Herb_patch",
+					"cycleMinutes": 80,
+					"timerKind": "cooldown",
+					"timerCategory": "farming"
+				},
+				{
+					"id": "herb-farming-guild",
+					"name": "Farming Guild",
+					"wiki": "https://oldschool.runescape.wiki/w/Herb_patch",
+					"cycleMinutes": 80,
+					"timerKind": "cooldown",
+					"timerCategory": "farming"
+				},
+				{
+					"id": "herb-troll-stronghold",
+					"name": "Troll Stronghold",
+					"wiki": "https://oldschool.runescape.wiki/w/Herb_patch",
+					"cycleMinutes": 80,
+					"timerKind": "cooldown",
+					"timerCategory": "farming"
+				},
+				{
+					"id": "herb-weiss",
+					"name": "Weiss",
+					"wiki": "https://oldschool.runescape.wiki/w/Herb_patch",
+					"cycleMinutes": 80,
+					"timerKind": "cooldown",
+					"timerCategory": "farming"
+				},
+				{
+					"id": "herb-harmony-island",
+					"name": "Harmony Island",
+					"wiki": "https://oldschool.runescape.wiki/w/Herb_patch",
+					"cycleMinutes": 80,
+					"timerKind": "cooldown",
+					"timerCategory": "farming"
+				},
+				{
+					"id": "herb-ortus-farm",
+					"name": "Ortus Farm",
+					"wiki": "https://oldschool.runescape.wiki/w/Herb_patch",
+					"cycleMinutes": 80,
+					"timerKind": "cooldown",
+					"timerCategory": "farming"
+				}
+			]
+		},
+		{
+			"id": "osrs-seaweed",
+			"label": "Giant Seaweed",
+			"note": "Fossil Island has two seaweed patches. Giant seaweed takes about 40 minutes to grow; bring seaweed spores, a spade, and compost or pay Mernia with numulites for protection.",
+			"plots": [
+				{
+					"id": "seaweed-1",
+					"name": "Seaweed Patch 1",
+					"wiki": "https://oldschool.runescape.wiki/w/Seaweed_(Farming)",
+					"cycleMinutes": 40,
+					"timerKind": "cooldown",
+					"timerCategory": "farming"
+				},
+				{
+					"id": "seaweed-2",
+					"name": "Seaweed Patch 2",
+					"wiki": "https://oldschool.runescape.wiki/w/Seaweed_(Farming)",
+					"cycleMinutes": 40,
+					"timerKind": "cooldown",
+					"timerCategory": "farming"
 				}
 			]
 		}

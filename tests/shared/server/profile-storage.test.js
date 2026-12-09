@@ -1,8 +1,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { getClientServerSyncStatus } from '../../../src/features/tracker/services/server-sync.ts';
-import { resolveServerSyncConfig } from '../../../src/shared/server/profile-storage.ts';
+import { getClientServerSyncStatus, mergeProfileEntries } from '../../../src/features/tracker/services/server-sync.ts';
+import {
+	ServerSyncDisabledError,
+	getProfileStorageAdapter,
+	resolveServerSyncConfig,
+} from '../../../src/shared/server/profile-storage.ts';
 
 test('server sync config defaults to disabled', () => {
 	assert.deepEqual(resolveServerSyncConfig({}), {
@@ -35,4 +39,27 @@ test('client sync status only enables when both public flags are present', () =>
 		}).enabled,
 		true,
 	);
+});
+
+test('profile sync merges independent keys and keeps the server on true conflicts', () => {
+	const result = mergeProfileEntries(
+		{ settings: { density: 'compact' }, completed: { daily: 'base' } },
+		{ settings: { density: 'comfortable' }, completed: { daily: 'local' }, columns: ['name'] },
+		{ settings: { density: 'compact' }, completed: { daily: 'remote' } },
+	);
+
+	assert.deepEqual(result.data, {
+		settings: { density: 'comfortable' },
+		completed: { daily: 'remote' },
+		columns: ['name'],
+	});
+	assert.deepEqual(result.conflicts, ['completed']);
+});
+
+test('disabled server adapter satisfies the sync contract without touching storage', async () => {
+	const adapter = getProfileStorageAdapter({});
+	assert.equal(adapter.driver, 'disabled');
+	assert.equal(adapter.enabled, false);
+	await assert.rejects(() => adapter.readProfileBackup('contract-test'), ServerSyncDisabledError);
+	await assert.rejects(() => adapter.writeProfileBackup('contract-test', {}, Date.now()), ServerSyncDisabledError);
 });

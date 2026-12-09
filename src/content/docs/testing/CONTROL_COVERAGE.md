@@ -1,0 +1,33 @@
+---
+title: Control coverage
+description: Route, feature, and interaction coverage for the shared tracker surface.
+---
+
+# Control coverage
+
+The tracker is intentionally built from shared controls, so coverage is tracked by both canonical route and control family. A control is not considered covered merely because it renders; its interaction path must have either a browser assertion or a focused unit test.
+
+## Canonical route matrix
+
+| Surface | Render audit | Browser coverage | Shared controls |
+| --- | --- | --- | --- |
+| `/rs3/tasks` | `audit:control-coverage` | route smoke, navigation, completion, hidden rows, reset menu, column menu, saved presets | resources, profiles, settings, import/export, table controls |
+| `/rs3/gathering` | `audit:control-coverage` | route smoke, daily/weekly split, gathering completion, timer-backed row | same shared controls |
+| `/rs3/timers` | `audit:control-coverage` | timer start, pause, resume, reset, row actions | same shared controls plus timer runtime |
+| `/osrs/tasks` | `audit:control-coverage` | route smoke, OSRS content, resources menu, timer rows | same shared controls plus OSRS sections |
+| `/osrs/ironman` | `audit:control-coverage` | route smoke, requirements, explicit 50/80/40-minute route durations | same shared controls plus optional route metadata |
+
+## Control families
+
+- Navigation: primary links, More Resources, game switch, mobile menu, Escape/focus return.
+- Profiles: create, switch, delete, active-profile isolation, import/export boundaries.
+- Settings: density, completed-task visibility, split-table preferences, reset timezone, notification preference.
+- Tracker rows: completion, pin, hide, undo, wiki link, explicit timer start/pause/resume.
+- Personal workspace: validated custom-task creation, cadence/timer fields, profile-local persistence, and deletion.
+- Sections: collapse, reset confirmation, countdown, daily/weekly split, monthly view.
+- Table controls: visibility, order, width, saved presets, reset-to-default.
+- Command center: reset-aware queue, pin-to-route transition, generated requirement checklist, activity pulse, and content-integrity state.
+- Community content packs: JSON validation, provenance/license requirements, opt-in installation, namespaced task rows, and removal.
+- Content: RS3 task/gathering/timer sections, OSRS daily/weekly/monthly-review/timer sections, source links, cadence metadata.
+
+The built-route audit catches missing server-rendered route markers. Playwright remains the authority for hydrated interaction behavior; unit tests cover state transitions and storage migrations. New controls must be added to this matrix and to the appropriate browser assertion before they are considered complete.

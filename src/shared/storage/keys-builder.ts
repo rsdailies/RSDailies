@@ -15,12 +15,28 @@ export const StorageKeyBuilder = Object.freeze({
 		return 'lastVisit';
 	},
 
+	resetHistory() {
+		return 'resetHistory';
+	},
+
 	overviewPins() {
 		return 'overviewPins';
 	},
 
 	customTasks() {
 		return 'customTasks';
+	},
+
+	contentPacks() {
+		return 'contentPacks';
+	},
+
+	activityEvents() {
+		return 'activityEvents';
+	},
+
+	dashboardLayout() {
+		return 'dashboardLayout';
 	},
 
 	timers() {
@@ -33,6 +49,22 @@ export const StorageKeyBuilder = Object.freeze({
 
 	collapsedBlocks() {
 		return 'collapsedBlocks';
+	},
+
+	columnVisibility(sectionKey: string) {
+		return buildSectionValueKey(sectionKey, 'columnVisibility');
+	},
+
+	columnOrder(sectionKey: string) {
+		return buildSectionValueKey(sectionKey, 'columnOrder');
+	},
+
+	columnWidths(sectionKey: string) {
+		return buildSectionValueKey(sectionKey, 'columnWidths');
+	},
+
+	columnPresets(sectionKey: string) {
+		return buildSectionValueKey(sectionKey, 'columnPresets');
 	},
 
 	sectionValue(sectionKey: string, key: string) {
@@ -83,6 +115,10 @@ export function getSectionStorageKeys(sectionKey: string) {
 		removedRows: StorageKeyBuilder.sectionRemovedRows(sectionKey),
 		hidden: StorageKeyBuilder.sectionHidden(sectionKey),
 		showHidden: StorageKeyBuilder.sectionShowHidden(sectionKey),
+		columnVisibility: StorageKeyBuilder.columnVisibility(sectionKey),
+		columnOrder: StorageKeyBuilder.columnOrder(sectionKey),
+		columnWidths: StorageKeyBuilder.columnWidths(sectionKey),
+		columnPresets: StorageKeyBuilder.columnPresets(sectionKey),
 		sort: StorageKeyBuilder.sectionSort(sectionKey),
 		order: StorageKeyBuilder.sectionOrder(sectionKey),
 	};

@@ -2,8 +2,13 @@
 export const prerender = true;
 import { getCollection } from 'astro:content';
 import MainLayout from '@app/layout/MainLayout.astro';
+import { type ContentManifestEntry, createContentManifest, diffContentManifest } from '@entities/content/content-diff';
+import type { ContentSectionDto } from '@entities/task/content-dto';
+import { applyRs3ActivityMetadata } from '@entities/task/section-definitions';
+import { toTrackerSectionViewModel } from '@entities/task/view-models';
 import { getTrackerPrimaryNavItems } from '@features/navigation';
 import { Dashboard, Overview } from '@features/tracker';
+import contentBaseline from '../../content/games/content-baseline.json' with { type: 'json' };
 import { APP_NAME } from '../../shared/app-meta.js';
 
 export async function getStaticPaths() {
@@ -32,7 +37,14 @@ if (!pageEntry) {
 	return Astro.redirect('/rs3/tasks');
 }
 
-const sectionEntries = await getCollection('sections', (entry) => entry.data.game === game);
+const rawSectionEntries = await getCollection('sections', (entry) => entry.data.game === game);
+const sectionEntries = rawSectionEntries.map((entry) => ({
+	...entry,
+	data:
+		entry.data.game === 'rs3'
+			? applyRs3ActivityMetadata(toTrackerSectionViewModel(entry.data as ContentSectionDto))
+			: toTrackerSectionViewModel(entry.data as ContentSectionDto),
+}));
 const sectionById = new Map(sectionEntries.map((entry) => [entry.data.id, entry]));
 const hasEntry = (entry: (typeof sectionEntries)[number] | undefined): entry is (typeof sectionEntries)[number] =>
 	Boolean(entry);
@@ -42,6 +54,11 @@ const sections = pageEntry.data.sections
 	.sort((a, b) => (a.data.displayOrder ?? 100) - (b.data.displayOrder ?? 100));
 
 const allSections = sectionEntries.sort((a, b) => (a.data.displayOrder ?? 100) - (b.data.displayOrder ?? 100));
+const contentManifest = createContentManifest(allSections.map((entry) => entry.data));
+const contentDiff = diffContentManifest(
+	contentManifest,
+	(contentBaseline as ContentManifestEntry[]).filter((entry) => entry.game === game),
+);
 const navItems = getTrackerPrimaryNavItems(game);
 const gameLabel = game === 'osrs' ? 'OSRS' : 'RS3';
 const pageLabel = pageEntry.data.title || page.charAt(0).toUpperCase() + page.slice(1);
@@ -56,10 +73,10 @@ const showOsrsNotice = game === 'osrs';
 	</header>
 	{showOsrsNotice && (
 		<section class="tracker-route-notice" aria-label="OSRS tracker status">
-			<strong>OSRS tracker is being built.</strong>
-			<p>RS3 is fully available now. OSRS task data will appear here as sections are added.</p>
+			<strong>OSRS activity coverage</strong>
+			<p>Daily, weekly, and recurring-run trackers are available here. Activity requirements and availability can vary by quest, diary, and account progression.</p>
 		</section>
 	)}
 	<Overview client:load {allSections} />
-	<Dashboard client:load {sections} />
+	<Dashboard client:load {sections} {allSections} {contentDiff} {game} />
 </MainLayout>

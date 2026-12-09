@@ -1,9 +1,11 @@
 <script lang="ts">
 import type { TrackerSection, TrackerTask } from '@entities/task/types';
+import { settingsStore } from '@features/settings';
 import { clearTimer } from '@features/timers';
 import { buildSectionTaskGroups } from '@features/tracker/services/section-groups';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
 import { load, save } from '@shared/storage/storage-service';
+import { normalizeTableColumns } from '@shared/ui/table-columns';
 import { onMount } from 'svelte';
 import TrackerHeader from './TrackerHeader.svelte';
 import SectionBody from './section/SectionBody.svelte';
@@ -41,10 +43,17 @@ function isPenguinTask(taskId: string) {
 const normalTasks = $derived(tasks.filter((task) => !isPenguinTask(task.id)));
 const penguinTasks = $derived(tasks.filter((task) => isPenguinTask(task.id)));
 
-const taskGroups = $derived(buildSectionTaskGroups(section, normalTasks));
+const taskGroups = $derived(
+	buildSectionTaskGroups(section, normalTasks, {
+		splitDailyTables: settingsStore.value.splitDailyTables,
+		splitWeeklyTables: settingsStore.value.splitWeeklyTables,
+	}),
+);
 const penguinGroups = $derived([{ id: 'default', name: '', tasks: penguinTasks }]);
 
-const columns = $derived(section.shell?.columns || ['activity_col_name', 'activity_col_notes', 'activity_col_status']);
+const columns = $derived(
+	normalizeTableColumns(section.shell?.columns, ['activity_col_name', 'activity_col_notes', 'activity_col_status']),
+);
 
 const penguinColumns = [
 	'penguin_col_name',
@@ -54,7 +63,19 @@ const penguinColumns = [
 	'penguin_col_status',
 ];
 
+const visibleColumns = $derived(tracker.getVisibleColumns(section.id, columns));
+const visiblePenguinColumns = $derived(tracker.getVisibleColumns(section.id, penguinColumns));
+const columnOptions = $derived(Array.from(new Set([...columns, ...penguinColumns])));
+const columnStyles = $derived(
+	Object.fromEntries(columns.map((column) => [column, tracker.getColumnStyle(section.id, column)])),
+);
+const penguinColumnStyles = $derived(
+	Object.fromEntries(penguinColumns.map((column) => [column, tracker.getColumnStyle(section.id, column)])),
+);
+
 const isCollapsed = $derived(tracker.isCollapsedBlock(section.id));
+const showCompleted = $derived(settingsStore.value.showCompletedTasks);
+const hiddenCount = $derived(Object.keys(tracker.hiddenRows[section.id] || {}).length);
 
 function handleReset() {
 	tracker.clearCompletions(section.id);
@@ -79,20 +100,25 @@ function handleToggleCollapse() {
 	data-section-id={section.id}
 >
 	{#if section.id === 'rs3weekly'}
-		<div class="table_container" data-hide={isCollapsed ? 'hide' : undefined}>
+		<div
+			class="table_container"
+			data-hide={isCollapsed ? 'hide' : undefined}
+			data-show-completed={showCompleted ? 'true' : 'false'}
+		>
 			<!-- Main Weekly Table -->
 			<table class="activity_table ds-data-table" id={section.tableId}>
 				<colgroup>
-					<col class="activity_col_name" />
-					<col class="activity_col_notes" />
-					<col class="activity_col_status" />
+					{#each visibleColumns as column}<col class={column} style={columnStyles[column] || undefined} />{/each}
 				</colgroup>
 				<TrackerHeader
 					type="section"
 					id={section.id}
 					label={section.label}
-					colspan={3}
+					colspan={visibleColumns.length}
+					columnOptions={columnOptions}
+					columnSectionId={section.id}
 					tasks={normalTasks}
+					hiddenCount={hiddenCount}
 					sectionId={section.id}
 					showCountdown={section.shell?.showCountdown ?? true}
 					showResetButton={section.shell?.showResetButton ?? true}
@@ -104,7 +130,7 @@ function handleToggleCollapse() {
 					<SectionBody
 						{section}
 						taskGroups={taskGroups}
-						columns={['activity_col_name', 'activity_col_notes', 'activity_col_status']}
+						columns={visibleColumns}
 					/>
 				</tbody>
 			</table>
@@ -113,31 +139,30 @@ function handleToggleCollapse() {
 			{#if penguinTasks.length > 0}
 				<table class="activity_table ds-data-table penguin-table-group" id={`${section.tableId}-penguins`} style="margin-top: 0;">
 					<colgroup>
-						<col class="penguin_col_name" />
-						<col class="penguin_col_points" />
-						<col class="penguin_col_notes" />
-						<col class="penguin_col_warning" />
-						<col class="penguin_col_status" />
+						{#each visiblePenguinColumns as column}<col class={column} style={penguinColumnStyles[column] || undefined} />{/each}
 					</colgroup>
 					<tbody class="activity_body">
 						<SectionBody
 							{section}
 							taskGroups={penguinGroups}
-							columns={penguinColumns}
+							columns={visiblePenguinColumns}
 						/>
 					</tbody>
 				</table>
 			{/if}
 		</div>
 	{:else}
-		<SectionTable tableId={section.tableId} {columns} collapsed={isCollapsed}>
+		<SectionTable tableId={section.tableId} columns={visibleColumns} {columnStyles} collapsed={isCollapsed} {showCompleted}>
 			{#snippet header()}
 				<TrackerHeader
 					type="section"
 					id={section.id}
 					label={section.label}
-					colspan={columns.length}
+					colspan={visibleColumns.length}
+					columnOptions={columns}
+					columnSectionId={section.id}
 					tasks={tasks}
+					hiddenCount={hiddenCount}
 					sectionId={section.id}
 					showCountdown={section.shell?.showCountdown ?? true}
 					showResetButton={section.shell?.showResetButton ?? true}
@@ -147,7 +172,7 @@ function handleToggleCollapse() {
 				/>
 			{/snippet}
 			{#snippet children()}
-				<SectionBody {section} {taskGroups} {columns} />
+				<SectionBody {section} {taskGroups} columns={visibleColumns} />
 			{/snippet}
 		</SectionTable>
 	{/if}

@@ -11,6 +11,7 @@ let {
 	id = '',
 	anchor = null,
 	labelledBy = '',
+	onDismiss = undefined,
 	children,
 } = $props<{
 	open?: boolean;
@@ -21,11 +22,13 @@ let {
 	id?: string;
 	anchor?: HTMLElement | null;
 	labelledBy?: string;
+	onDismiss?: () => void;
 	children?: import('svelte').Snippet;
 }>();
 
 let panelElement = $state<HTMLDivElement | null>(null);
 let panelStyle = $state('');
+let wasOpen = false;
 
 function portalAction(node: HTMLElement) {
 	if (!portal || typeof document === 'undefined') return;
@@ -54,7 +57,7 @@ async function updatePosition() {
 		top = Math.max(8, anchorRect.top - panelRect.height - gap);
 	}
 
-	panelStyle = `position: fixed; left: ${left}px; top: ${top}px;`;
+	panelStyle = `position: fixed; left: ${left}px; top: ${top}px; z-index: 3000;`;
 }
 
 $effect(() => {
@@ -67,6 +70,41 @@ $effect(() => {
 		window.removeEventListener('resize', handleViewport);
 		window.removeEventListener('scroll', handleViewport, true);
 	};
+});
+
+$effect(() => {
+	if (!open || !onDismiss || typeof document === 'undefined') return;
+	wasOpen = true;
+	const handleDocumentClick = (event: MouseEvent) => {
+		const target = event.target;
+		if (
+			target instanceof Node &&
+			((panelElement && panelElement.contains(target)) || (anchor && anchor.contains(target)))
+		) {
+			return;
+		}
+		onDismiss?.();
+	};
+	const handleKeydown = (event: KeyboardEvent) => {
+		if (event.key !== 'Escape') return;
+		event.stopPropagation();
+		onDismiss?.();
+	};
+
+	document.addEventListener('click', handleDocumentClick, true);
+	document.addEventListener('keydown', handleKeydown);
+	return () => {
+		document.removeEventListener('click', handleDocumentClick, true);
+		document.removeEventListener('keydown', handleKeydown);
+	};
+});
+
+$effect(() => {
+	if (open || !wasOpen) return;
+	wasOpen = false;
+	if (anchor && typeof window !== 'undefined') {
+		window.requestAnimationFrame(() => anchor?.focus());
+	}
 });
 </script>
 

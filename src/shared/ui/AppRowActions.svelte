@@ -5,14 +5,18 @@ let {
 	pinned = false,
 	hidden = false,
 	showHide = true,
+	showDelete = false,
 	onPin,
 	onHide,
+	onDelete,
 } = $props<{
 	pinned?: boolean;
 	hidden?: boolean;
 	showHide?: boolean;
+	showDelete?: boolean;
 	onPin?: () => void;
 	onHide?: () => void;
+	onDelete?: () => void;
 }>();
 
 function handleAction(fn?: () => void) {
@@ -44,6 +48,19 @@ function handleAction(fn?: () => void) {
 		title="Hide task"
 		ariaLabel="Hide task"
 		onclick={handleAction(onHide)}
+	>
+		&times;
+	</AppButton>
+{/if}
+
+{#if showDelete}
+	<AppButton
+		variant="ghost-danger"
+		size="sm"
+		className="delete-button"
+		title="Delete custom task"
+		ariaLabel="Delete custom task"
+		onclick={handleAction(onDelete)}
 	>
 		&times;
 	</AppButton>

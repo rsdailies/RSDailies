@@ -1,7 +1,8 @@
-import type { TimerDefinition, TrackerTask } from '@entities/task/types.ts';
-import { getSettings } from '@features/settings/settings-service.ts';
-import { StorageKeyBuilder } from '@shared/storage/keys-builder';
-import { formatDurationMs } from '@shared/time/formatters';
+import type { TimerDefinition, TrackerTask } from '../../../entities/task/types.ts';
+import { recordActivityEvent } from '../../../shared/observability/activity-events.ts';
+import { StorageKeyBuilder } from '../../../shared/storage/keys-builder.ts';
+import { formatDurationMs } from '../../../shared/time/formatters.ts';
+import { getSettings } from '../../settings/settings-service.ts';
 import { getTimerMinutes } from './timer-math.ts';
 
 type LoadFn = <T>(key: string, fallback: T) => T;
@@ -19,6 +20,8 @@ export type TimerRuntimeEntry = {
 	startedAt: number;
 	readyAt: number;
 	growthMinutes: number;
+	pausedAt?: number;
+	pausedRemainingMs?: number;
 };
 
 export const TIMER_SECTION_KEY = 'timers';
@@ -117,6 +120,7 @@ export function startTimer(
 	};
 
 	saveTimers(timers, { save });
+	recordActivityEvent({ kind: 'timer-start', sectionId: TIMER_SECTION_KEY, taskId: task.id });
 	return true;
 }
 
@@ -132,7 +136,46 @@ export function clearTimer(taskId: string, { load, save }: { load?: LoadFn; save
 	}
 
 	const clearedChildren = clearChildProgressForTimer(taskId, { load, save });
+	if (hadTimer || clearedChildren) {
+		recordActivityEvent({ kind: 'timer-clear', sectionId: TIMER_SECTION_KEY, taskId, source: 'system' });
+	}
 	return hadTimer || clearedChildren;
+}
+
+export function pauseTimer(taskId: string, { load, save }: { load?: LoadFn; save?: SaveFn } = {}) {
+	if (!taskId) return false;
+	const timers = { ...getTimers({ load }) };
+	const entry = timers[taskId];
+	if (!entry || entry.pausedAt) return false;
+
+	const now = getNow();
+	timers[taskId] = {
+		...entry,
+		pausedAt: now,
+		pausedRemainingMs: Math.max(0, entry.readyAt - now),
+	};
+	saveTimers(timers, { save });
+	recordActivityEvent({ kind: 'timer-pause', sectionId: TIMER_SECTION_KEY, taskId });
+	return true;
+}
+
+export function resumeTimer(taskId: string, { load, save }: { load?: LoadFn; save?: SaveFn } = {}) {
+	if (!taskId) return false;
+	const timers = { ...getTimers({ load }) };
+	const entry = timers[taskId];
+	if (!entry?.pausedAt || !Number.isFinite(entry.pausedRemainingMs)) return false;
+
+	const startedAt = getNow();
+	timers[taskId] = {
+		...entry,
+		startedAt,
+		readyAt: startedAt + Math.max(0, entry.pausedRemainingMs || 0),
+		pausedAt: undefined,
+		pausedRemainingMs: undefined,
+	};
+	saveTimers(timers, { save });
+	recordActivityEvent({ kind: 'timer-resume', sectionId: TIMER_SECTION_KEY, taskId });
+	return true;
 }
 
 export function cleanupReadyTimers({ load, save }: { load?: LoadFn; save?: SaveFn } = {}) {
@@ -149,6 +192,8 @@ export function cleanupReadyTimers({ load, save }: { load?: LoadFn; save?: SaveF
 			changed = true;
 			return;
 		}
+
+		if (entry.pausedAt) return;
 
 		if (entry.readyAt <= now) {
 			delete timers[taskId];
@@ -175,6 +220,12 @@ export function getTimerHeaderStatus(task: TimerTaskLike | null | undefined, { l
 	}
 
 	const remaining = entry.readyAt - getNow();
+	if (entry.pausedAt) {
+		return {
+			state: 'paused',
+			note: `Paused with ${formatDurationMs(Math.max(0, entry.pausedRemainingMs || 0))} remaining`,
+		};
+	}
 	if (remaining <= 0) {
 		return { state: 'ready', note: 'Ready now' };
 	}

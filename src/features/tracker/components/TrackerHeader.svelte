@@ -1,9 +1,11 @@
 <script lang="ts">
+import { settingsStore } from '@features/settings';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
 import { nextDailyBoundary, nextMonthlyBoundary, nextWeeklyBoundary } from '@shared/time/boundaries';
 import { formatDurationMs } from '@shared/time/formatters';
 import { timeStore } from '@shared/time/time-store';
 import { AppButton, AppSectionHeader, AppSubsectionHeader } from '@shared/ui';
+import ColumnVisibilityMenu from './ColumnVisibilityMenu.svelte';
 import TrackerHeaderMenu from './TrackerHeaderMenu.svelte';
 
 type MenuTaskEntry = {
@@ -27,6 +29,9 @@ let {
 	onRestore = null,
 	onToggleCollapse = null,
 	showControls = true,
+	columnOptions = [] as string[],
+	columnSectionId = '',
+	hiddenCount = null,
 } = $props<{
 	type?: 'section' | 'subgroup' | 'overview';
 	id?: string;
@@ -42,6 +47,9 @@ let {
 	onRestore?: (() => void) | null;
 	onToggleCollapse?: (() => void) | null;
 	showControls?: boolean;
+	columnOptions?: string[];
+	columnSectionId?: string;
+	hiddenCount?: number | null;
 }>();
 
 let dropdownOpen = $state(false);
@@ -69,16 +77,21 @@ const nextBoundary = $derived.by(() => {
 	if (type !== 'section' || !showCountdown || !id) return null;
 	const now = new Date(currentTime);
 	if (id.includes('daily')) {
-		return nextDailyBoundary(now);
+		return nextDailyBoundary(now, settingsStore.value.resetTimezone);
 	} else if (id.includes('weekly')) {
-		return nextWeeklyBoundary(now);
+		return nextWeeklyBoundary(now, settingsStore.value.resetTimezone);
 	} else if (id.includes('monthly')) {
-		return nextMonthlyBoundary(now);
+		return nextMonthlyBoundary(now, settingsStore.value.resetTimezone);
 	}
 	return null;
 });
 
 const formattedCountdown = $derived(nextBoundary ? formatDurationMs(nextBoundary.getTime() - currentTime) : '');
+const hiddenSummary = $derived(
+	(hiddenCount ?? hiddenTasks.length) > 0 ? `${hiddenCount ?? hiddenTasks.length} hidden` : '',
+);
+const sectionStatusText = $derived([formattedCountdown, hiddenSummary].filter(Boolean).join(' / '));
+const subgroupStatusText = $derived([rightText, hiddenSummary].filter(Boolean).join(' / '));
 
 // Handle reset and restore callbacks internally if not provided as props
 function handleResetAll() {
@@ -139,7 +152,7 @@ function handleToggle() {
 		{id}
 		{colspan}
 		{label}
-		statusText={formattedCountdown}
+		statusText={sectionStatusText}
 		{extraClass}
 		dropdownActive={dropdownOpen}
 	>
@@ -150,11 +163,14 @@ function handleToggle() {
 					buttonClass="section-panel-reset-button"
 					{completedTasks}
 					{hiddenTasks}
-					onToggleComplete={(task) => tracker.toggleComplete(task.sectionKey || sectionId || id, task.id)}
+					onToggleComplete={(task) => tracker.toggleComplete(task.sectionKey || sectionId || id, task.id, task.name)}
 					onRestore={(task) => tracker.restore(task.sectionKey || sectionId || id, task.id)}
 					onResetAll={handleResetAll}
 					onRestoreAll={handleRestoreAll}
 				/>
+			{/if}
+			{#if showControls && columnSectionId && columnOptions.length > 1}
+				<ColumnVisibilityMenu sectionId={columnSectionId} columns={columnOptions} />
 			{/if}
 			{#if id && showControls}
 				<AppButton
@@ -174,7 +190,7 @@ function handleToggle() {
 		{id}
 		{colspan}
 		{label}
-		statusText={rightText}
+		statusText={subgroupStatusText}
 		{extraClass}
 		dropdownActive={dropdownOpen}
 	>
@@ -185,7 +201,7 @@ function handleToggle() {
 					buttonClass="mini-reset-control ds-button-primitive"
 					{completedTasks}
 					{hiddenTasks}
-					onToggleComplete={(task) => tracker.toggleComplete(task.sectionKey || sectionId || id, task.id)}
+					onToggleComplete={(task) => tracker.toggleComplete(task.sectionKey || sectionId || id, task.id, task.name)}
 					onRestore={(task) => tracker.restore(task.sectionKey || sectionId || id, task.id)}
 					onResetAll={handleResetAll}
 					onRestoreAll={handleRestoreAll}

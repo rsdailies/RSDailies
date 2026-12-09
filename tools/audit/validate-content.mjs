@@ -11,8 +11,16 @@ function flattenItems(items = []) {
 	]);
 }
 
-assert.equal(TRACKER_PAGES.length, 4, 'Expected 4 canonical pages.');
-assert.equal(TRACKER_SECTIONS.length, 9, 'Expected 9 canonical sections.');
+function flattenTaskItems(items = []) {
+	return items.flatMap((item) => [
+		item,
+		...(Array.isArray(item.children) ? item.children : []),
+		...(Array.isArray(item.childRows) ? item.childRows : []),
+	]);
+}
+
+assert.equal(TRACKER_PAGES.length, 5, 'Expected 5 canonical pages.');
+assert.equal(TRACKER_SECTIONS.length, 10, 'Expected 10 canonical sections.');
 
 for (const page of TRACKER_PAGES) {
 	assert.ok(page.route.startsWith('/'), `Page ${page.id} must have an absolute route.`);
@@ -48,6 +56,18 @@ for (const section of TRACKER_SECTIONS) {
 
 	const taskIds = flattenItems(section.items || []);
 	assert.equal(taskIds.length, new Set(taskIds).size, `Section ${section.id} has duplicate task ids.`);
+
+	if (['daily', 'weekly', 'monthly'].includes(String(section.resetFrequency || '').toLowerCase())) {
+		const expectedReset = String(section.resetFrequency).toLowerCase();
+		for (const task of flattenTaskItems(section.items || [])) {
+			const actualReset = String(task.reset || 'daily').toLowerCase();
+			assert.equal(
+				actualReset,
+				expectedReset,
+				`Task ${section.id}/${task.id} has reset "${actualReset}" but belongs to a ${expectedReset} section.`,
+			);
+		}
+	}
 }
 
 console.log(`Content audit passed for ${TRACKER_PAGES.length} pages and ${TRACKER_SECTIONS.length} sections.`);

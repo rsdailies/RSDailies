@@ -1,8 +1,10 @@
 import { StorageKeyBuilder } from '../../shared/storage/keys-builder.ts';
 import * as StorageService from '../../shared/storage/storage-service.ts';
-import { type Settings, settingsDefaults } from './settings-defaults.ts';
+import { type ResetTimezone, type Settings, settingsDefaults } from './settings-defaults.ts';
 export type { Settings } from './settings-defaults.ts';
+export type { ProfilePreferences } from './settings-defaults.ts';
 export type { DensityMode } from './settings-defaults.ts';
+export type { ResetTimezone } from './settings-defaults.ts';
 function deriveGrowthOffsetMinutes(herbTicks: 3 | 4) {
 	return herbTicks === 3 ? 20 : 0;
 }
@@ -21,12 +23,14 @@ function normalizeWebhookTemplate(value: unknown) {
 export function normalizeSettings(partial: Partial<Settings> = {}): Settings {
 	const herbTicks: 3 | 4 = partial.herbTicks === 3 ? 3 : 4;
 	const densityMode = partial.densityMode === 'comfortable' ? 'comfortable' : 'compact';
+	const resetTimezone: ResetTimezone = partial.resetTimezone === 'local' ? 'local' : 'UTC';
 	const webhookUrl = normalizeWebhookUrl(partial.webhookUrl);
 	return {
 		splitDailyTables: partial.splitDailyTables !== false,
 		splitWeeklyTables: partial.splitWeeklyTables !== false,
 		showCompletedTasks: partial.showCompletedTasks === true || String(partial.showCompletedTasks) === 'true',
 		densityMode,
+		resetTimezone,
 		herbTicks,
 		growthOffsetMinutes: deriveGrowthOffsetMinutes(herbTicks),
 		browserNotif: !!partial.browserNotif,

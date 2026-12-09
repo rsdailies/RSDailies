@@ -13,6 +13,10 @@ const nodeWithTypeStripping = (scriptPath) => ({
 
 const steps = [
 	{
+		label: 'check:runtime',
+		...nodeWithTypeStripping('tools/check/runtime.mjs'),
+	},
+	{
 		label: 'check',
 		...npmStep('run', 'check'),
 	},
@@ -24,6 +28,26 @@ const steps = [
 	{
 		label: 'audit:content',
 		...nodeWithTypeStripping('tools/audit/validate-content.mjs'),
+	},
+	{
+		label: 'audit:content-ids',
+		...nodeWithTypeStripping('tools/audit/content-ids.mjs'),
+	},
+	{
+		label: 'audit:content-freshness',
+		...nodeWithTypeStripping('tools/audit/content-freshness.mjs'),
+	},
+	{
+		label: 'audit:content-diff',
+		...nodeWithTypeStripping('tools/audit/content-diff.mjs'),
+	},
+	{
+		label: 'audit:rs3-content',
+		...nodeWithTypeStripping('tools/audit/rs3-content.mjs'),
+	},
+	{
+		label: 'audit:domain-invariants',
+		...nodeWithTypeStripping('tools/audit/domain-invariants.mjs'),
 	},
 	{
 		label: 'audit:no-bootstrap',
@@ -46,12 +70,24 @@ const steps = [
 		...nodeWithTypeStripping('tools/audit/no-mojibake.mjs'),
 	},
 	{
+		label: 'audit:line-endings',
+		...nodeWithTypeStripping('tools/audit/line-endings.mjs'),
+	},
+	{
 		label: 'audit:dependencies',
 		...nodeWithTypeStripping('tools/audit/dependency-audit.mjs'),
 	},
 	{
+		label: 'audit:hygiene',
+		...nodeWithTypeStripping('tools/audit/repository-hygiene.mjs'),
+	},
+	{
 		label: 'audit:routes',
 		...nodeWithTypeStripping('tools/audit/verify-routes.mjs'),
+	},
+	{
+		label: 'audit:legacy-redirects',
+		...nodeWithTypeStripping('tools/audit/legacy-redirects.mjs'),
 	},
 	{
 		label: 'audit:timers',
@@ -60,6 +96,11 @@ const steps = [
 	{
 		label: 'build',
 		...npmStep('run', 'build'),
+	},
+	{
+		label: 'audit:control-coverage',
+		command: 'node',
+		args: ['tools/audit/control-coverage.mjs'],
 	},
 	{
 		label: 'audit:headings',

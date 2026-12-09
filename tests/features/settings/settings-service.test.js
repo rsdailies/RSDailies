@@ -10,6 +10,7 @@ test('settings normalize hides completed tasks by default', () => {
 	assert.equal(settings.densityMode, 'compact');
 	assert.equal(settings.herbTicks, 4);
 	assert.equal(settings.growthOffsetMinutes, 0);
+	assert.equal(settings.resetTimezone, 'UTC');
 });
 
 test('settings normalize applies speedy growth and webhook cleanup', () => {
@@ -31,4 +32,9 @@ test('settings normalize preserves comfortable density when requested', () => {
 	});
 
 	assert.equal(settings.densityMode, 'comfortable');
+});
+
+test('settings normalize accepts the local reset timezone', () => {
+	assert.equal(normalizeSettings({ resetTimezone: 'local' }).resetTimezone, 'local');
+	assert.equal(normalizeSettings({ resetTimezone: 'invalid' }).resetTimezone, 'UTC');
 });

@@ -1,4 +1,6 @@
 export { default as AppButton } from './AppButton.svelte';
+export { default as AppEmptyState } from './AppEmptyState.svelte';
+export { default as AppDisclosure } from './AppDisclosure.svelte';
 export { default as AppHeaderBar } from './AppHeaderBar.svelte';
 export { default as AppLink } from './AppLink.svelte';
 export { default as AppMenu } from './AppMenu.svelte';
@@ -8,4 +10,7 @@ export { default as AppRowActions } from './AppRowActions.svelte';
 export { default as AppSectionHeader } from './AppSectionHeader.svelte';
 export { default as AppSubsectionHeader } from './AppSubsectionHeader.svelte';
 export { default as AppTableShell } from './AppTableShell.svelte';
+export { default as ConfirmDialog } from './ConfirmDialog.svelte';
+export { getTableColumnLabel, normalizeTableColumns, TABLE_COLUMNS } from './table-columns';
+export type { TableColumnDefinition, TableColumnId } from './table-columns';
 export { default as StatusChip } from './StatusChip.svelte';

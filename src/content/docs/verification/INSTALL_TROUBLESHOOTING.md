@@ -23,7 +23,6 @@ The project includes `.npmrc` so local installs use the public npm registry:
 registry=https://registry.npmjs.org/
 engine-strict=false
 fund=false
-audit=true
 ```
 
 This prevents lockfile entries generated in a private CI or AI sandbox registry from leaking into local installs. The checked `package-lock.json` should not contain private registry hosts.

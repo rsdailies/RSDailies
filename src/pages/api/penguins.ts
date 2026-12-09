@@ -1,4 +1,5 @@
 import type { APIRoute } from 'astro';
+import { type PenguinApiPayload, isPenguinApiPayload } from '../../features/penguins/penguin-parser.ts';
 
 const DEFAULT_SOURCE_URLS = [
 	'https://jq.world60pengs.com/rest/cache/actives.json',
@@ -6,23 +7,23 @@ const DEFAULT_SOURCE_URLS = [
 	'https://world60pengs.com/',
 ];
 
-function normalizePayload(payload: any) {
-	if (payload?.Activepenguin) {
+function normalizePayload(payload: unknown): PenguinApiPayload | null {
+	if (isPenguinApiPayload(payload) && payload.Activepenguin) {
 		return payload;
 	}
 
-	if (payload?.data?.Activepenguin) {
+	if (payload && typeof payload === 'object' && 'data' in payload && isPenguinApiPayload(payload.data)) {
 		return payload.data;
 	}
 
-	if (payload?.payload?.Activepenguin) {
+	if (payload && typeof payload === 'object' && 'payload' in payload && isPenguinApiPayload(payload.payload)) {
 		return payload.payload;
 	}
 
 	return null;
 }
 
-function tryParseInlinePayload(source: string) {
+function tryParseInlinePayload(source: string): PenguinApiPayload | null {
 	const directObjectMatch = source.match(/\{[\s\S]*"Activepenguin"[\s\S]*"Bear"[\s\S]*\}/);
 	if (directObjectMatch) {
 		try {
@@ -50,7 +51,7 @@ function tryParseInlinePayload(source: string) {
 	}
 }
 
-async function fetchPenguinSource(url: string) {
+async function fetchPenguinSource(url: string): Promise<PenguinApiPayload | null> {
 	const response = await fetch(url, {
 		headers: {
 			Accept: 'text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,image/apng,*/*;q=0.8',

@@ -4,7 +4,7 @@ import { AppLink } from '@shared/ui';
 import { resolveWikiHref } from '@shared/utils/wiki';
 import RowActions from './RowActions.svelte';
 
-let { id, name, wiki = '', pinned, hidden, onPin, onHide } = $props();
+let { id, name, wiki = '', pinned, hidden, onPin, onHide, onDelete = undefined } = $props();
 
 const penguins = usePenguinStore();
 const displayName = $derived(penguins.getLiveName(id, name));
@@ -21,6 +21,6 @@ const href = $derived(resolveWikiHref(wiki));
 	{/if}
 
 	<div class="row-actions">
-		<RowActions {pinned} {hidden} onPin={onPin} onHide={onHide} />
+		<RowActions {pinned} {hidden} onPin={onPin} onHide={onHide} {onDelete} />
 	</div>
 </td>

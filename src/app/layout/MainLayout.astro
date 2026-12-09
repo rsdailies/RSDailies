@@ -62,7 +62,7 @@ const description =
 		<meta property="twitter:description" content={description} />
 		<meta property="twitter:image" content={new URL('/img/banner.png', Astro.url).href} />
 
-		<script is:inline define:vars={{ storageRoot: STORAGE_ROOT }}>
+		<script is:inline define:vars={{ storageRoot: STORAGE_ROOT, errorReportUrl: import.meta.env.PUBLIC_ERROR_REPORT_URL || '' }}>
 			(() => {
 				const activeProfileKey = `${storageRoot}:active-profile`;
 				const activeProfile = window.localStorage.getItem(activeProfileKey);
@@ -82,6 +82,7 @@ const description =
 					}
 				} catch {}
 				document.documentElement.dataset.density = densityMode;
+				window.__DailyscapeErrorReportUrl = errorReportUrl;
 			})();
 		</script>
 	</head>

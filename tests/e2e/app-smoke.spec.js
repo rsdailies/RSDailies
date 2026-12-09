@@ -55,10 +55,44 @@ test('root renders game selection landing page and opens rs3 canonical tasks vie
 	await page.getByRole('link', { name: 'Open RS3 Tracker' }).click();
 	await expect(page).toHaveURL(/\/rs3\/tasks$/);
 	await expect(page.locator('#dashboard-root')).toBeVisible();
+	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
 	await expect(page.locator('#rs3daily-container')).toBeVisible();
 	await expect(page.locator('#rs3weekly-container')).toBeVisible();
 	await expect(page.locator('#rs3monthly-container')).toBeVisible();
 	await expect(page.locator('#token-button')).toBeVisible();
+});
+
+test('unknown routes render recovery links', async ({ page }) => {
+	const response = await page.goto('/route-that-does-not-exist');
+
+	expect(response?.status()).toBe(404);
+	await expect(page.getByRole('heading', { level: 1, name: 'Page Not Found' })).toBeVisible();
+	await expect(page.getByRole('link', { name: 'Open RS3 Tracker' })).toHaveAttribute('href', '/rs3/tasks');
+	await expect(page.getByRole('link', { name: 'Open OSRS Tracker' })).toHaveAttribute('href', '/osrs/tasks');
+});
+
+test('legacy tracker aliases redirect to canonical routes', async ({ request }) => {
+	for (const [legacyRoute, canonicalRoute] of [
+		['/rs3', '/rs3/tasks'],
+		['/osrs', '/osrs/tasks'],
+		['/rs3/dailies', '/rs3/tasks'],
+		['/rs3/farming', '/rs3/timers'],
+		['/osrs/dailies', '/osrs/tasks'],
+	]) {
+		const response = await request.get(legacyRoute, { maxRedirects: 0 });
+		expect(response.status(), legacyRoute).toBe(308);
+		expect(response.headers().location, legacyRoute).toBe(canonicalRoute);
+	}
+});
+
+test('profile API health endpoint exposes a cache-free uptime contract', async ({ request }) => {
+	const response = await request.get('/api/health');
+	const payload = await response.json();
+
+	expect(response.status()).toBe(200);
+	expect(payload.status).toBe('ok');
+	expect(payload.service).toBe('dailyscape-profile-api');
+	expect(response.headers()['cache-control']).toBe('no-store');
 });
 
 test('rs3 canonical routes render tracker sections on direct load', async ({ page }) => {
@@ -77,6 +111,15 @@ test('rs3 canonical routes render tracker sections on direct load', async ({ pag
 	await expect(page.getByRole('heading', { level: 1, name: 'Timers' })).toBeVisible();
 });
 
+test('canonical routes expose title description and canonical metadata', async ({ page }) => {
+	for (const route of ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks', '/osrs/ironman']) {
+		await page.goto(route);
+		await expect(page).toHaveTitle(/Dailyscape/);
+		await expect(page.locator('meta[name="description"]')).toHaveAttribute('content', /.+/);
+		await expect(page.locator('link[rel="canonical"]')).toHaveAttribute('href', new RegExp(`${route}/?$`));
+	}
+});
+
 test('osrs canonical tasks route renders the current osrs task, weekly, and timer sections', async ({ page }) => {
 	await page.goto('/osrs/tasks');
 	await expect(page.locator('#dashboard-root')).toBeVisible();
@@ -86,7 +129,91 @@ test('osrs canonical tasks route renders the current osrs task, weekly, and time
 	await expect(page.locator('#osrstimers-container')).toBeVisible();
 	await expect(page.locator('#rs3daily-container')).toHaveCount(0);
 	await expect(page.getByRole('heading', { level: 1, name: 'Daily Tasks' })).toBeVisible();
-	await expect(page.getByText('OSRS tracker is being built.')).toBeVisible();
+	await expect(page.getByText('OSRS activity coverage')).toBeVisible();
+	await expect(page.getByText("Zaff's Battlestaves")).toBeVisible();
+	await expect(page.getByText('Requires: Varrock Diary tier')).toBeVisible();
+	await expect(page.getByText('Ortus Farm')).toBeVisible();
+	await expect(page.locator('[data-task-id="timers::bird-house-1"]')).toContainText('Growth: 50 min');
+	await expect(page.locator('[data-task-id="timers::seaweed-1"]')).toContainText('Growth: 40 min');
+});
+
+test('command center exposes a live route queue and generated loadout checklist', async ({ page }) => {
+	await page.goto('/osrs/tasks');
+
+	const center = page.locator('.ds-command-center');
+	await expect(center).toBeVisible();
+	await expect(center.getByRole('heading', { name: 'Next best run' })).toBeVisible();
+	await expect(center.getByRole('heading', { name: 'Recommended route' })).toBeVisible();
+	await expect(center.locator('.ds-route-item')).not.toHaveCount(0);
+	await expect(center.getByText('Stage requirements')).toBeVisible();
+	await expect(center.getByRole('heading', { name: 'Reset horizon' })).toBeVisible();
+	await expect(center.getByText('Rolling timers', { exact: true })).toBeVisible();
+	await expect(center.getByRole('heading', { name: 'Run flow' })).toBeVisible();
+	await expect(center.getByText('Content integrity: Verified')).toBeVisible();
+
+	await center.getByRole('button', { name: 'Pin' }).first().click();
+	await expect(center.getByRole('heading', { name: 'Pinned route' })).toBeVisible();
+});
+
+test('dashboard widgets can be hidden, persisted, and restored without changing tracker rows', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+
+	const center = page.locator('.ds-command-center');
+	const customize = center.getByRole('button', { name: 'Customize dashboard widgets' });
+	await customize.click();
+
+	const menu = page.getByRole('menu');
+	await expect(menu).toBeVisible();
+	await menu.getByRole('checkbox', { name: 'Stage requirements' }).uncheck();
+	await expect(center.getByRole('heading', { name: 'Stage requirements' })).toHaveCount(0);
+	await expect(page.locator('#rs3daily-table tr[data-task-id]')).not.toHaveCount(0);
+
+	await page.reload();
+	await expect(page.locator('.ds-command-center').getByRole('heading', { name: 'Stage requirements' })).toHaveCount(0);
+
+	await page.locator('.ds-command-center').getByRole('button', { name: 'Customize dashboard widgets' }).click();
+	await page.getByRole('menu').getByRole('button', { name: 'Reset dashboard layout' }).click();
+	await expect(page.locator('.ds-command-center').getByRole('heading', { name: 'Stage requirements' })).toBeVisible();
+});
+
+test('community content packs require provenance and render only after opt-in install', async ({ page }) => {
+	await page.goto('/osrs/tasks');
+	const packJson = JSON.stringify({
+		schemaVersion: 1,
+		id: 'smoke-pack',
+		name: 'Smoke Pack',
+		version: '1.0.0',
+		game: 'osrs',
+		author: 'Dailyscape test',
+		sourceUrl: 'https://example.com/smoke-pack',
+		license: 'CC BY-SA 4.0',
+		provenance: 'Browser smoke fixture with explicit provenance.',
+		sections: [
+			{
+				id: 'smoke',
+				label: 'Smoke activities',
+				resetFrequency: 'daily',
+				items: [{ id: 'check', name: 'Smoke check' }],
+			},
+		],
+	});
+
+	await page.locator('#community-pack-json').fill(packJson);
+	await page.getByRole('button', { name: 'Validate and install' }).click();
+	await expect(page.getByText('Smoke Pack installed and enabled for OSRS.')).toBeVisible();
+	await expect(page.getByRole('heading', { name: 'Smoke Pack' })).toBeVisible();
+	await expect(page.getByText('Smoke check')).toBeVisible();
+});
+
+test('osrs ironman route exposes optional route requirements', async ({ page }) => {
+	await page.goto('/osrs/ironman');
+	await expect(page.locator('#osrsironman-container')).toBeVisible();
+	await expect(page.getByRole('heading', { level: 1, name: 'Ironman Routes' })).toBeVisible();
+	await expect(page.getByText('Ironman Bird House Route')).toBeVisible();
+	await expect(
+		page.getByText('Requires: Bird houses, seeds, and Digsite pendant / Fossil Island access'),
+	).toBeVisible();
+	await expect(page.getByText('Growth: 50 min')).toBeVisible();
 });
 
 test('topbar and modal controls work without legacy framework hooks', async ({ page }) => {
@@ -107,6 +234,56 @@ test('topbar and modal controls work without legacy framework hooks', async ({ p
 	await expect(page.locator('#token-button')).toBeFocused();
 });
 
+test('More Resources exposes game-specific links and closes accessibly', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+
+	const resourcesButton = page.getByRole('button', { name: 'More Resources' });
+	await expect(resourcesButton).toBeVisible();
+	await resourcesButton.click();
+	await expect(page.locator('#resources-control')).toBeVisible();
+	await expect(page.getByRole('link', { name: 'RuneScape Wiki' })).toHaveAttribute('href', 'https://runescape.wiki/');
+
+	await page.keyboard.press('Escape');
+	await expect(page.locator('#resources-control')).toHaveCount(0);
+	await expect(resourcesButton).toBeFocused();
+
+	await page.goto('/osrs/tasks');
+	await page.getByRole('button', { name: 'More Resources' }).click();
+	await expect(page.getByRole('link', { name: 'Old School RuneScape Wiki' })).toHaveAttribute(
+		'href',
+		'https://oldschool.runescape.wiki/',
+	);
+});
+
+test('menus restore focus across navigation, tracker, and portal controls', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+
+	const resources = page.getByRole('button', { name: 'More Resources' });
+	await resources.click();
+	await page.keyboard.press('Escape');
+	await expect(resources).toBeFocused();
+
+	const profile = page.getByRole('button', { name: /Profiles/i });
+	await profile.click();
+	await page.keyboard.press('Escape');
+	await expect(profile).toBeFocused();
+
+	const settings = page.getByRole('button', { name: /Settings/i });
+	await settings.click();
+	await page.keyboard.press('Escape');
+	await expect(settings).toBeFocused();
+
+	const trackerMenu = page.locator('#rs3daily-table .section-panel-reset-button');
+	await trackerMenu.click();
+	await page.keyboard.press('Escape');
+	await expect(trackerMenu).toBeFocused();
+
+	const columnMenu = page.locator('#rs3daily-table .column-visibility-menu-shell button').first();
+	await columnMenu.click();
+	await page.keyboard.press('Escape');
+	await expect(columnMenu).toBeFocused();
+});
+
 test('mobile topbar toggle opens and closes tracker navigation', async ({ page }) => {
 	await page.setViewportSize({ width: 640, height: 900 });
 	await page.goto('/rs3/tasks');
@@ -119,6 +296,70 @@ test('mobile topbar toggle opens and closes tracker navigation', async ({ page }
 	await page.keyboard.press('Escape');
 	await expect(toggle).toHaveAttribute('aria-expanded', 'false');
 	await expect(toggle).toBeFocused();
+});
+
+test('mobile tracker tables use a compact column strategy', async ({ page }) => {
+	await page.setViewportSize({ width: 640, height: 900 });
+	await page.goto('/rs3/tasks');
+
+	const statusWidth = await page
+		.locator('#rs3daily-table col.activity_col_status')
+		.evaluate((node) => getComputedStyle(node).width);
+	const notesMaxHeight = await page
+		.locator('#rs3daily-table .activity_notes .notes-container')
+		.first()
+		.evaluate((node) => getComputedStyle(node).maxHeight);
+
+	expect(Number.parseFloat(statusWidth)).toBeLessThanOrEqual(48);
+	expect(notesMaxHeight).not.toBe('none');
+});
+
+test('canonical routes produce mobile screenshot captures', async ({ page }, testInfo) => {
+	await page.setViewportSize({ width: 640, height: 900 });
+	for (const route of ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks', '/osrs/ironman']) {
+		await page.goto(route);
+		await expect(page.locator('h1')).toBeVisible();
+		const screenshot = await page.screenshot({
+			fullPage: true,
+			path: testInfo.outputPath(`mobile-${route.replaceAll('/', '_').replace(/^_/, '')}.png`),
+		});
+		expect(screenshot.byteLength).toBeGreaterThan(1000);
+	}
+});
+
+test('canonical routes stay within layout-shift and long-task budgets', async ({ page }) => {
+	for (const route of ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks', '/osrs/ironman']) {
+		await page.goto(route);
+		await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
+		const metrics = await page.evaluate(() => {
+			const shifts = performance.getEntriesByType('layout-shift');
+			const longTasks = performance.getEntriesByType('longtask');
+			return {
+				layoutShift: shifts
+					.filter((entry) => !entry.hadRecentInput)
+					.reduce((total, entry) => total + (entry.value || 0), 0),
+				longTaskCount: longTasks.length,
+				longTaskMaxMs: longTasks.reduce((max, entry) => Math.max(max, entry.duration), 0),
+			};
+		});
+		expect(metrics.layoutShift, `${route} exceeded CLS budget`).toBeLessThan(0.35);
+		expect(metrics.longTaskMaxMs, `${route} exceeded long-task budget`).toBeLessThan(1000);
+		expect(metrics.longTaskCount, `${route} emitted too many long tasks`).toBeLessThan(20);
+	}
+});
+
+test('tracker remains operable in forced-colors and large-text modes', async ({ page }) => {
+	await page.emulateMedia({ forcedColors: 'active' });
+	await page.goto('/rs3/tasks');
+	await expect(page.getByRole('button', { name: 'More Resources' })).toBeVisible();
+	await expect(page.locator('#rs3daily-table')).toBeVisible();
+	await expect(page.evaluate(() => matchMedia('(forced-colors: active)').matches)).resolves.toBe(true);
+
+	await page.evaluate(() => {
+		document.documentElement.style.fontSize = '200%';
+	});
+	await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+	await expect(page.getByRole('button', { name: /Settings/i })).toBeVisible();
 });
 
 test('density mode persists and changes tracker row spacing', async ({ page }) => {
@@ -139,6 +380,102 @@ test('density mode persists and changes tracker row spacing', async ({ page }) =
 	await expect(page.locator('html')).toHaveAttribute('data-density', 'comfortable');
 });
 
+test('reset timezone preference persists and previews all reset boundaries', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	await openSettingsMenu(page);
+	await expect(page.locator('#setting-reset-timezone')).toHaveValue('UTC');
+	await expect(page.locator('[aria-label="Upcoming reset boundaries"]')).toContainText('Daily:');
+	await page.locator('#setting-reset-timezone').selectOption('local');
+	await page.getByRole('button', { name: 'Save', exact: true }).click();
+	await expect(page.getByText('Saved', { exact: true })).toBeVisible();
+	await page.reload();
+	await openSettingsMenu(page);
+	await expect(page.locator('#setting-reset-timezone')).toHaveValue('local');
+});
+
+test('custom task editor creates a repeating timer row and supports deletion', async ({ page }) => {
+	await page.goto('/osrs/tasks');
+	await page.getByRole('button', { name: 'Add task', exact: true }).click();
+	await expect(page.getByRole('dialog', { name: 'Add custom task' })).toBeVisible();
+	await page.locator('#custom-task-name').fill('OSRS Route Check');
+	await page.locator('#custom-task-note').fill('Personal route reminder');
+	await page.locator('#custom-task-reset').selectOption('timer');
+	await page.locator('#custom-task-timer').fill('45');
+	await page
+		.getByRole('dialog', { name: 'Add custom task' })
+		.getByRole('button', { name: 'Add task', exact: true })
+		.click();
+
+	const row = page.locator('tr[data-task-id^="custom-osrs-route-check-"]');
+	await expect(row).toContainText('OSRS Route Check');
+	await expect(row).toContainText('Repeating timer: 45m');
+	await row.hover();
+	await row.getByRole('button', { name: 'Delete custom task' }).click();
+	await page.getByRole('dialog', { name: 'Delete custom task' }).getByRole('button', { name: 'Delete task' }).click();
+	await expect(row).toHaveCount(0);
+});
+
+test('completed-task and overview settings control rendered visibility', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+
+	const row = taskRow(page, 'daily-challenge');
+	await row.getByRole('button', { name: /Mark task complete/i }).click();
+	await expect(row).toHaveCSS('display', 'none');
+
+	await openSettingsMenu(page);
+	await page.locator('#show-completed').check();
+	await page.locator('#show-overview').uncheck();
+	await page.locator('#save-settings-button').click();
+	await expect(row).toHaveCSS('display', 'table-row');
+	await expect(page.locator('#overview-root')).toHaveCount(0);
+});
+
+test('completion changes are announced to assistive technology', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	await taskRow(page, 'daily-challenge')
+		.getByRole('button', { name: /Mark task complete/i })
+		.click();
+	await expect(page.locator('[aria-live="polite"]')).toHaveText('Daily Challenge marked complete.');
+});
+
+test('reset all completed tasks requires explicit confirmation', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	const row = taskRow(page, 'daily-challenge');
+	await row.getByRole('button', { name: /Mark task complete/i }).click();
+
+	const menu = page.locator('#rs3daily-table .section-panel-reset-button');
+	await menu.click();
+	const panel = page.locator('.tracker-header-menu').last();
+	await expect(panel).toBeVisible();
+	await panel.getByRole('button', { name: 'Reset All Completed' }).click();
+	await expect(page.getByText('Clear all completed tasks?', { exact: true })).toBeVisible();
+	await expect(row).toHaveCSS('display', 'none');
+	await panel.getByRole('button', { name: 'Cancel' }).click();
+	await expect(row).toHaveCSS('display', 'none');
+
+	await menu.click();
+	const reopenedPanel = page.locator('.tracker-header-menu').last();
+	await reopenedPanel.getByRole('button', { name: 'Reset All Completed' }).click();
+	await reopenedPanel.getByRole('button', { name: 'Confirm reset' }).click();
+	await expect(row).toHaveCount(1);
+});
+
+test('gathering split settings control daily and weekly subgroup headers', async ({ page }) => {
+	await page.goto('/rs3/gathering');
+
+	await expect(page.locator('#gathering-table').getByText('Daily', { exact: true })).toBeVisible();
+	await expect(page.locator('#gathering-table').getByText('Weekly', { exact: true })).toBeVisible();
+
+	await openSettingsMenu(page);
+	await page.locator('#split-dailies').uncheck();
+	await page.locator('#split-weeklies').uncheck();
+	await page.locator('#save-settings-button').click();
+
+	await expect(page.locator('#gathering-table').getByText('Daily', { exact: true })).toHaveCount(0);
+	await expect(page.locator('#gathering-table').getByText('Weekly', { exact: true })).toHaveCount(0);
+	await expect(page.locator('#gathering-table tr[data-task-id]').first()).toBeVisible();
+});
+
 test('speedy growth persists beyond a reload', async ({ page }) => {
 	await page.goto('/rs3/timers');
 
@@ -151,8 +488,19 @@ test('speedy growth persists beyond a reload', async ({ page }) => {
 	await expect(page.locator('#speedy-growth')).toBeChecked();
 });
 
+test('farming timers can pause and resume without clearing progress', async ({ page }) => {
+	await page.goto('/rs3/timers');
+	const row = taskRow(page, 'timers::herb-falador');
+	await row.getByRole('button', { name: 'Toggle task or timer' }).click();
+	await expect(row.getByRole('button', { name: 'Pause timer' })).toBeVisible();
+	await row.getByRole('button', { name: 'Pause timer' }).click();
+	await expect(row.getByRole('button', { name: 'Resume timer' })).toBeVisible();
+	await row.getByRole('button', { name: 'Resume timer' }).click();
+	await expect(row.getByRole('button', { name: 'Pause timer' })).toBeVisible();
+});
+
 test('tracker pages share the same header and row action framework', async ({ page }) => {
-	for (const route of ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks']) {
+	for (const route of ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks', '/osrs/ironman']) {
 		await page.goto(route);
 		await expect(page.locator('.section-panel-header').first()).toBeVisible();
 		await expect(page.locator('.section-panel-reset-button').first()).toBeVisible();
@@ -161,8 +509,47 @@ test('tracker pages share the same header and row action framework', async ({ pa
 	}
 });
 
+test('column visibility keeps table structure aligned and persists per profile', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+
+	const dailyTable = page.locator('#rs3daily-table');
+	await expect(dailyTable.locator('col')).toHaveCount(3);
+
+	await page.locator('.column-visibility-menu-shell').first().getByRole('button').click();
+	const detailsToggle = page.locator('.column-visibility-menu').getByRole('button', { name: 'Details' });
+	await expect(detailsToggle).toHaveAttribute('aria-pressed', 'true');
+	await detailsToggle.click();
+
+	await expect(dailyTable.locator('col')).toHaveCount(2);
+	await expect(dailyTable.locator('tbody tr[data-task-id]').first().locator('td')).toHaveCount(2);
+
+	await page.reload();
+	await expect(page.locator('#rs3daily-table col')).toHaveCount(2);
+	await expect(page.locator('#rs3daily-table tbody tr[data-task-id]').first().locator('td')).toHaveCount(2);
+});
+
+test('column layout presets restore a saved table arrangement', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	const dailyTable = page.locator('#rs3daily-table');
+	const menu = page.locator('.column-visibility-menu').first();
+
+	await page.locator('.column-visibility-menu-shell').first().getByRole('button').click();
+	await menu.getByRole('button', { name: 'Reset columns', exact: true }).click();
+	await expect(dailyTable.locator('col')).toHaveCount(3);
+	await menu.locator('#column-preset-rs3daily').fill('Focus layout');
+	await menu.getByRole('button', { name: 'Save', exact: true }).click();
+
+	const detailsToggle = menu.getByRole('button', { name: 'Details' });
+	await detailsToggle.click();
+	await expect(dailyTable.locator('col')).toHaveCount(2);
+
+	await menu.getByRole('button', { name: 'Apply', exact: true }).click();
+	await expect(menu.getByRole('button', { name: 'Details' })).toHaveAttribute('aria-pressed', 'true');
+	await expect(dailyTable.locator('col')).toHaveCount(3);
+});
+
 test('canonical tracker pages keep first-column labels left aligned', async ({ page }) => {
-	for (const route of ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks']) {
+	for (const route of ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks', '/osrs/ironman']) {
 		await page.goto(route);
 		const metrics = await expectFirstColumnLabelLeftAligned(page);
 		expect(metrics.display).toBe('flex');
@@ -201,7 +588,9 @@ test('profile lifecycle isolates tracker state across profiles', async ({ page }
 	await page.locator('#profile-form').getByRole('button').click();
 	await expect(page.locator('#profile-name')).toHaveText('alt-profile');
 
-	await taskRow(page, 'daily-challenge')
+	await page
+		.locator('#rs3daily-table')
+		.locator('tr[data-task-id="daily-challenge"]')
 		.getByRole('button', { name: /Mark task complete/i })
 		.click();
 	await expect(taskRow(page, 'daily-challenge')).toHaveAttribute('data-completed', 'true');
@@ -225,11 +614,14 @@ test('profile lifecycle isolates tracker state across profiles', async ({ page }
 test('import export round trip restores profile state', async ({ page }) => {
 	await page.goto('/rs3/tasks');
 
-	await taskRow(page, 'daily-challenge')
-		.getByRole('button', { name: /Mark task complete/i })
-		.click();
+	await hoverRow(page, 'daily-challenge');
 	await taskRow(page, 'daily-challenge')
 		.getByRole('button', { name: /Pin to overview/i })
+		.click();
+	await page
+		.locator('#rs3daily-table')
+		.locator('tr[data-task-id="daily-challenge"]')
+		.getByRole('button', { name: /Mark task complete/i })
 		.click();
 
 	await openImportExport(page);
@@ -265,18 +657,31 @@ test('pinned and hidden row state survives a reload', async ({ page }) => {
 	await taskRow(page, 'daily-challenge')
 		.getByRole('button', { name: /Pin to overview/i })
 		.click();
-	await hoverRow(page, 'vis-wax');
-	await taskRow(page, 'vis-wax')
+	await hoverRow(page, 'jack-of-trades');
+	await taskRow(page, 'jack-of-trades')
 		.getByRole('button', { name: /Hide task/i })
 		.click();
 
 	await expect(page.locator('#overview-table tr[data-task-id="daily-challenge"]')).toBeVisible();
-	await expect(taskRow(page, 'vis-wax')).toHaveCount(0);
+	await expect(taskRow(page, 'jack-of-trades')).toHaveCount(0);
 
 	await page.reload();
 
 	await expect(page.locator('#overview-table tr[data-task-id="daily-challenge"]')).toBeVisible();
-	await expect(taskRow(page, 'vis-wax')).toHaveCount(0);
+	await expect(taskRow(page, 'jack-of-trades')).toHaveCount(0);
+});
+
+test('hiding a row offers an undo action', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	await hoverRow(page, 'jack-of-trades');
+	await taskRow(page, 'jack-of-trades')
+		.getByRole('button', { name: /Hide task/i })
+		.click();
+
+	await expect(page.getByRole('status').filter({ hasText: 'Task hidden' })).toBeVisible();
+	await expect(page.getByRole('row', { name: /Dailies .*1 hidden/ })).toBeVisible();
+	await page.getByRole('status').getByRole('button', { name: 'Undo' }).click();
+	await expect(taskRow(page, 'jack-of-trades')).toHaveCount(1);
 });
 
 test('disabled server sync is surfaced in the UI and API', async ({ page, request }) => {
@@ -307,7 +712,7 @@ test('canonical routes stay free of console errors', async ({ page }) => {
 		if (message.type() === 'error') errors.push(message.text());
 	});
 
-	for (const route of ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks']) {
+	for (const route of ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks', '/osrs/ironman']) {
 		await page.goto(route);
 	}
 

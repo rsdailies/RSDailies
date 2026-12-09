@@ -1,4 +1,6 @@
 import { StorageKeyBuilder } from './keys-builder.ts';
+import { migrateStorageShape } from './migrations.ts';
+export { getLastMigrationTelemetry } from './migrations.ts';
 import {
 	ACTIVE_PROFILE_KEY,
 	GLOBAL_PROFILES_KEY,
@@ -11,6 +13,9 @@ import {
 } from './namespace.ts';
 
 type StoragePayload = Storage | null;
+const MAX_IMPORT_TOKEN_LENGTH = 500_000;
+const MAX_IMPORT_ENTRIES = 5_000;
+const MAX_PROFILE_NAME_LENGTH = 64;
 
 let currentProfileName = 'default';
 let currentProfilePrefix = createProfilePrefix('default');
@@ -56,6 +61,28 @@ function removeKeyInternal(key: string, storage: StoragePayload) {
 	storage.removeItem(key);
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+}
+
+function isSafeProfileName(value: unknown): value is string {
+	return (
+		typeof value === 'string' &&
+		value.trim().length > 0 &&
+		value.trim().length <= MAX_PROFILE_NAME_LENGTH &&
+		!value.includes(':')
+	);
+}
+
+type ValidImportPayload = Record<string, unknown> & {
+	profile: string;
+	profileData: Record<string, unknown>;
+};
+
+type ImportTokenInspection =
+	| { valid: true; data: ValidImportPayload; entries: Array<[string, string | null]> }
+	| { valid: false; message: string };
+
 function ensureProfilesGlobal(storage: StoragePayload) {
 	const profiles = loadJsonInternal<string[] | null>(GLOBAL_PROFILES_KEY, null, storage);
 	if (!Array.isArray(profiles) || profiles.length === 0) {
@@ -80,6 +107,9 @@ export function initStorageService(initialProfileName?: string, customStorage: S
 	}
 
 	ensureProfilesGlobal(storageBackend);
+	if (storageBackend) {
+		migrateStorageShape(storageBackend);
+	}
 	const globalActive = getActiveProfileGlobal();
 	setActiveProfile(initialProfileName || globalActive || 'default');
 	ensureSchema(storageBackend);
@@ -275,34 +305,73 @@ export function buildExportToken() {
 	return encodeBase64Unicode(JSON.stringify(payload));
 }
 
-export function importProfileToken(rawToken: string) {
-	if (!storageBackend) return null;
+export function inspectImportToken(rawToken: string): ImportTokenInspection {
+	if (!storageBackend) return { valid: false, message: 'Local storage is unavailable.' };
+	if (String(rawToken || '').trim().length > MAX_IMPORT_TOKEN_LENGTH) {
+		return { valid: false, message: 'This token is too large to import safely.' };
+	}
 
 	try {
 		const decoded = decodeBase64Unicode(String(rawToken || '').trim());
-		const data = JSON.parse(decoded);
+		const data: unknown = JSON.parse(decoded);
 
-		if (!data?.profileData || typeof data.profileData !== 'object') {
-			return null;
+		if (!isRecord(data) || !isSafeProfileName(data.profile)) {
+			return { valid: false, message: 'The token does not contain a valid profile.' };
 		}
 
-		if (Array.isArray(data?.globals?.profiles)) {
-			saveAllProfilesGlobal(data.globals.profiles);
+		if (!isRecord(data.profileData)) {
+			return { valid: false, message: 'The token does not contain profile data.' };
 		}
+		const entries = Object.entries(data.profileData);
+		const prefix = createProfilePrefix(data.profile);
+		if (entries.length > MAX_IMPORT_ENTRIES) {
+			return { valid: false, message: 'The token contains too many profile entries.' };
+		}
+		const validEntries: Array<[string, string | null]> = [];
 
-		Object.entries(data.profileData).forEach(([key, value]) => {
-			if (typeof value === 'string' || value === null) {
-				if (value === null) {
-					storageBackend?.removeItem(key);
-				} else {
-					storageBackend?.setItem(key, value);
+		for (const [key, value] of entries) {
+			if (!key.startsWith(prefix) || (typeof value !== 'string' && value !== null)) {
+				return { valid: false, message: 'The token contains an unscoped or invalid profile entry.' };
+			}
+			if (value !== null) {
+				try {
+					JSON.parse(value);
+				} catch {
+					return { valid: false, message: 'The token contains malformed stored data.' };
 				}
+			}
+			validEntries.push([key, value]);
+		}
+
+		return { valid: true, data: data as ValidImportPayload, entries: validEntries };
+	} catch {
+		return { valid: false, message: 'The token is not valid encoded JSON.' };
+	}
+}
+
+export function importProfileToken(rawToken: string) {
+	const inspection = inspectImportToken(rawToken);
+	if (!inspection.valid) return null;
+
+	try {
+		const { data, entries: validEntries } = inspection;
+
+		if (isRecord(data.globals) && Array.isArray(data.globals.profiles)) {
+			const profiles = data.globals.profiles.filter(isSafeProfileName);
+			if (profiles.length > 0 && profiles.length <= MAX_IMPORT_ENTRIES) {
+				saveAllProfilesGlobal(profiles);
+			}
+		}
+
+		validEntries.forEach(([key, value]) => {
+			if (value === null) {
+				storageBackend?.removeItem(key);
+			} else {
+				storageBackend?.setItem(key, value);
 			}
 		});
 
-		if (data?.profile) {
-			setActiveProfile(data.profile);
-		}
+		setActiveProfile(data.profile);
 
 		emitStorageChange({ scope: 'import', key: 'token' });
 		return data;

@@ -2,6 +2,12 @@
 	"id": "osrs-monthly",
 	"label": "Monthlies",
 	"game": "osrs",
+	"contentVersion": 2,
+	"verifiedAt": "2026-12-08",
+	"sourceUrls": [
+		"https://oldschool.runescape.wiki/w/Repeatable_events",
+		"https://oldschool.runescape.wiki/w/Tears_of_Guthix"
+	],
 	"displayOrder": 103,
 	"resetFrequency": "monthly",
 	"renderVariant": "standard",
@@ -13,7 +19,15 @@
 		"showCountdown": true,
 		"countdownId": "countdown-osrsmonthly"
 	},
-	"items": [],
+	"items": [
+		{
+			"id": "osrs-monthly-cadence-review",
+			"name": "Monthly cadence review",
+			"wiki": "https://oldschool.runescape.wiki/w/Repeatable_events",
+			"note": "OSRS core repeatables currently expose daily, rolling, and weekly lockouts rather than a verified fixed monthly reward. Use this row to review new quests, diaries, leagues, and seasonal content before adding a permanent monthly claim.",
+			"reset": "monthly"
+		}
+	],
 	"containerId": "osrsmonthly-container",
 	"tableId": "osrsmonthly-table",
 	"includedInAllMode": true,

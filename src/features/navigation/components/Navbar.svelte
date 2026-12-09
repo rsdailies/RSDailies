@@ -110,7 +110,7 @@ onMount(() => {
 						<NavLink href={item.href} label={item.label} active={mode === item.mode} onClick={closeMenus} />
 					{/if}
 				{/each}
-				<ResourceMenu isOpen={activeMenu === 'resources'} onToggle={handleAction('resources')} />
+				<ResourceMenu {game} isOpen={activeMenu === 'resources'} onToggle={handleAction('resources')} />
 			</ul>
 
 			<ul class="ds-nav-list ds-nav-list-secondary">

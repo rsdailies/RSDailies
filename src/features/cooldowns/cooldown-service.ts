@@ -3,7 +3,7 @@ import { tracker } from '@features/tracker/stores/tracker.svelte';
 import { StorageKeyBuilder } from '@shared/storage/keys-builder';
 import { formatDurationMs } from '@shared/time/formatters';
 
-type LoadFn = <T = any>(key: string, fallback?: T) => T;
+type LoadFn = <T = unknown>(key: string, fallback?: T) => T;
 type SaveFn = (key: string, value: unknown) => void;
 type CooldownEntry = { readyAt: number; minutes: number };
 type CooldownMap = Record<string, CooldownEntry>;

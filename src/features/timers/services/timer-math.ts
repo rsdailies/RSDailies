@@ -31,6 +31,10 @@ function getBaseTimerMinutes(task: TimerLike): number {
 		return cycleMinutes * stages;
 	}
 
+	if (Number.isFinite(cycleMinutes) && cycleMinutes > 0) {
+		return cycleMinutes;
+	}
+
 	return 0;
 }
 

@@ -5,8 +5,11 @@ export interface CustomTask {
 	id: string;
 	name: string;
 	note?: string;
-	reset: 'daily' | 'weekly' | 'monthly' | 'never';
+	wiki?: string;
+	reset: 'daily' | 'weekly' | 'monthly' | 'timer';
 	game: 'rs3' | 'osrs';
+	alertDaysBeforeReset?: number;
+	cooldownMinutes?: number;
 }
 function uuid() {
 	return typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -20,8 +23,15 @@ function sanitizeTask(task: Partial<CustomTask>): CustomTask | null {
 		id: String(task.id || `custom-${uuid()}`),
 		name,
 		note: String(task.note || '').trim(),
-		reset: task.reset === 'weekly' || task.reset === 'monthly' || task.reset === 'never' ? task.reset : 'daily',
+		wiki: String(task.wiki || '').trim(),
+		reset: task.reset === 'weekly' || task.reset === 'monthly' || task.reset === 'timer' ? task.reset : 'daily',
 		game: task.game === 'osrs' ? 'osrs' : 'rs3',
+		alertDaysBeforeReset: Number.isFinite(task.alertDaysBeforeReset)
+			? Math.max(0, Number(task.alertDaysBeforeReset))
+			: 0,
+		...(Number.isFinite(task.cooldownMinutes) && Number(task.cooldownMinutes) > 0
+			? { cooldownMinutes: Number(task.cooldownMinutes) }
+			: {}),
 	};
 }
 export function getCustomTasks(game: string | null = null) {

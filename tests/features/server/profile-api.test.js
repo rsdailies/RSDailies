@@ -55,6 +55,21 @@ test('profile api reads and writes backups when filesystem sync is enabled local
 	assert.equal(postPayload.success, true);
 	assert.equal(postPayload.driver, 'filesystem');
 
+	const staleResponse = await POST({
+		request: new Request('http://localhost/api/profile', {
+			method: 'POST',
+			headers: { 'Content-Type': 'application/json' },
+			body: JSON.stringify({
+				profileName,
+				timestamp: 1,
+				data: { 'test:key': { stale: true } },
+			}),
+		}),
+	});
+	assert.equal(staleResponse.status, 409);
+	const stalePayload = await readJson(staleResponse);
+	assert.equal(stalePayload.conflict, true);
+
 	const getResponse = await GET({
 		url: new URL(`http://localhost/api/profile?profileName=${encodeURIComponent(profileName)}`),
 	});
@@ -64,4 +79,5 @@ test('profile api reads and writes backups when filesystem sync is enabled local
 	assert.equal(getPayload.success, true);
 	assert.equal(getPayload.driver, 'filesystem');
 	assert.deepEqual(getPayload.data['test:key'], { ok: true });
+	assert.equal(getPayload.data._timestamp, undefined);
 });

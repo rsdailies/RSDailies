@@ -1,0 +1,19 @@
+{
+	"id": "osrs-ironman",
+	"title": "Ironman Routes",
+	"navLabel": "Ironman",
+	"game": "osrs",
+	"contentVersion": 1,
+	"verifiedAt": "2026-12-08",
+	"sourceUrls": [
+		"https://oldschool.runescape.wiki/w/Ironman_Guide/Farming",
+		"https://oldschool.runescape.wiki/w/Ironman_Guide/Crafting",
+		"https://oldschool.runescape.wiki/w/Ironman_Guide/Magic"
+	],
+	"route": "/osrs/ironman",
+	"layout": "tracker",
+	"displayOrder": 3,
+	"primaryNav": true,
+	"availableViews": [{ "id": "all", "label": "All" }],
+	"sections": ["osrs-ironman"]
+}

@@ -3,8 +3,6 @@ title: Request Scoping
 description: Guidance for scoping repo changes and keeping implementation requests targeted.
 ---
 
-# AI request scoping guide
-
 Use narrow prompts. Do not ask an agent to rewrite the whole app unless you are prepared to review everything.
 
 ## Safe request buckets
@@ -36,7 +34,7 @@ Scope:
 
 - `src/features/tracker/components/section/SectionBody.svelte`
 - `src/features/timers/services/`
-- `src/features/sections/section-resolution.ts`
+- `src/pages/[game]/[page].astro`
 - `src/content/games/rs3/sections/timers.json`
 
 Do not touch RS3 daily/weekly/monthly, OSRS, navbar, or modals.

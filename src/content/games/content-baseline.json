@@ -1,0 +1,149 @@
+[
+	{
+		"id": "gathering",
+		"game": "rs3",
+		"label": "Gathering",
+		"contentVersion": 2,
+		"verifiedAt": "2026-12-08",
+		"activityCount": 21,
+		"activityFingerprint": "90f875f7",
+		"sourceUrls": [
+			"https://runescape.wiki/w/Bert",
+			"https://runescape.wiki/w/Calculator%3AOther/Miscellania",
+			"https://runescape.wiki/w/DailyScape_Overhaul",
+			"https://runescape.wiki/w/Farming_training",
+			"https://runescape.wiki/w/Update%3APatch_Notes%3A_Dailyscape_Overhaul",
+			"https://runescape.wiki/w/Zaff"
+		]
+	},
+	{
+		"id": "osrs-daily",
+		"game": "osrs",
+		"label": "Daily Tasks",
+		"contentVersion": 2,
+		"verifiedAt": "2026-12-08",
+		"activityCount": 11,
+		"activityFingerprint": "adffe5bc",
+		"sourceUrls": [
+			"https://oldschool.runescape.wiki/w/Bert",
+			"https://oldschool.runescape.wiki/w/High_Alchemy",
+			"https://oldschool.runescape.wiki/w/Managing_Miscellania",
+			"https://oldschool.runescape.wiki/w/Repeatable_events",
+			"https://oldschool.runescape.wiki/w/Robin",
+			"https://oldschool.runescape.wiki/w/Thirus",
+			"https://oldschool.runescape.wiki/w/Wizard_Cromperty",
+			"https://oldschool.runescape.wiki/w/Zaff"
+		]
+	},
+	{
+		"id": "osrs-ironman",
+		"game": "osrs",
+		"label": "Ironman Routes",
+		"contentVersion": 1,
+		"verifiedAt": "2026-12-08",
+		"activityCount": 4,
+		"activityFingerprint": "65576bbe",
+		"sourceUrls": [
+			"https://oldschool.runescape.wiki/w/Bird_houses",
+			"https://oldschool.runescape.wiki/w/Hunter_training",
+			"https://oldschool.runescape.wiki/w/Ironman_Guide/Crafting",
+			"https://oldschool.runescape.wiki/w/Ironman_Guide/Farming",
+			"https://oldschool.runescape.wiki/w/Runes",
+			"https://oldschool.runescape.wiki/w/Tal_Teklan_Rune_Shop"
+		]
+	},
+	{
+		"id": "osrs-monthly",
+		"game": "osrs",
+		"label": "Monthlies",
+		"contentVersion": 2,
+		"verifiedAt": "2026-12-08",
+		"activityCount": 1,
+		"activityFingerprint": "8cf48d0b",
+		"sourceUrls": [
+			"https://oldschool.runescape.wiki/w/Repeatable_events",
+			"https://oldschool.runescape.wiki/w/Tears_of_Guthix"
+		]
+	},
+	{
+		"id": "osrs-timers",
+		"game": "osrs",
+		"label": "Timers & Runs",
+		"contentVersion": 2,
+		"verifiedAt": "2026-12-08",
+		"activityCount": 16,
+		"activityFingerprint": "28b44d50",
+		"sourceUrls": [
+			"https://oldschool.runescape.wiki/w/Bird_house_trapping",
+			"https://oldschool.runescape.wiki/w/Farming_patches",
+			"https://oldschool.runescape.wiki/w/Farming_training",
+			"https://oldschool.runescape.wiki/w/Herb_patch",
+			"https://oldschool.runescape.wiki/w/Seaweed_(Farming)"
+		]
+	},
+	{
+		"id": "osrs-weekly",
+		"game": "osrs",
+		"label": "Weekly Tasks",
+		"contentVersion": 2,
+		"verifiedAt": "2026-12-08",
+		"activityCount": 1,
+		"activityFingerprint": "28499e9f",
+		"sourceUrls": [
+			"https://oldschool.runescape.wiki/w/Quest_points",
+			"https://oldschool.runescape.wiki/w/Tears_of_Guthix",
+			"https://oldschool.runescape.wiki/w/Tears_of_Guthix_(minigame)"
+		]
+	},
+	{
+		"id": "rs3daily",
+		"game": "rs3",
+		"label": "Dailies",
+		"contentVersion": 2,
+		"verifiedAt": "2026-12-08",
+		"activityCount": 16,
+		"activityFingerprint": "2daf6030",
+		"sourceUrls": [
+			"https://runescape.wiki/w/Challenge_System",
+			"https://runescape.wiki/w/DailyScape_Overhaul",
+			"https://runescape.wiki/w/Player-owned_farm",
+			"https://runescape.wiki/w/Player-owned_port",
+			"https://runescape.wiki/w/Sinkholes",
+			"https://runescape.wiki/w/Update%3APatch_Notes%3A_Dailyscape_Overhaul"
+		]
+	},
+	{
+		"id": "rs3monthly",
+		"game": "rs3",
+		"label": "Monthlies",
+		"contentVersion": 1,
+		"verifiedAt": "2026-12-08",
+		"activityCount": 7,
+		"activityFingerprint": "e10b0b40",
+		"sourceUrls": ["https://runescape.wiki/w/Repeatable_events"]
+	},
+	{
+		"id": "rs3weekly",
+		"game": "rs3",
+		"label": "Weeklies",
+		"contentVersion": 2,
+		"verifiedAt": "2026-12-08",
+		"activityCount": 36,
+		"activityFingerprint": "77757c12",
+		"sourceUrls": [
+			"https://runescape.wiki/w/Challenge_System",
+			"https://runescape.wiki/w/DailyScape_Overhaul",
+			"https://runescape.wiki/w/Repeatable_events"
+		]
+	},
+	{
+		"id": "timers",
+		"game": "rs3",
+		"label": "Timers",
+		"contentVersion": 1,
+		"verifiedAt": "2026-12-08",
+		"activityCount": 24,
+		"activityFingerprint": "b8b18800",
+		"sourceUrls": ["https://runescape.wiki/w/Farming_training"]
+	}
+]

@@ -1,0 +1,407 @@
+{
+	"daily-challenge": {
+		"activityType": "reward",
+		"activityTier": "recommended",
+		"accountState": "available",
+		"requirements": []
+	},
+	"jack-of-trades": {
+		"activityType": "reward",
+		"activityTier": "recommended",
+		"accountState": "aura-required",
+		"requirements": [{ "kind": "item", "label": "Jack of Trades aura" }]
+	},
+	"player-owned-port": {
+		"activityType": "maintenance",
+		"activityTier": "recommended",
+		"accountState": "unlock-required",
+		"requirements": [{ "kind": "account", "label": "Player-owned Ports unlocked" }]
+	},
+	"player-owned-farm": {
+		"activityType": "maintenance",
+		"activityTier": "recommended",
+		"accountState": "unlock-required",
+		"requirements": [{ "kind": "account", "label": "Player-owned Farm unlocked" }]
+	},
+	"invention-machines": {
+		"activityType": "maintenance",
+		"activityTier": "recommended",
+		"accountState": "unlock-required",
+		"requirements": [{ "kind": "account", "label": "Invention machines built" }]
+	},
+	"archaeology-research": {
+		"activityType": "maintenance",
+		"activityTier": "recommended",
+		"accountState": "unlock-required",
+		"requirements": [{ "kind": "skill", "label": "Archaeology research unlocked" }]
+	},
+	"nemi-forest": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"sinkholes": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "unlock-required",
+		"requirements": [{ "kind": "skill", "label": "Dungeoneering access" }]
+	},
+	"goebie-bands": {
+		"activityType": "route",
+		"activityTier": "optional",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"menaphos-obelisk": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "unlock-required",
+		"requirements": [{ "kind": "account", "label": "Menaphos access" }]
+	},
+	"big-chinchompa": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"fixate": {
+		"activityType": "reward",
+		"activityTier": "recommended",
+		"accountState": "unlock-required",
+		"requirements": [{ "kind": "skill", "label": "Archaeology access" }]
+	},
+	"arc-contracts": {
+		"activityType": "route",
+		"activityTier": "optional",
+		"accountState": "unlock-required",
+		"requirements": [{ "kind": "account", "label": "The Arc unlocked" }]
+	},
+	"rapid-growth": {
+		"activityType": "reward",
+		"activityTier": "recommended",
+		"accountState": "members",
+		"requirements": []
+	},
+	"runesphere": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"book-of-char": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "item-required",
+		"requirements": [{ "kind": "item", "label": "Book of Char" }]
+	},
+	"soul-reaper-weekly-cap": {
+		"activityType": "reward",
+		"activityTier": "recommended",
+		"accountState": "unlock-required",
+		"requirements": [{ "kind": "skill", "label": "45 Slayer and 50 Combat" }]
+	},
+	"thalmunds-wares": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"clan-citadel-cap": {
+		"activityType": "maintenance",
+		"activityTier": "optional",
+		"accountState": "clan-required",
+		"requirements": []
+	},
+	"anachronia-totems": {
+		"activityType": "maintenance",
+		"activityTier": "optional",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"meg": { "activityType": "reward", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"tears-of-guthix": {
+		"activityType": "reward",
+		"activityTier": "recommended",
+		"accountState": "quest-required",
+		"requirements": []
+	},
+	"herby-werby": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "members",
+		"requirements": []
+	},
+	"big-top-bonanza": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"wisps-of-the-grove": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"shattered-worlds": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "members",
+		"requirements": []
+	},
+	"familiarisation": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"skeletal-horror": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "quest-required",
+		"requirements": []
+	},
+	"aquarium-treasure-chest": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"agoroth": { "activityType": "reward", "activityTier": "situational", "accountState": "members", "requirements": [] },
+	"broken-home": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "quest-required",
+		"requirements": []
+	},
+	"rush-of-blood": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "members",
+		"requirements": []
+	},
+	"water-filtration": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"invention-machine-weekly": {
+		"activityType": "maintenance",
+		"activityTier": "recommended",
+		"accountState": "unlock-required",
+		"requirements": [{ "kind": "account", "label": "Invention machines built" }]
+	},
+	"arc-supplies": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"dream-of-iaia-resource": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"gwd2-bounties": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "members",
+		"requirements": []
+	},
+	"fort-forinthry-bonus-xp": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"advance-time": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"penguin-1": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"penguin-2": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"penguin-3": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"penguin-4": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"penguin-5": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"penguin-6": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"penguin-7": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"penguin-8": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"penguin-9": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"penguin-10": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"penguin-11": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"penguin-12": { "activityType": "route", "activityTier": "optional", "accountState": "members", "requirements": [] },
+	"penguin-polar-bear": {
+		"activityType": "route",
+		"activityTier": "optional",
+		"accountState": "members",
+		"requirements": []
+	},
+	"solomons-store": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"giant-oyster": {
+		"activityType": "reward",
+		"activityTier": "recommended",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"god-statues": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "members",
+		"requirements": []
+	},
+	"effigy-incubator": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "members",
+		"requirements": []
+	},
+	"troll-invasion": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "members",
+		"requirements": []
+	},
+	"dream-of-iaia-xp": {
+		"activityType": "reward",
+		"activityTier": "optional",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"monthly-dnd-check": {
+		"activityType": "review",
+		"activityTier": "optional",
+		"accountState": "members",
+		"requirements": []
+	},
+	"bloodwood-tree": {
+		"activityType": "route",
+		"activityTier": "optional",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"miscellania": {
+		"activityType": "maintenance",
+		"activityTier": "recommended",
+		"accountState": "members",
+		"requirements": []
+	},
+	"zaff-battlestaves": {
+		"activityType": "reward",
+		"activityTier": "recommended",
+		"accountState": "members",
+		"requirements": []
+	},
+	"herb-run-reminder": {
+		"activityType": "route",
+		"activityTier": "recommended",
+		"accountState": "members",
+		"requirements": []
+	},
+	"feather-shop-run": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"meat-packs": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"vial-of-water-packs": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"yak-hide": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"bandit-duty-free": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"seaweed-and-pineapples": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"bert-sand": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "quest-required",
+		"requirements": []
+	},
+	"dellmonti-pineapples": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"coeden-logs": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"lupe": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "unlock-required",
+		"requirements": []
+	},
+	"feathers-of-maat": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"broad-arrowheads": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"potato-cactus": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"razmire-planks": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"geoffrey-flax": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"cromperty-pure-essence": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	},
+	"rune-shop-run": {
+		"activityType": "reward",
+		"activityTier": "situational",
+		"accountState": "members",
+		"requirements": []
+	}
+}

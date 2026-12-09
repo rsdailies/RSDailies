@@ -29,8 +29,8 @@ const dailyscapeBanner = {
 		'astro:server:start': () => {
 			console.log(pc.bold(pc.magenta('\n  DAILYSCAPE DEVELOPMENT MODE')));
 			console.log(pc.dim('  ------------------------------------------'));
-			console.log(pc.cyan('  RS3 Module: ') + pc.green('100% (Beta Ready)'));
-			console.log(pc.cyan('  OSRS Module: ') + pc.yellow('Placeholder Shell'));
+			console.log(pc.cyan('  RS3 Module: ') + pc.green('Curated tracker + timers'));
+			console.log(pc.cyan('  OSRS Module: ') + pc.green('Curated tracker + timers'));
 			console.log(pc.cyan('  Wiki Engine: ') + pc.green('Active (Starlight)'));
 			console.log(pc.dim('  ------------------------------------------\n'));
 		},

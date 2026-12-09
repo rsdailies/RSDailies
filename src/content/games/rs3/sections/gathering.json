@@ -2,6 +2,16 @@
 	"id": "gathering",
 	"label": "Gathering",
 	"game": "rs3",
+	"contentVersion": 2,
+	"verifiedAt": "2026-12-08",
+	"sourceUrls": [
+		"https://runescape.wiki/w/Farming_training",
+		"https://runescape.wiki/w/Update%3APatch_Notes%3A_Dailyscape_Overhaul",
+		"https://runescape.wiki/w/DailyScape_Overhaul",
+		"https://runescape.wiki/w/Zaff",
+		"https://runescape.wiki/w/Bert",
+		"https://runescape.wiki/w/Calculator%3AOther/Miscellania"
+	],
 	"displayOrder": 2,
 	"resetFrequency": "mixed",
 	"renderVariant": "grouped-sections",
@@ -33,27 +43,6 @@
 			"name": "Zaff Battlestaves",
 			"wiki": "https://runescape.wiki/w/Zaff",
 			"note": "Collect daily battlestaves if unlocked",
-			"reset": "daily"
-		},
-		{
-			"id": "bert-sand-daily",
-			"name": "Bert Sand",
-			"wiki": "https://runescape.wiki/w/Bert",
-			"note": "Collect daily sand if part of your route",
-			"reset": "daily"
-		},
-		{
-			"id": "meat-shop-check",
-			"name": "Meat / Utility Shop Check",
-			"wiki": "https://runescape.wiki/w/Shop",
-			"note": "Optional gathering-related shop pass",
-			"reset": "daily"
-		},
-		{
-			"id": "rune-shop-touchpoint",
-			"name": "Rune / Essence Shop Touchpoint",
-			"wiki": "https://runescape.wiki/w/Runes",
-			"note": "Optional rune or essence stock pass",
 			"reset": "daily"
 		},
 		{

@@ -1,3 +1,4 @@
+import { getSettings } from '@features/settings';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
 import { nextWeeklyBoundary } from '@shared/time/boundaries';
 import { type ParsedPenguinData, parsePenguinActives } from './penguin-parser';
@@ -20,7 +21,7 @@ type LoadFn = <T>(key: string, fallback: T) => T;
 type SaveFn = (key: string, value: unknown) => void;
 
 function getCurrentWeekKey(now = new Date()) {
-	return nextWeeklyBoundary(now).toISOString();
+	return nextWeeklyBoundary(now, getSettings().resetTimezone).toISOString();
 }
 
 function buildPenguinApiUrl() {

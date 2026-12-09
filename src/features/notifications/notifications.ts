@@ -38,9 +38,9 @@ export async function maybeWebhookNotify(taskName: string, settings: Settings) {
 	}
 }
 
-export function getTaskNextReset(cadence: string) {
+export function getTaskNextReset(cadence: string, timezone: 'UTC' | 'local' = 'UTC') {
 	const normalized = String(cadence || '').toLowerCase();
-	if (normalized === 'weekly') return nextWeeklyBoundary();
-	if (normalized === 'monthly') return nextMonthlyBoundary();
-	return nextDailyBoundary();
+	if (normalized === 'weekly') return nextWeeklyBoundary(new Date(), timezone);
+	if (normalized === 'monthly') return nextMonthlyBoundary(new Date(), timezone);
+	return nextDailyBoundary(new Date(), timezone);
 }

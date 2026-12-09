@@ -1,6 +1,7 @@
 <script lang="ts">
+import { settingsStore } from '@features/settings';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
-import { buildExportToken, importProfileToken } from '@shared/storage/storage-service';
+import { buildExportToken, importProfileToken, inspectImportToken } from '@shared/storage/storage-service';
 import ModalFrame from '@shared/ui/modal/ModalFrame.svelte';
 
 let { isOpen, onClose } = $props();
@@ -8,7 +9,14 @@ let { isOpen, onClose } = $props();
 let token = $state('');
 let importValue = $state('');
 let message = $state('');
-let preview = $state<any>(null);
+let preview = $state<{ profile: string; tasks: number } | null>(null);
+const syncTimestamp = $derived(
+	tracker.serverSyncStatus.lastSuccessAt
+		? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(
+				new Date(tracker.serverSyncStatus.lastSuccessAt),
+			)
+		: 'Not synced this session',
+);
 
 function handleExport() {
 	token = buildExportToken();
@@ -16,16 +24,19 @@ function handleExport() {
 }
 
 function handleImportInput() {
-	try {
-		const data = JSON.parse(atob(importValue.trim()));
-		if (data?.profileData) {
-			preview = { profile: data.profile, tasks: Object.keys(data.profileData).length };
-			message = '';
-		} else {
-			preview = null;
-		}
-	} catch {
+	if (!importValue.trim()) {
 		preview = null;
+		message = '';
+		return;
+	}
+
+	const inspection = inspectImportToken(importValue);
+	if (inspection.valid) {
+		preview = { profile: inspection.data.profile, tasks: inspection.entries.length };
+		message = '';
+	} else {
+		preview = null;
+		message = inspection.message;
 	}
 }
 
@@ -35,7 +46,8 @@ function handleImport() {
 		preview = null;
 		importValue = '';
 	} else {
-		message = 'Import failed.';
+		const inspection = inspectImportToken(importValue);
+		message = inspection.valid ? 'Import failed unexpectedly.' : inspection.message;
 	}
 }
 </script>
@@ -43,6 +55,14 @@ function handleImport() {
 <ModalFrame id="token-modal" titleId="token-modal-title" title="Import / Export" {isOpen} {onClose}>
 	<p class="ds-muted-copy ds-modal-copy">Transfer your tracker state between devices.</p>
 	<div class="ds-callout ds-callout-muted">{tracker.serverSyncNotice}</div>
+	<div class="ds-help-text" aria-live="polite">
+		Sync status: {tracker.serverSyncStatus.state}. Last successful sync: {syncTimestamp}.
+	</div>
+	{#if settingsStore.value.webhookUrl}
+		<div class="ds-callout ds-callout-warning" role="note">
+			<strong>Export warning:</strong> this profile contains a webhook URL. Treat the export token as sensitive and remove it from shared logs or chats.
+		</div>
+	{/if}
 	
 	<div class="ds-modal-field-block">
 		<label class="ds-field-label" for="export-token">Export token</label>
@@ -68,3 +88,11 @@ function handleImport() {
 		<button type="button" class="ds-button ds-button-secondary" onclick={onClose}>Close</button>
 	</div>
 </ModalFrame>
+
+<style>
+	.ds-callout-warning {
+		border-color: rgba(240, 173, 78, 0.7);
+		background: rgba(240, 173, 78, 0.12);
+		color: #ffe2ae;
+	}
+</style>

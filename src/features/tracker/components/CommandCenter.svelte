@@ -1,0 +1,363 @@
+<script lang="ts">
+import type { ContentDiffEntry } from '@entities/content/content-diff';
+import type { TrackerSection } from '@entities/task/types';
+import DashboardLayoutMenu from '@features/dashboard/components/DashboardLayoutMenu.svelte';
+import ResetHorizon from '@features/dashboard/components/ResetHorizon.svelte';
+import RouteGraph from '@features/dashboard/components/RouteGraph.svelte';
+import {
+	DEFAULT_DASHBOARD_LAYOUT,
+	type DashboardLayout,
+	type DashboardWidgetId,
+	moveDashboardWidget,
+	normalizeDashboardLayout,
+	resetDashboardLayout,
+	toggleDashboardWidget,
+} from '@features/dashboard/dashboard-layout';
+import { settingsStore } from '@features/settings';
+import { getTimers } from '@features/timers/services/timer-runtime';
+import { tracker } from '@features/tracker/stores/tracker.svelte';
+import { buildActivityHistory, listActivityEvents } from '@shared/observability/activity-events';
+import { StorageKeyBuilder } from '@shared/storage/keys-builder';
+import { load, save } from '@shared/storage/storage-service';
+import { formatDurationMs } from '@shared/time/formatters';
+import { timeStore } from '@shared/time/time-store';
+import AppSparkline from '@shared/ui/AppSparkline.svelte';
+import { type RoutePlanItem, buildRoutePlan, getPlanRequirements } from '../services/route-planner';
+
+type SectionEntry = { data: TrackerSection };
+
+let {
+	sections = [] as SectionEntry[],
+	allSections = [] as SectionEntry[],
+	contentDiff = [] as ContentDiffEntry[],
+	game = 'rs3',
+} = $props<{
+	sections?: SectionEntry[];
+	allSections?: SectionEntry[];
+	contentDiff?: ContentDiffEntry[];
+	game?: string;
+}>();
+
+let requirementChecks = $state<Record<string, boolean>>({});
+let widgetLayout = $state<DashboardLayout>(
+	normalizeDashboardLayout(load(StorageKeyBuilder.dashboardLayout(), DEFAULT_DASHBOARD_LAYOUT)),
+);
+const now = $derived($timeStore);
+const sectionModels = $derived(allSections.map((entry) => entry.data));
+const visibleSectionIds = $derived(new Set(sections.map((entry) => entry.data.id)));
+const snapshot = $derived.by(() =>
+	buildRoutePlan(
+		sectionModels,
+		{
+			completed: tracker.completed,
+			pins: tracker.overviewPins,
+			timers: getTimers({ load }),
+		},
+		{ now: new Date(now), timezone: settingsStore.value.resetTimezone },
+	),
+);
+const history = $derived(buildActivityHistory(listActivityEvents(), { now: new Date(now), days: 30 }));
+const hasHistory = $derived(history.some((bucket) => bucket.completed || bucket.timerStarts || bucket.resets));
+const requirements = $derived(getPlanRequirements(snapshot));
+const contentStatus = $derived(contentDiff.length === 0 ? 'Verified' : `${contentDiff.length} changed`);
+const planItems = $derived(
+	snapshot.selectedItems.length > 0 ? snapshot.selectedItems.slice(0, 6) : snapshot.activeItems.slice(0, 6),
+);
+const completionRate = $derived(
+	snapshot.totalCount > 0 ? Math.round((snapshot.completedCount / snapshot.totalCount) * 100) : 0,
+);
+const sparkline = $derived([
+	Math.max(0, snapshot.totalCount - snapshot.activeItems.length),
+	snapshot.activeItems.length,
+	snapshot.readyCount,
+	Math.max(0, snapshot.activeItems.length - snapshot.readyCount),
+]);
+const sparklineValues = $derived(hasHistory ? history.map((bucket) => bucket.completed) : sparkline);
+
+function requirementKey(kind: string, label: string) {
+	return `${kind}:${label}`;
+}
+
+function toggleRequirement(key: string) {
+	requirementChecks[key] = !requirementChecks[key];
+}
+
+function persistLayout(next: DashboardLayout) {
+	widgetLayout = next;
+	save(StorageKeyBuilder.dashboardLayout(), next);
+}
+
+function toggleWidget(id: DashboardWidgetId) {
+	persistLayout(toggleDashboardWidget(widgetLayout, id));
+}
+
+function moveWidget(id: DashboardWidgetId, direction: -1 | 1) {
+	persistLayout(moveDashboardWidget(widgetLayout, id, direction));
+}
+
+function resetLayout() {
+	persistLayout(resetDashboardLayout());
+}
+
+function urgencyLabel(item: RoutePlanItem) {
+	if (item.timerState === 'ready') return 'Ready now';
+	if (item.timerState === 'paused') return 'Paused';
+	if (item.minutesUntilReset <= 0) return 'Due now';
+	return formatDurationMs(item.minutesUntilReset * 60 * 1000);
+}
+
+function isVisible(item: RoutePlanItem) {
+	return visibleSectionIds.has(item.sectionId);
+}
+</script>
+
+<section class="ds-command-center" aria-labelledby="command-center-heading" data-game={game}>
+	<div class="ds-command-center-header">
+		<div>
+			<p class="ds-command-eyebrow">Live profile command center</p>
+			<h2 id="command-center-heading">Next best run</h2>
+			<p class="ds-command-subtitle">A reset-aware route across your current tasks and explicit timers.</p>
+		</div>
+		<div class="ds-command-header-tools">
+			<DashboardLayoutMenu layout={widgetLayout} onToggle={toggleWidget} onMove={moveWidget} onReset={resetLayout} />
+			<div class="ds-command-signal" aria-label={`${completionRate}% of tracked activities complete`}>
+				<AppSparkline values={sparklineValues} label={hasHistory ? '30-day completion history' : 'Current activity snapshot'} />
+				<span><strong>{completionRate}%</strong><small>{hasHistory ? '30d complete' : 'snapshot'}</small></span>
+			</div>
+		</div>
+	</div>
+
+	<div class="ds-command-kpis" aria-label="Run summary">
+		<div class="ds-command-kpi"><span>Open queue</span><strong>{snapshot.activeItems.length}</strong><small>activities</small></div>
+		<div class="ds-command-kpi ds-command-kpi-ready"><span>Ready now</span><strong>{snapshot.readyCount}</strong><small>timers</small></div>
+		<div class="ds-command-kpi"><span>Requirements</span><strong>{snapshot.requirementCount}</strong><small>to stage</small></div>
+		<div class="ds-command-kpi"><span>Reset window</span><strong>{planItems[0] ? urgencyLabel(planItems[0]) : 'Clear'}</strong><small>next priority</small></div>
+	</div>
+
+	<div class="ds-command-grid">
+		{#each widgetLayout.order as widgetId (widgetId)}
+		{#if widgetId === 'route' && widgetLayout.visible.route}
+		<section class="ds-command-card ds-route-card" aria-labelledby="route-queue-heading">
+			<div class="ds-card-heading">
+				<div><p class="ds-command-eyebrow">Priority queue</p><h3 id="route-queue-heading">{snapshot.selectedItems.length > 0 ? 'Pinned route' : 'Recommended route'}</h3></div>
+				<span class="ds-card-meta">{planItems.length} stops</span>
+			</div>
+			{#if planItems.length > 0}
+				<ol class="ds-route-list">
+					{#each planItems as item, index (item.key)}
+						<li class="ds-route-item" class:ds-route-item-hidden={!isVisible(item)}>
+							<span class="ds-route-rank" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+							<div class="ds-route-copy">
+								<strong>{item.name}</strong>
+								<span>{item.sectionLabel} · {urgencyLabel(item)}</span>
+							</div>
+							<div class="ds-route-actions">
+								<button type="button" class="ds-route-action" onclick={() => tracker.toggleComplete(item.sectionId, item.taskId, item.name)}>{item.completed ? 'Undo' : 'Done'}</button>
+								<button type="button" class="ds-route-action ds-route-action-muted" onclick={() => tracker.togglePin(item.sectionId, item.taskId)}>{item.pinned ? 'Pinned' : 'Pin'}</button>
+							</div>
+						</li>
+					{/each}
+				</ol>
+			{:else}
+				<p class="ds-command-empty">Your active queue is clear. New reset windows will appear here automatically.</p>
+			{/if}
+		</section>
+		{/if}
+
+		{#if widgetId === 'requirements' && widgetLayout.visible.requirements}
+		<section class="ds-command-card ds-requirements-card" aria-labelledby="requirements-heading">
+			<div class="ds-card-heading">
+				<div><p class="ds-command-eyebrow">Loadout</p><h3 id="requirements-heading">Stage requirements</h3></div>
+				<span class="ds-card-meta">{requirements.length} items</span>
+			</div>
+			{#if requirements.length > 0}
+				<ul class="ds-requirement-list">
+					{#each requirements as requirement (requirement.kind + ':' + requirement.label)}
+						{@const key = requirementKey(requirement.kind, requirement.label)}
+						<li class:ds-requirement-done={requirementChecks[key]}>
+							<label>
+								<input type="checkbox" checked={Boolean(requirementChecks[key])} onchange={() => toggleRequirement(key)} />
+								<span><strong>{requirement.label}</strong><small>{requirement.note || requirement.kind}</small></span>
+							</label>
+						</li>
+					{/each}
+				</ul>
+			{:else}
+				<p class="ds-command-empty">Pin a route or use the recommended queue to generate a loadout checklist.</p>
+			{/if}
+		</section>
+		{/if}
+
+		{#if widgetId === 'reset-horizon' && widgetLayout.visible['reset-horizon']}
+			<ResetHorizon snapshot={snapshot} now={new Date(now)} timezone={settingsStore.value.resetTimezone} />
+		{/if}
+
+		{#if widgetId === 'route-graph' && widgetLayout.visible['route-graph']}
+			<RouteGraph snapshot={snapshot} />
+		{/if}
+
+		{#if widgetId === 'content-health' && widgetLayout.visible['content-health']}
+		<div class:ds-content-warning={contentDiff.length > 0} class="ds-content-health" role="status">
+			<span class="ds-content-health-dot" aria-hidden="true"></span>
+			<div><strong>Content integrity: {contentStatus}</strong><span>{contentDiff.length === 0 ? 'All loaded sections match the last audited activity baseline.' : 'Review the changed sections before publishing a content update.'}</span></div>
+			{#if contentDiff.length > 0}
+				<ul aria-label="Changed content sections">
+					{#each contentDiff.slice(0, 4) as entry (entry.id)}<li>{entry.label} · {entry.status}</li>{/each}
+				</ul>
+			{/if}
+		</div>
+		{/if}
+		{/each}
+	</div>
+</section>
+
+<style>
+	.ds-command-center {
+		margin: 1rem 0 1.15rem;
+		padding: 1rem;
+		border: 1px solid color-mix(in srgb, var(--ds-link-hover) 30%, var(--ds-panel-border));
+		border-radius: 10px;
+		background:
+			radial-gradient(circle at 96% 0%, rgba(64, 131, 202, 0.14), transparent 34%),
+			linear-gradient(145deg, rgba(19, 27, 35, 0.98), rgba(12, 15, 19, 0.98));
+		box-shadow: 0 18px 36px rgba(0, 0, 0, 0.2);
+	}
+
+	.ds-command-center-header,
+	.ds-card-heading,
+	.ds-command-signal,
+	.ds-route-item,
+	.ds-route-actions,
+	.ds-requirement-list label {
+		display: flex;
+		align-items: center;
+	}
+
+	.ds-command-header-tools { display: flex; align-items: center; gap: 0.6rem; }
+
+	.ds-command-center-header,
+	.ds-card-heading {
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.ds-command-eyebrow {
+		margin: 0 0 0.2rem;
+		color: #8fbce9;
+		font-size: 0.7rem;
+		font-weight: 800;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+	}
+
+	.ds-command-center h2,
+	.ds-command-center h3 {
+		margin: 0;
+		color: #f4f8fc;
+	}
+
+	.ds-command-center h2 { font-size: 1.35rem; }
+	.ds-command-center h3 { font-size: 1rem; }
+	.ds-command-subtitle,
+	.ds-command-empty {
+		margin: 0.35rem 0 0;
+		color: var(--ds-muted);
+		font-size: 0.86rem;
+	}
+
+	.ds-command-signal {
+		gap: 0.55rem;
+		color: #dcecff;
+	}
+
+	.ds-command-signal span { display: grid; gap: 0.05rem; text-align: right; }
+	.ds-command-signal strong { font-size: 1.15rem; }
+	.ds-command-signal small,
+	.ds-command-kpi small,
+	.ds-requirement-list small { color: var(--ds-muted); font-size: 0.72rem; }
+
+	.ds-command-kpis {
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		gap: 0.55rem;
+		margin: 1rem 0;
+	}
+
+	.ds-command-kpi {
+		display: grid;
+		gap: 0.12rem;
+		padding: 0.65rem 0.75rem;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 7px;
+		background: rgba(255, 255, 255, 0.035);
+	}
+
+	.ds-command-kpi span { color: #aebdcb; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.06em; }
+	.ds-command-kpi strong { color: #f3f7fb; font-size: 1.1rem; }
+	.ds-command-kpi-ready { border-color: rgba(137, 217, 155, 0.3); }
+	.ds-command-kpi-ready strong { color: #89d99b; }
+
+	.ds-command-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1.45fr) minmax(260px, 0.85fr);
+		gap: 0.75rem;
+	}
+
+	.ds-command-card {
+		min-width: 0;
+		padding: 0.8rem;
+		border: 1px solid rgba(255, 255, 255, 0.08);
+		border-radius: 8px;
+		background: rgba(0, 0, 0, 0.2);
+	}
+
+	.ds-card-meta { color: #8fa1b2; font-size: 0.75rem; }
+	.ds-route-list,
+	.ds-requirement-list { display: grid; gap: 0.4rem; margin: 0.75rem 0 0; padding: 0; list-style: none; }
+
+	.ds-route-item {
+		gap: 0.65rem;
+		min-width: 0;
+		padding: 0.45rem 0;
+		border-top: 1px solid rgba(255, 255, 255, 0.065);
+	}
+
+	.ds-route-item:first-child { border-top: 0; }
+	.ds-route-item-hidden { opacity: 0.82; }
+	.ds-route-rank { width: 1.7rem; color: #6f9ecc; font-size: 0.72rem; font-variant-numeric: tabular-nums; }
+	.ds-route-copy { display: grid; flex: 1; min-width: 0; gap: 0.12rem; }
+	.ds-route-copy strong { overflow: hidden; color: #edf4fb; text-overflow: ellipsis; white-space: nowrap; }
+	.ds-route-copy span { overflow: hidden; color: #91a2b2; font-size: 0.75rem; text-overflow: ellipsis; white-space: nowrap; }
+	.ds-route-actions { gap: 0.3rem; }
+	.ds-route-action { min-height: 29px; padding: 0.25rem 0.45rem; border: 1px solid rgba(112, 164, 214, 0.48); border-radius: 5px; background: rgba(64, 131, 202, 0.1); color: #d8eafa; cursor: pointer; font: inherit; font-size: 0.72rem; }
+	.ds-route-action:hover,
+	.ds-route-action:focus-visible { background: rgba(64, 131, 202, 0.25); color: #fff; }
+	.ds-route-action-muted { border-color: rgba(255, 255, 255, 0.16); background: transparent; color: #aebdcb; }
+
+	.ds-requirement-list li { border-top: 1px solid rgba(255, 255, 255, 0.065); }
+	.ds-requirement-list li:first-child { border-top: 0; }
+	.ds-requirement-list label { gap: 0.55rem; padding: 0.45rem 0; cursor: pointer; }
+	.ds-requirement-list input { width: 1rem; height: 1rem; accent-color: var(--ds-link-hover); }
+	.ds-requirement-list label span { display: grid; gap: 0.1rem; }
+	.ds-requirement-done strong { color: #89d99b; text-decoration: line-through; }
+	.ds-content-health { display: flex; align-items: center; gap: 0.55rem; margin-top: 0.75rem; padding: 0.55rem 0.65rem; border: 1px solid rgba(137, 217, 155, 0.22); border-radius: 6px; background: rgba(137, 217, 155, 0.045); color: #b9e8c2; font-size: 0.78rem; }
+	.ds-content-health > div { display: grid; gap: 0.1rem; min-width: 0; }
+	.ds-content-health > div span { color: #9fb9a5; font-size: 0.72rem; }
+	.ds-content-health-dot { width: 0.55rem; height: 0.55rem; flex: 0 0 auto; border-radius: 50%; background: #79d18e; box-shadow: 0 0 0 3px rgba(121, 209, 142, 0.12); }
+	.ds-content-health ul { display: flex; flex-wrap: wrap; gap: 0.3rem; margin: 0 0 0 auto; padding: 0; list-style: none; color: #ffd48e; }
+	.ds-content-warning { border-color: rgba(240, 173, 78, 0.45); background: rgba(240, 173, 78, 0.08); color: #ffe2ae; }
+	.ds-content-warning .ds-content-health-dot { background: #f0ad4e; box-shadow: 0 0 0 3px rgba(240, 173, 78, 0.12); }
+
+	@media (max-width: 720px) {
+		.ds-command-center-header { align-items: flex-start; }
+		.ds-command-kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+		.ds-command-grid { grid-template-columns: 1fr; }
+	}
+
+	@media (max-width: 480px) {
+		.ds-command-center { padding: 0.75rem; }
+		.ds-command-signal { display: none; }
+		.ds-route-item { align-items: flex-start; }
+		.ds-route-actions { flex-direction: column; align-items: stretch; }
+	}
+</style>

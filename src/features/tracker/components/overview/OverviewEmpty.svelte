@@ -1,6 +1,9 @@
-<div class="overview-empty-message">
-	<div>
-		<strong>No pinned tasks yet.</strong>
-		<div>Pin tasks from any section to build your personal daily overview.</div>
-	</div>
-</div>
+<script lang="ts">
+import { AppEmptyState } from '@shared/ui';
+</script>
+
+<AppEmptyState
+	className="overview-empty-message"
+	title="No pinned tasks yet."
+	description="Pin tasks from any section to build your personal daily overview."
+/>

@@ -1,7 +1,7 @@
 import type { TaskDetailLine, TaskGroup, TrackerSection, TrackerTask } from '@entities/task/types';
-import { getSettings } from '@features/settings/settings-service';
-import { getTimerPlotTaskId } from '@features/timers/services/timer-ids.ts';
-import { getTimerMinutes } from '@features/timers/services/timer-math.ts';
+import { getSettings } from '../../settings/settings-service.ts';
+import { getTimerPlotTaskId } from '../../timers/services/timer-ids.ts';
+import { getTimerMinutes } from '../../timers/services/timer-math.ts';
 
 function formatMinutes(minutes: number) {
 	if (!Number.isFinite(minutes) || minutes <= 0) return '';
@@ -36,10 +36,13 @@ function mapTimerGroupTasks(section: TrackerSection) {
 					name: plot.name,
 					wiki: plot.wiki,
 					note: plot.locationNote || plot.note || '',
-					detailLines: buildTimerDetailLines({
-						...plot,
-						note: plot.locationNote || plot.note || '',
-					}),
+					detailLines: [
+						...buildTimerDetailLines({
+							...plot,
+							note: plot.locationNote || plot.note || '',
+						}),
+						...(group.note ? [{ kind: 'note', text: group.note } satisfies TaskDetailLine] : []),
+					],
 					cooldownMinutes: getTimerMinutes(plot, getSettings()),
 					timerId: plot.id,
 				}) satisfies TrackerTask,
@@ -47,7 +50,16 @@ function mapTimerGroupTasks(section: TrackerSection) {
 	})) satisfies TaskGroup[];
 }
 
-export function buildSectionTaskGroups(section: TrackerSection, tasks: TrackerTask[] = []) {
+type SectionGroupOptions = {
+	splitDailyTables?: boolean;
+	splitWeeklyTables?: boolean;
+};
+
+export function buildSectionTaskGroups(
+	section: TrackerSection,
+	tasks: TrackerTask[] = [],
+	options: SectionGroupOptions = {},
+) {
 	if (section.renderVariant === 'timer-groups') {
 		return mapTimerGroupTasks(section);
 	}
@@ -55,10 +67,22 @@ export function buildSectionTaskGroups(section: TrackerSection, tasks: TrackerTa
 	if (section.renderVariant === 'grouped-sections' || section.id === 'gathering') {
 		const dailies = tasks.filter((task) => task.reset === 'daily');
 		const weeklies = tasks.filter((task) => task.reset === 'weekly');
-		return [
-			{ id: `${section.id}-daily`, name: 'Daily', tasks: dailies },
-			{ id: `${section.id}-weekly`, name: 'Weekly', tasks: weeklies },
-		].filter((group) => group.tasks.length > 0);
+		const splitDaily = options.splitDailyTables !== false;
+		const splitWeekly = options.splitWeeklyTables !== false;
+		const groups = [];
+		const unsplitTasks: TrackerTask[] = [];
+
+		if (dailies.length > 0) {
+			if (splitDaily) groups.push({ id: `${section.id}-daily`, name: 'Daily', tasks: dailies });
+			else unsplitTasks.push(...dailies);
+		}
+		if (weeklies.length > 0) {
+			if (splitWeekly) groups.push({ id: `${section.id}-weekly`, name: 'Weekly', tasks: weeklies });
+			else unsplitTasks.push(...weeklies);
+		}
+		if (unsplitTasks.length > 0) groups.unshift({ id: `${section.id}-combined`, name: '', tasks: unsplitTasks });
+
+		return groups;
 	}
 
 	return [{ id: 'default', name: '', tasks }];

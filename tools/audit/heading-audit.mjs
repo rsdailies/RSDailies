@@ -9,6 +9,7 @@ const routes = [
 	{ route: '/rs3/gathering', file: 'dist/client/rs3/gathering/index.html', heading: 'Gathering' },
 	{ route: '/rs3/timers', file: 'dist/client/rs3/timers/index.html', heading: 'Timers' },
 	{ route: '/osrs/tasks', file: 'dist/client/osrs/tasks/index.html', heading: 'Daily Tasks' },
+	{ route: '/osrs/ironman', file: 'dist/client/osrs/ironman/index.html', heading: 'Ironman Routes' },
 ];
 
 for (const route of routes) {

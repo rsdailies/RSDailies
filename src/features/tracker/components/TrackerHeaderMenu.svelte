@@ -31,9 +31,11 @@ let {
 const penguins = usePenguinStore();
 
 let triggerButton = $state<HTMLButtonElement | null>(null);
+let confirmingReset = $state(false);
 
 function closeDropdown() {
 	open = false;
+	confirmingReset = false;
 }
 
 function toggleDropdown(event: MouseEvent) {
@@ -69,9 +71,18 @@ function handleRestore(task: MenuTaskEntry) {
 	closeDropdown();
 }
 
-function handleResetAll() {
+function requestResetAll(event: MouseEvent) {
+	event.stopPropagation();
+	confirmingReset = true;
+}
+
+function confirmResetAll() {
 	onResetAll();
 	closeDropdown();
+}
+
+function cancelResetAll() {
+	confirmingReset = false;
 }
 
 function handleRestoreAll() {
@@ -99,6 +110,7 @@ function handleRestoreAll() {
 		align="end"
 		portal={true}
 		anchor={triggerButton}
+		onDismiss={closeDropdown}
 		panelClass="tracker-header-menu"
 	>
 		<div data-app-menu-root="tracker-header">
@@ -114,9 +126,19 @@ function handleRestoreAll() {
 				<div class="ds-menu-item tracker-header-menu-item-muted">None</div>
 			{/if}
 			<div class="ds-menu-divider"></div>
-			<button class="ds-menu-item tracker-header-menu-item-emphasis" onclick={handleResetAll}>
-				Reset All Completed
-			</button>
+			{#if confirmingReset}
+				<div class="ds-menu-confirm" role="group" aria-label="Confirm completed task reset">
+					<strong>Clear all completed tasks?</strong>
+					<div class="ds-menu-confirm-actions">
+						<button class="ds-menu-item tracker-header-menu-item-emphasis" onclick={confirmResetAll}>Confirm reset</button>
+						<button class="ds-menu-item" onclick={cancelResetAll}>Cancel</button>
+					</div>
+				</div>
+			{:else}
+				<button class="ds-menu-item tracker-header-menu-item-emphasis" onclick={requestResetAll}>
+					Reset All Completed
+				</button>
+			{/if}
 
 			<div class="ds-menu-header tracker-header-menu-section-gap">Removed</div>
 			<div class="ds-menu-divider"></div>

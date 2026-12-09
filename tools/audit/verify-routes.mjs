@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { TRACKER_PAGES } from '../../src/entities/task/page-definitions.ts';
-const expectedRoutes = ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks'];
+const expectedRoutes = ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks', '/osrs/ironman'];
 const actualRoutes = TRACKER_PAGES.map((page) => page.route).sort();
 assert.deepEqual(
 	actualRoutes,

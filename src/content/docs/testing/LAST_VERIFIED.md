@@ -3,20 +3,35 @@ title: Last Verified
 description: Snapshot of the most recent successful verification run and its results.
 ---
 
-# Last verified by Codex
-
-Date: 2026-05-30
+Date: 2026-12-09
 
 ## Passed
 
 ```text
 npm run lint
+npm run check:runtime
 npm run check
 npm test
 npm run audit:content
+npm run audit:content-ids
+npm run audit:content-freshness
+npm run audit:content-diff
+npm run audit:rs3-content
+npm run audit:domain-invariants
+npm run audit:no-bootstrap
+npm run audit:no-bootstrap-vocabulary
+npm run audit:no-legacy-surface
+npm run audit:no-hash-links
+npm run audit:no-mojibake
+npm run audit:line-endings
+npm run audit:dependencies
+npm run audit:hygiene
 npm run audit:routes
 npm run audit:timers
 npm run build
+npm run audit:control-coverage
+npm run audit:headings
+npm run audit:asset-budget
 npm run test:e2e
 ```
 
@@ -24,13 +39,30 @@ Summary:
 
 ```text
 lint: repo-managed Biome expected via devDependencies
-astro check: 0 errors, 0 warnings, 0 hints
-unit tests: 33 pass, 0 fail
-content audit: pass for 4 pages and 9 sections
-route audit: pass for 4 canonical routes
-timer audit: pass for 32 timer entries across 2 timer sections
+check: 0 errors, 0 warnings, 0 hints
+unit tests: 79 pass, 0 fail
+content audit: pass for 5 pages and 10 sections
+content id audit: pass with globally unique task ids across games and sections
+content freshness audit: pass for 5 pages, 10 sections, and 97/97 activities with direct wiki sources (OSRS 17/17; RS3 80/80)
+content diff audit: pass for 10 sections with no drift from the audited baseline
+RS3 content regression audit: pass; 80/80 RS3 activities explicitly classified with account-state metadata, removed/cadence-changed activities absent, Soul Reaper represented by weekly cap, overhaul source present
+domain invariant audit: pass; page, section, task, timer-group, timer-plot, and page-reference contracts enforced
+bootstrap JS audit: pass
+bootstrap vocabulary audit: pass
+legacy shipped-surface audit: pass
+hash action-link audit: pass
+mojibake audit: pass for 268 text files
+line-ending audit: pass for 268 LF-only text files
+dependency audit: pass
+repository hygiene audit: pass for 216 tracked files
+route audit: pass for 5 canonical routes
+timer audit: pass for 40 timer entries across 2 timer sections
 build: pass, canonical routes built and server output generated
-e2e: 17 pass, 0 fail
+heading audit: pass for 5 canonical routes
+asset budget audit: pass, largest CSS bundle 59.8 KB raw and /rs3/tasks route CSS 63.0 KB raw
+runtime: Node.js 24.21.0 satisfies the Node.js 22.12.0 minimum
+control coverage audit: pass for 6 built routes and 50 route markers, including shared navigation controls, command center, community-pack installation, custom-task controls, expanded OSRS content, and Ironman route coverage
+e2e: 42 pass, 0 fail, including visual snapshots, critical axe accessibility smoke coverage, profile API health, command-center route planning and loadout generation, reset-horizon and route-flow widgets, profile-scoped dashboard widget hide/reorder/reset persistence, provenance-gated community-pack installation, OSRS requirement/timer content, Ironman route requirements and durations, reset-timezone persistence and boundary previews, custom-task creation/deletion, live announcements, reset confirmation, timer pause/resume, mobile screenshots and column strategy, profile-scoped column layout controls, focus restoration, performance budgets, forced-colors/large-text modes, legacy redirects, and all five canonical routes
 ```
 
 ## Browser smoke tests

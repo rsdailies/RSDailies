@@ -41,6 +41,25 @@ test('import export preserves unicode-safe payloads and restores the source prof
 	assert.equal(StorageService.getActiveProfile(), 'default');
 });
 
+test('import rejects unscoped or invalid profile entries', () => {
+	initMemoryProfile();
+	const maliciousToken = btoa(
+		JSON.stringify({
+			profile: 'default',
+			profileData: {
+				'rsdailies:profiles': '[]',
+				'rsdailies:other:settings': 'not-json',
+			},
+		}),
+	);
+
+	const inspection = StorageService.inspectImportToken(maliciousToken);
+	assert.equal(inspection.valid, false);
+	if (!inspection.valid) assert.match(inspection.message, /unscoped|invalid/i);
+	assert.equal(StorageService.importProfileToken(maliciousToken), null);
+	assert.deepEqual(StorageService.getAllProfilesGlobal(), ['default']);
+});
+
 test('replaceCurrentProfileEntries rewrites the current profile payload', () => {
 	initMemoryProfile();
 	StorageService.save('alpha', { old: true });
@@ -82,4 +101,8 @@ test('auto reset clears custom daily completions exactly once after a missed bou
 
 	assert.equal(changed, true);
 	assert.deepEqual(StorageService.load(StorageKeyBuilder.sectionCompletion('custom'), {}), {});
+	const resetHistory = StorageService.load(StorageKeyBuilder.resetHistory(), []);
+	assert.equal(resetHistory.length, 1);
+	assert.deepEqual(resetHistory[0].frequencies, ['daily', 'rolling', 'weekly']);
+	assert.equal(resetHistory[0].timezone, 'UTC');
 });

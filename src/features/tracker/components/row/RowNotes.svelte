@@ -1,5 +1,7 @@
 <script lang="ts">
+import type { TaskRequirement } from '@entities/task/types';
 import { usePenguinStore } from '@features/penguins/stores/penguin.svelte';
+import { settingsStore } from '@features/settings';
 import { TimerDisplay, clearTimer, startTimer } from '@features/timers';
 import { load, save } from '@shared/storage/storage-service';
 import { nextDailyBoundary, nextMonthlyBoundary, nextWeeklyBoundary } from '@shared/time/boundaries';
@@ -10,6 +12,9 @@ let {
 	id,
 	note,
 	detailLines = [],
+	requirements = [] as TaskRequirement[],
+	activityTier = '',
+	accountState = '',
 	timerId,
 	cooldownMinutes,
 	completed,
@@ -21,16 +26,21 @@ let {
 const penguins = usePenguinStore();
 const displayNote = $derived(penguins.getLiveNote(id, note));
 const activeTimerId = $derived(timerId || (cooldownMinutes ? id : ''));
+const activitySummary = $derived(
+	[activityTier ? `Priority: ${activityTier}` : '', accountState ? `Account: ${accountState}` : '']
+		.filter(Boolean)
+		.join(' · '),
+);
 
 const nextBoundary = $derived.by(() => {
 	if (!sectionKey || !completed || activeTimerId) return null;
 	const now = new Date($timeStore);
 	if (sectionKey.includes('daily')) {
-		return nextDailyBoundary(now);
+		return nextDailyBoundary(now, settingsStore.value.resetTimezone);
 	} else if (sectionKey.includes('weekly')) {
-		return nextWeeklyBoundary(now);
+		return nextWeeklyBoundary(now, settingsStore.value.resetTimezone);
 	} else if (sectionKey.includes('monthly')) {
-		return nextMonthlyBoundary(now);
+		return nextMonthlyBoundary(now, settingsStore.value.resetTimezone);
 	}
 	return null;
 });
@@ -59,7 +69,20 @@ function handleClick(e: MouseEvent) {
 }
 </script>
 
-<td class="activity_notes" {colspan} onclick={handleClick}>
+<td
+	class="activity_notes"
+	{colspan}
+	onclick={handleClick}
+	onkeydown={(event) => {
+		if (event.key === 'Enter' || event.key === ' ') {
+			event.preventDefault();
+			handleClick(event as unknown as MouseEvent);
+		}
+	}}
+	role="button"
+	tabindex="0"
+	aria-label="Toggle task or timer"
+>
 	<div class="notes-container">
 		{#if displayNote}
 			<span class="note-text">{displayNote}</span>
@@ -68,6 +91,16 @@ function handleClick(e: MouseEvent) {
 		{#each detailLines as line}
 			<span class="detail-line {line.kind}">{line.text}</span>
 		{/each}
+
+		{#if requirements.length > 0}
+			<span class="detail-line requirement">
+				Requires: {requirements.map((requirement) => requirement.label).join(' / ')}
+			</span>
+		{/if}
+
+		{#if activitySummary}
+			<span class="detail-line activity-metadata">{activitySummary}</span>
+		{/if}
 
 		{#if activeTimerId}
 			<TimerDisplay id={activeTimerId} />

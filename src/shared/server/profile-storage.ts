@@ -5,6 +5,24 @@ const DATA_DIR = path.join(process.cwd(), 'user_data');
 
 export type ServerSyncDriver = 'disabled' | 'filesystem';
 
+export type ProfileBackupWriteResult = {
+	written: boolean;
+	conflict: boolean;
+	serverTimestamp: number;
+};
+
+export interface ServerSyncAdapter {
+	driver: ServerSyncDriver;
+	enabled: boolean;
+	message: string;
+	readProfileBackup(profileName: string): Promise<Record<string, unknown>>;
+	writeProfileBackup(
+		profileName: string,
+		data: Record<string, unknown>,
+		timestamp: number,
+	): Promise<ProfileBackupWriteResult>;
+}
+
 type EnvLike = NodeJS.ProcessEnv | Record<string, string | undefined>;
 
 export class ServerSyncDisabledError extends Error {
@@ -78,6 +96,17 @@ export function resolveServerSyncConfig(env: EnvLike = process.env) {
 async function writeProfileBackupToFilesystem(profileName: string, data: Record<string, unknown>, timestamp: number) {
 	await fs.mkdir(DATA_DIR, { recursive: true });
 	const filePath = getProfileFilePath(profileName);
+	let existingTimestamp = 0;
+	try {
+		const existing = JSON.parse(await fs.readFile(filePath, 'utf-8')) as Record<string, unknown>;
+		existingTimestamp = Number(existing._timestamp) || 0;
+	} catch {
+		// A missing or unreadable prior backup is handled as a first write.
+	}
+
+	if (existingTimestamp > timestamp) {
+		return { written: false, conflict: true, serverTimestamp: existingTimestamp };
+	}
 
 	await fs.writeFile(
 		filePath,
@@ -91,6 +120,7 @@ async function writeProfileBackupToFilesystem(profileName: string, data: Record<
 			2,
 		),
 	);
+	return { written: true, conflict: false, serverTimestamp: timestamp };
 }
 
 async function readProfileBackupFromFilesystem(profileName: string) {
@@ -99,7 +129,7 @@ async function readProfileBackupFromFilesystem(profileName: string) {
 	return JSON.parse(content);
 }
 
-function getProfileStorageAdapter(env: EnvLike = process.env) {
+export function getProfileStorageAdapter(env: EnvLike = process.env): ServerSyncAdapter {
 	const config = resolveServerSyncConfig(env);
 	if (!config.enabled) {
 		return {

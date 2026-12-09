@@ -3,8 +3,6 @@ title: Persistence & Profile Sync
 description: Technical guide to local-first storage, optional server backup, and profile synchronization.
 ---
 
-# Persistence & profile sync
-
 Dailyscape is local-first. The tracker always writes to `localStorage` immediately, and optional server backup only runs when an explicit local filesystem sync driver is enabled.
 
 ## Architecture overview
@@ -22,6 +20,10 @@ The persistence layer consists of three main components:
 3. When server backup is enabled, the store schedules a debounced sync after 2 seconds.
 4. The client posts the current profile payload to `/api/profile`.
 5. The local filesystem adapter writes `user_data/[profile].json`.
+
+Profile API requests are rate-limited per client/profile key when sync is enabled: reads allow 60 requests per minute and writes allow 20. Exceeded windows return HTTP 429 with a `Retry-After` header; this protects the optional adapter without changing local-first behavior.
+
+Reset boundaries default to the game-standard UTC clock. A profile can opt into its browser's local timezone from Settings; daily, weekly, and monthly previews use calendar arithmetic so daylight-saving transitions do not create a one-hour reset drift. Automatic reset records only the reset timestamp, timezone, and affected cadence names in a bounded `resetHistory` list for debugging.
 
 ## Recovery bridge
 

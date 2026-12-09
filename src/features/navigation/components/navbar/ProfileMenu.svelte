@@ -1,5 +1,6 @@
 <script lang="ts">
 import { getSettings } from '@features/settings';
+import { settingsStore } from '@features/settings';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
 import {
 	deleteProfile,
@@ -24,6 +25,7 @@ function handleSelect(name: string) {
 	setActiveProfile(name);
 	refresh();
 	const settings = getSettings();
+	settingsStore.reload();
 	if (typeof document !== 'undefined') {
 		document.documentElement.dataset.density = settings.densityMode;
 	}
@@ -38,6 +40,7 @@ function handleAdd(event: SubmitEvent) {
 	setActiveProfile(name);
 	newProfileName = '';
 	refresh();
+	settingsStore.reload();
 	void tracker.refreshActiveProfile();
 	onToggle();
 }
@@ -46,6 +49,7 @@ function handleRemove(event: MouseEvent, name: string) {
 	event.stopPropagation();
 	deleteProfile(name);
 	refresh();
+	settingsStore.reload();
 	void tracker.refreshActiveProfile();
 }
 </script>

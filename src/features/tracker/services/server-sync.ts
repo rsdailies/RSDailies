@@ -4,11 +4,57 @@ interface SyncPayload {
 	timestamp: number;
 }
 
+export type ProfileSyncData = Record<string, unknown>;
+
+export type ProfileMergeResult = {
+	data: ProfileSyncData;
+	conflicts: string[];
+};
+
+function serialized(value: unknown) {
+	return JSON.stringify(value);
+}
+
+/**
+ * Merge independent profile domains while making a same-key conflict explicit.
+ * The remote value wins only for a true conflict, preventing an old device from
+ * overwriting a newer server value while preserving unrelated local edits.
+ */
+export function mergeProfileEntries(
+	base: ProfileSyncData,
+	local: ProfileSyncData,
+	remote: ProfileSyncData,
+): ProfileMergeResult {
+	const merged: ProfileSyncData = {};
+	const conflicts: string[] = [];
+	const keys = new Set([...Object.keys(base), ...Object.keys(local), ...Object.keys(remote)]);
+
+	for (const key of keys) {
+		const baseValue = base[key];
+		const localHas = Object.hasOwn(local, key);
+		const remoteHas = Object.hasOwn(remote, key);
+		const baseHas = Object.hasOwn(base, key);
+		const localChanged = localHas !== baseHas || serialized(local[key]) !== serialized(baseValue);
+		const remoteChanged = remoteHas !== baseHas || serialized(remote[key]) !== serialized(baseValue);
+
+		if (localChanged && remoteChanged && serialized(local[key]) !== serialized(remote[key])) {
+			conflicts.push(key);
+		}
+
+		const winner = remoteChanged ? remote : localChanged ? local : remoteHas ? remote : local;
+		if (Object.hasOwn(winner, key)) merged[key] = winner[key];
+	}
+
+	return { data: merged, conflicts };
+}
+
 type SyncResponse<T = Record<string, unknown>> = {
 	ok: boolean;
 	status: number;
 	success?: boolean;
 	message?: string;
+	conflict?: boolean;
+	serverTimestamp?: number;
 	driver?: string;
 	data?: T;
 	syncedAt?: string;

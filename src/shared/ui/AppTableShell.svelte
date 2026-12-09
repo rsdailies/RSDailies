@@ -2,7 +2,9 @@
 let {
 	tableId = '',
 	columns = [],
+	columnStyles = {},
 	collapsed = false,
+	showCompleted = true,
 	containerClass = '',
 	tableClass = '',
 	header,
@@ -10,7 +12,9 @@ let {
 } = $props<{
 	tableId?: string;
 	columns?: string[];
+	columnStyles?: Record<string, string>;
 	collapsed?: boolean;
+	showCompleted?: boolean;
 	containerClass?: string;
 	tableClass?: string;
 	header?: import('svelte').Snippet;
@@ -18,11 +22,15 @@ let {
 }>();
 </script>
 
-<div class={`table_container ${containerClass}`.trim()} data-hide={collapsed ? 'hide' : undefined}>
+<div
+	class={`table_container ${containerClass}`.trim()}
+	data-hide={collapsed ? 'hide' : undefined}
+	data-show-completed={showCompleted ? 'true' : 'false'}
+>
 	<table class={`activity_table ds-data-table ${tableClass}`.trim()} id={tableId || undefined}>
 		<colgroup>
 			{#each columns as col}
-				<col class={col} />
+				<col class={col} style={columnStyles[col] || undefined} />
 			{/each}
 		</colgroup>
 		{@render header?.()}

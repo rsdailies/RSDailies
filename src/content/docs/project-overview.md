@@ -3,8 +3,6 @@ title: Project Overview
 description: High-level goals and scope for the Dailyscape project.
 ---
 
-# Project overview
-
 Dailyscape is a static tracker built with Astro for page composition and Svelte for hydrated interactivity.
 
 ## What is intentionally in scope
@@ -17,7 +15,7 @@ Dailyscape is a static tracker built with Astro for page composition and Svelte 
 
 ## What is intentionally not in scope right now
 
-- A old runtime renderer.
+- An old runtime renderer.
 - Injected HTML shell fragments.
 - Competing table renderers outside Svelte.
 - Real OSRS task data until authored.

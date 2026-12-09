@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readdir } from 'node:fs/promises';
+import { readFile, readdir, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -7,6 +7,7 @@ const repoRoot = fileURLToPath(new URL('../../', import.meta.url));
 const astroDir = path.join(repoRoot, 'dist/client/_astro');
 const warnBytes = 160 * 1024;
 const failBytes = 220 * 1024;
+const routeFailBytes = 240 * 1024;
 
 const entries = await readdir(astroDir, { withFileTypes: true });
 const cssAssets = entries.filter((entry) => entry.isFile() && entry.name.endsWith('.css'));
@@ -14,7 +15,7 @@ assert.ok(cssAssets.length > 0, 'No built CSS assets found in dist/client/_astro
 
 const sizedAssets = await Promise.all(
 	cssAssets.map(async (entry) => {
-		const { size } = await import('node:fs/promises').then(({ stat }) => stat(path.join(astroDir, entry.name)));
+		const { size } = await stat(path.join(astroDir, entry.name));
 		return { name: entry.name, size };
 	}),
 );
@@ -31,6 +32,29 @@ if (largest.size > warnBytes) {
 	);
 }
 
+const routes = ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks', '/osrs/ironman'];
+const routeBudgets = [];
+for (const route of routes) {
+	const htmlPath = path.join(repoRoot, 'dist/client', route.slice(1), 'index.html');
+	const html = await readFile(htmlPath, 'utf8');
+	const cssReferences = new Set(
+		[...html.matchAll(/(?:href|src)="(\/_astro\/[^"?]+\.css)(?:\?[^" ]*)?"/g)].map((match) => match[1]),
+	);
+	const bytes = await Promise.all(
+		[...cssReferences].map(async (reference) =>
+			stat(path.join(repoRoot, 'dist/client', reference.slice(1))).then((entry) => entry.size),
+		),
+	);
+	const totalBytes = bytes.reduce((sum, size) => sum + size, 0);
+	routeBudgets.push({ route, totalBytes });
+	assert.ok(
+		totalBytes <= routeFailBytes,
+		`Route asset budget failed for ${route}: ${(totalBytes / 1024).toFixed(1)} KB raw; limit is ${(routeFailBytes / 1024).toFixed(0)} KB.`,
+	);
+}
+
+const largestRoute = routeBudgets.reduce((current, route) => (route.totalBytes > current.totalBytes ? route : current));
+
 console.log(
-	`Asset budget audit passed. Largest CSS bundle: ${largest.name} (${(largest.size / 1024).toFixed(1)} KB raw).`,
+	`Asset budget audit passed. Largest CSS bundle: ${largest.name} (${(largest.size / 1024).toFixed(1)} KB raw); largest route payload: ${largestRoute.route} (${(largestRoute.totalBytes / 1024).toFixed(1)} KB CSS raw).`,
 );

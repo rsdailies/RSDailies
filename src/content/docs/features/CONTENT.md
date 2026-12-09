@@ -3,8 +3,6 @@ title: Content Model
 description: Structure and expectations for tracker pages, sections, and static content definitions.
 ---
 
-# Content model
-
 The content source of truth is `src/content/games/`.
 
 ## Page ids
@@ -18,10 +16,8 @@ Canonical page ids are dashed:
 
 Older aliases such as `rs3tasks` may be recognized in helper code, but new content should use dashed ids.
 
-## OSRS state
+## Provenance and freshness
 
-OSRS is intentionally visible and empty. Keep these section files with empty `items` arrays until real OSRS content is authored:
+Every page and section carries a content version, verification date, and source URL list. Run `npm run audit:content-freshness` before release; it fails when metadata is missing or older than one year and reports activity rows without direct wiki URLs.
 
-- `src/content/games/osrs/sections/daily.json`
-- `src/content/games/osrs/sections/weekly.json`
-- `src/content/games/osrs/sections/monthly.json`
+OSRS currently has curated daily, weekly, monthly, and recurring-run sections. These are intentionally marked as curated coverage rather than a claim of complete account-specific coverage.

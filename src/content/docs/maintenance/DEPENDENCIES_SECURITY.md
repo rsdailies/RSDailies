@@ -3,8 +3,6 @@ title: Dependencies and Security
 description: Dependency management policy and security maintenance notes.
 ---
 
-# Dependencies and security
-
 ## Current policy
 
 - Keep `package-lock.json` committed.

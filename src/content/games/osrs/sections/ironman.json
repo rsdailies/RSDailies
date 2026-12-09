@@ -1,0 +1,84 @@
+{
+	"id": "osrs-ironman",
+	"game": "osrs",
+	"label": "Ironman Routes",
+	"contentVersion": 1,
+	"verifiedAt": "2026-12-08",
+	"sourceUrls": [
+		"https://oldschool.runescape.wiki/w/Ironman_Guide/Farming",
+		"https://oldschool.runescape.wiki/w/Ironman_Guide/Crafting",
+		"https://oldschool.runescape.wiki/w/Hunter_training",
+		"https://oldschool.runescape.wiki/w/Bird_houses",
+		"https://oldschool.runescape.wiki/w/Tal_Teklan_Rune_Shop",
+		"https://oldschool.runescape.wiki/w/Runes"
+	],
+	"displayOrder": 103,
+	"resetFrequency": "mixed",
+	"renderVariant": "standard",
+	"shell": {
+		"columns": ["activity_col_name", "activity_col_notes", "activity_col_status"],
+		"showAddButton": false,
+		"showResetButton": true,
+		"showCountdown": false
+	},
+	"items": [
+		{
+			"id": "osrs-ironman-bird-house-route",
+			"name": "Ironman Bird House Route",
+			"wiki": "https://oldschool.runescape.wiki/w/Hunter_training",
+			"note": "Optional passive-seed route. Bring four bird houses or logs, a hammer, chisel, seeds, and a Digsite pendant; traps fill in about 50 minutes.",
+			"reset": "rolling",
+			"cooldownMinutes": 50,
+			"detailLines": [{ "kind": "duration", "text": "Growth: 50 min" }],
+			"activityType": "route",
+			"requirements": [
+				{ "kind": "item", "label": "Bird houses, seeds, and Digsite pendant" },
+				{ "kind": "account", "label": "Fossil Island access" }
+			]
+		},
+		{
+			"id": "osrs-ironman-herb-route",
+			"name": "Ironman Herb Run",
+			"wiki": "https://oldschool.runescape.wiki/w/Ironman_Guide/Farming",
+			"note": "Optional Herblore supply route. Use ultracompost, magic secateurs, a seed dibber, spade, seeds, and the teleports available to the account; herbs mature in about 80 minutes.",
+			"reset": "rolling",
+			"cooldownMinutes": 80,
+			"detailLines": [{ "kind": "duration", "text": "Growth: 1h 20m" }],
+			"activityType": "route",
+			"requirements": [
+				{ "kind": "item", "label": "Herb seeds, seed dibber, spade, and ultracompost" },
+				{ "kind": "skill", "label": "Farming patch access" }
+			]
+		},
+		{
+			"id": "osrs-ironman-seaweed-route",
+			"name": "Ironman Giant Seaweed Route",
+			"wiki": "https://oldschool.runescape.wiki/w/Ironman_Guide/Crafting",
+			"note": "Optional Crafting supply route. Bring spores, a spade, compost, and numulites for protection where useful; giant seaweed matures in about 40 minutes.",
+			"reset": "rolling",
+			"cooldownMinutes": 40,
+			"detailLines": [{ "kind": "duration", "text": "Growth: 40 min" }],
+			"activityType": "route",
+			"requirements": [
+				{ "kind": "item", "label": "Seaweed spores, spade, compost, and numulites" },
+				{ "kind": "account", "label": "Fossil Island access" }
+			]
+		},
+		{
+			"id": "osrs-ironman-rune-stock-route",
+			"name": "Ironman Rune Stock Route",
+			"wiki": "https://oldschool.runescape.wiki/w/Ironman_Guide/Magic",
+			"note": "Optional stock check when the account needs runes. Tal Teklan is a safer early source for cosmic and nature runes; compare the current shop list before routing through the Wilderness.",
+			"reset": "never",
+			"activityType": "route",
+			"requirements": [
+				{ "kind": "account", "label": "Ironman account and shop access" },
+				{ "kind": "quest", "label": "Children of the Sun for Tal Teklan" }
+			]
+		}
+	],
+	"containerId": "osrsironman-container",
+	"tableId": "osrsironman-table",
+	"includedInAllMode": false,
+	"supportsTaskNotifications": false
+}

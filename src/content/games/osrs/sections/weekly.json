@@ -2,6 +2,13 @@
 	"id": "osrs-weekly",
 	"game": "osrs",
 	"label": "Weekly Tasks",
+	"contentVersion": 2,
+	"verifiedAt": "2026-12-08",
+	"sourceUrls": [
+		"https://oldschool.runescape.wiki/w/Tears_of_Guthix",
+		"https://oldschool.runescape.wiki/w/Tears_of_Guthix_(minigame)",
+		"https://oldschool.runescape.wiki/w/Quest_points"
+	],
 	"displayOrder": 102,
 	"resetFrequency": "weekly",
 	"renderVariant": "standard",
@@ -14,22 +21,11 @@
 	},
 	"items": [
 		{
-			"id": "tears-of-guthix",
+			"id": "osrs-tears-of-guthix",
 			"name": "Tears of Guthix",
 			"wiki": "https://oldschool.runescape.wiki/w/Tears_of_Guthix_(minigame)",
-			"note": "Lowest skill XP"
-		},
-		{
-			"id": "miscellania-approval",
-			"name": "Miscellania Approval",
-			"wiki": "https://oldschool.runescape.wiki/w/Managing_Miscellania",
-			"note": "Maintain 100% approval"
-		},
-		{
-			"id": "miscellania-resources",
-			"name": "Miscellania Resources",
-			"wiki": "https://oldschool.runescape.wiki/w/Managing_Miscellania",
-			"note": "Collect resource drop"
+			"note": "Unlocked by the Tears of Guthix quest; play once every 7 days after the previous visit. The in-game quest journal is the authority for the exact next eligible day.",
+			"reset": "weekly"
 		}
 	],
 	"containerId": "osrsweekly-container",

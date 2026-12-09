@@ -66,6 +66,102 @@
 	margin-top: 8px;
 }
 
+.settings-boundary-preview {
+	display: grid;
+	gap: 0.2rem;
+	margin-top: 0.75rem;
+	padding: 0.55rem 0.65rem;
+	border: 1px solid var(--ds-panel-border);
+	border-radius: 6px;
+	color: var(--ds-muted);
+	font-size: 0.78rem;
+}
+
+.custom-tasks-panel {
+	margin-top: 1rem;
+	padding: 0.75rem;
+	border: 1px solid var(--ds-border);
+	background: var(--ds-panel);
+}
+
+.ds-empty-state {
+	min-height: 38px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.28rem;
+	text-align: center;
+	color: var(--ds-text, #ebeff4);
+	font-size: 0.98rem;
+}
+
+.ds-empty-state strong {
+	display: block;
+}
+
+.custom-tasks-empty {
+	padding: 0.9rem;
+}
+
+.custom-tasks-header {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	margin-bottom: 0.5rem;
+}
+
+.custom-tasks-header h2 {
+	margin: 0;
+}
+
+.custom-task-form {
+	display: grid;
+	gap: 0.5rem;
+}
+
+.custom-task-form input,
+.custom-task-form textarea,
+.custom-task-form select {
+	width: 100%;
+}
+
+.ds-disclosure {
+	border: 1px solid var(--ds-border);
+	background: color-mix(in srgb, var(--ds-panel) 84%, transparent);
+}
+
+.ds-disclosure summary {
+	cursor: pointer;
+	padding: 0.45rem 0.6rem;
+	font-size: 0.8rem;
+	font-weight: 700;
+}
+
+.ds-disclosure-body {
+	padding: 0 0.6rem 0.55rem;
+	color: var(--ds-muted);
+	font-size: 0.78rem;
+}
+
+.ds-disclosure-body p {
+	margin: 0;
+}
+
+.custom-task-help {
+	margin-top: 0.15rem;
+}
+
+.form-error {
+	color: var(--ds-danger, #ff8f8f);
+}
+
+.settings-boundary-preview strong {
+	color: var(--ds-text);
+	font-size: 0.82rem;
+}
+
 #profile-list,
 #views-list {
 	margin: 0 0 7px 0;
@@ -169,6 +265,119 @@ div.table_container[data-show-hidden="true"] .show_hidden_button {
 
 .ds-settings-density-select {
 	margin-top: 0.25rem;
+}
+
+.column-visibility-menu-shell {
+	display: inline-flex;
+}
+
+.column-visibility-menu .column-visibility-item {
+	display: grid;
+	grid-template-columns: 1.25rem 1fr;
+	align-items: center;
+	gap: 0.25rem;
+	min-width: 10rem;
+	text-align: left;
+}
+
+.column-visibility-menu .column-visibility-item:not(.is-active) {
+	color: var(--ds-muted-text);
+}
+
+.column-visibility-row {
+	display: flex;
+	align-items: center;
+	gap: 0.25rem;
+	border-radius: 4px;
+	cursor: grab;
+}
+
+.column-visibility-row:active {
+	cursor: grabbing;
+}
+
+.column-visibility-row.is-dragging {
+	opacity: 0.55;
+}
+
+.column-visibility-row .column-visibility-item {
+	flex: 1;
+}
+
+.column-order-controls {
+	display: flex;
+	gap: 0.15rem;
+	padding-right: 0.25rem;
+}
+
+.column-order-button {
+	width: 26px;
+	height: 26px;
+	border: 1px solid transparent;
+	border-radius: 4px;
+	background: transparent;
+	color: inherit;
+	cursor: pointer;
+}
+
+.column-order-button:hover:not(:disabled),
+.column-order-button:focus-visible:not(:disabled) {
+	border-color: var(--ds-panel-border);
+	background: rgba(255, 255, 255, 0.08);
+}
+
+.column-order-button:disabled {
+	opacity: 0.35;
+	cursor: not-allowed;
+}
+
+.column-width-control {
+	width: 74px;
+	accent-color: var(--ds-link-hover);
+}
+
+.column-preset-editor {
+	display: grid;
+	gap: 0.35rem;
+	padding: 0.25rem 0.5rem;
+	font-size: 0.78rem;
+	color: var(--ds-muted);
+}
+
+.column-preset-save-row,
+.column-preset-row {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+}
+
+.column-preset-input {
+	min-width: 0;
+	flex: 1;
+	padding: 0.28rem 0.4rem;
+	border: 1px solid var(--ds-panel-border);
+	border-radius: 4px;
+	background: var(--ds-panel-bg);
+	color: var(--ds-text);
+}
+
+.column-preset-save,
+.column-preset-row button {
+	padding: 0.25rem 0.4rem;
+	border: 1px solid var(--ds-panel-border);
+	border-radius: 4px;
+	background: transparent;
+	color: var(--ds-text);
+	cursor: pointer;
+	font-size: 0.74rem;
+}
+
+.column-preset-row span {
+	min-width: 0;
+	flex: 1;
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
 }
 
 /* Row-level controls and task action affordances now live in the canonical controls layer. */
@@ -283,6 +492,21 @@ div.table_container[data-show-hidden="true"] .show_hidden_button {
 .activity-status-button:focus-visible {
 	outline: 2px solid var(--ds-link-hover);
 	outline-offset: -2px;
+}
+
+.ds-undo-toast {
+	position: fixed;
+	right: 1rem;
+	bottom: 1rem;
+	z-index: 1200;
+	display: inline-flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.65rem 0.8rem;
+	border: 1px solid var(--ds-panel-border);
+	border-radius: var(--ds-rounding-radius);
+	background: var(--ds-panel-bg);
+	box-shadow: 0 16px 30px rgba(0, 0, 0, 0.42);
 }
 
 @media (max-width: 767px) {

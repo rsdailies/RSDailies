@@ -5,6 +5,21 @@ export interface TaskDetailLine {
 	kind: 'location' | 'duration' | 'note' | 'profit';
 }
 
+export interface TaskRequirement {
+	kind: 'quest' | 'diary' | 'skill' | 'item' | 'account' | 'points';
+	label: string;
+	note?: string;
+}
+
+export type AccountState =
+	| 'available'
+	| 'members'
+	| 'unlock-required'
+	| 'aura-required'
+	| 'item-required'
+	| 'clan-required'
+	| 'quest-required';
+
 export interface TrackerTask {
 	id: string;
 	name: string;
@@ -15,6 +30,10 @@ export interface TrackerTask {
 	game?: GameId;
 	sectionKey?: string;
 	detailLines?: TaskDetailLine[];
+	requirements?: TaskRequirement[];
+	activityType?: 'reward' | 'maintenance' | 'route' | 'review';
+	activityTier?: 'recommended' | 'optional' | 'situational';
+	accountState?: AccountState;
 	children?: TrackerTask[];
 	childRows?: TrackerTask[];
 	cooldownMinutes?: number;
@@ -26,10 +45,13 @@ export interface TrackerView {
 	label: string;
 }
 
-export interface TrackerSection {
+interface TrackerSectionBase {
 	id: string;
 	label: string;
 	game: GameId;
+	contentVersion?: number;
+	verifiedAt?: string;
+	sourceUrls?: string[];
 	displayOrder: number;
 	resetFrequency: string;
 	renderVariant?: string;
@@ -38,19 +60,40 @@ export interface TrackerSection {
 		showCountdown?: boolean;
 		showResetButton?: boolean;
 	};
-	items?: TrackerTask[];
-	groups?: TimerGroup[];
 	containerId?: string;
 	tableId?: string;
 	includedInAllMode?: boolean;
 	supportsTaskNotifications?: boolean;
 }
 
+export type StandardTrackerSection = TrackerSectionBase & {
+	renderVariant: 'standard' | 'parent-children';
+	items: TrackerTask[];
+	groups?: never;
+};
+
+export type GroupedTrackerSection = TrackerSectionBase & {
+	renderVariant: 'grouped-sections';
+	items: TrackerTask[];
+	groups?: never;
+};
+
+export type TimerTrackerSection = TrackerSectionBase & {
+	renderVariant: 'timer-groups';
+	items: TrackerTask[];
+	groups: TimerGroup[];
+};
+
+export type TrackerSection = StandardTrackerSection | GroupedTrackerSection | TimerTrackerSection;
+
 export interface TrackerPage {
 	id: string;
 	title?: string;
 	navLabel?: string;
 	game: GameId;
+	contentVersion?: number;
+	verifiedAt?: string;
+	sourceUrls?: string[];
 	route: string;
 	layout?: 'tracker' | 'overview';
 	displayOrder: number;

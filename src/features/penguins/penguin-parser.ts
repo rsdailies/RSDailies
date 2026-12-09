@@ -15,7 +15,7 @@ function cleanLocation(text: string) {
 	return clean;
 }
 
-type PenguinApiEntry = {
+export type PenguinApiEntry = {
 	name?: string;
 	points?: string | number;
 	disguise?: string;
@@ -28,10 +28,19 @@ type PenguinApiEntry = {
 	location?: string;
 };
 
-type PenguinApiPayload = {
+export type PenguinApiPayload = {
 	Activepenguin?: PenguinApiEntry[];
 	Bear?: PenguinApiEntry[];
 };
+
+export function isPenguinApiPayload(value: unknown): value is PenguinApiPayload {
+	if (!value || typeof value !== 'object') return false;
+	const payload = value as { Activepenguin?: unknown; Bear?: unknown };
+	return (
+		(payload.Activepenguin === undefined || Array.isArray(payload.Activepenguin)) &&
+		(payload.Bear === undefined || Array.isArray(payload.Bear))
+	);
+}
 
 export type ParsedPenguinData = Record<
 	string,

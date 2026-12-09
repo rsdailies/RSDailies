@@ -1,0 +1,21 @@
+{
+	"lastReviewedAt": "2026-12-09",
+	"reviewWindowDays": 30,
+	"sources": [
+		{
+			"id": "dailyscape-overhaul",
+			"url": "https://runescape.wiki/w/DailyScape_Overhaul",
+			"markers": ["DailyScape Overhaul", "Soul Reaper", "Travelling Merchant"]
+		},
+		{
+			"id": "dailyscape-overhaul-patch-notes",
+			"url": "https://runescape.wiki/w/Update%3APatch_Notes%3A_Dailyscape_Overhaul",
+			"markers": ["DailyScape Overhaul", "Daily Challenges", "weekly"]
+		},
+		{
+			"id": "challenge-system",
+			"url": "https://runescape.wiki/w/Challenge_System",
+			"markers": ["Challenge System", "daily challenges"]
+		}
+	]
+}

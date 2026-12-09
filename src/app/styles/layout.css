@@ -216,6 +216,28 @@
 	pointer-events: none;
 }
 
+.ds-menu-confirm {
+	display: grid;
+	gap: 0.45rem;
+	padding: 0.45rem 0.65rem 0.55rem;
+	color: #f5f7fa;
+}
+
+.ds-menu-confirm strong {
+	font-size: 0.9rem;
+}
+
+.ds-menu-confirm-actions {
+	display: flex;
+	gap: 0.35rem;
+}
+
+.ds-menu-confirm-actions .ds-menu-item {
+	min-height: 30px;
+	padding: 0.3rem 0.5rem;
+	font-size: 0.85rem;
+}
+
 .tracker-header-menu-section-gap {
 	margin-top: 8px;
 }

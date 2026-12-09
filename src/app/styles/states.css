@@ -3,6 +3,10 @@ div.table_container:not([data-show-hidden="true"]) .activity_table tr[data-compl
 	visibility: hidden;
 }
 
+div.table_container[data-show-completed="false"] .activity_table tr[data-completed="true"] {
+	display: none;
+}
+
 div.table_container[data-show-hidden="true"] .activity_table tr[data-completed="hide"] .activity_notes,
 div.table_container[data-show-hidden="true"] .activity_table tr[data-completed="hide"] .activity_status {
 	background-color: #4a3a08;

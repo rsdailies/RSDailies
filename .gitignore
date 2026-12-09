@@ -30,6 +30,7 @@ debug.log
 # playwright artifacts
 test-results/
 playwright-report/
+.playwright-mcp/
 
 .astro-cache/
 .tmp/

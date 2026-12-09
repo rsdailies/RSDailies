@@ -1,5 +1,6 @@
 <script lang="ts">
 import type { PinnedTask } from '@entities/task/types';
+import { settingsStore } from '@features/settings';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
 import { onMount } from 'svelte';
 import { mapPinnedTasks } from '../services/pins-manager';
@@ -63,7 +64,8 @@ function isPinned(task: PinnedTask) {
 const isCollapsed = $derived(tracker.isCollapsedBlock('overview'));
 </script>
 
-<div class="ds-layout-row" id="overview-root">
+{#if settingsStore.value.overviewVisible}
+	<div class="ds-layout-row" id="overview-root">
 	<div class="ds-layout-full table_container overview-container" id="overview-container" data-section-id="overview" data-hide={isCollapsed ? 'hide' : undefined}>
 		<table class="activity_table ds-data-table" id="overview-table">
 			<colgroup>
@@ -101,10 +103,14 @@ const isCollapsed = $derived(tracker.isCollapsedBlock('overview'));
 								wiki={task.wiki} 
 								note={task.note} 
 								detailLines={task.detailLines || []} 
+									requirements={task.requirements || []}
+									activityTier={task.activityTier}
+									accountState={task.accountState}
 								completed={isCompleted(task)} 
 								hidden={isHidden(task)} 
 								pinned={isPinned(task)} 
 								sectionKey={task.sectionKey} 
+								columns={['activity_col_name', 'activity_col_notes', 'activity_col_status']}
 							/>
 						{/each}
 					{/each}
@@ -118,4 +124,5 @@ const isCollapsed = $derived(tracker.isCollapsedBlock('overview'));
 			</tbody>
 		</table>
 	</div>
-</div>
+	</div>
+{/if}

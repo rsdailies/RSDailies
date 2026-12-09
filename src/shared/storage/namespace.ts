@@ -1,5 +1,5 @@
 export const STORAGE_ROOT = 'rsdailies';
-export const STORAGE_SCHEMA_VERSION = 3;
+export const STORAGE_SCHEMA_VERSION = 5;
 export const STORAGE_EXPORT_SCHEMA_VERSION = 1;
 export const GLOBAL_PROFILES_KEY = `${STORAGE_ROOT}:profiles`;
 export const ACTIVE_PROFILE_KEY = `${STORAGE_ROOT}:active-profile`;

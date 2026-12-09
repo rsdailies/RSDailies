@@ -4,11 +4,38 @@ import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
 const resetSchema = z.enum(['daily', 'weekly', 'monthly', 'custom', 'never', 'rolling', 'mixed', 'timer']);
+const dateSchema = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
+const urlSchema = z.string().regex(/^https?:\/\/\S+$/);
+const tableColumnSchema = z.enum([
+	'activity_col_name',
+	'activity_col_notes',
+	'activity_col_status',
+	'penguin_col_name',
+	'penguin_col_points',
+	'penguin_col_notes',
+	'penguin_col_warning',
+	'penguin_col_status',
+]);
 
 const detailLineSchema = z.object({
 	kind: z.string().optional(),
 	text: z.string(),
 });
+
+const requirementSchema = z.object({
+	kind: z.enum(['quest', 'diary', 'skill', 'item', 'account', 'points']),
+	label: z.string(),
+	note: z.string().optional(),
+});
+const accountStateSchema = z.enum([
+	'available',
+	'members',
+	'unlock-required',
+	'aura-required',
+	'item-required',
+	'clan-required',
+	'quest-required',
+]);
 
 const childTaskSchema = z.object({
 	id: z.string(),
@@ -18,6 +45,10 @@ const childTaskSchema = z.object({
 	reset: resetSchema.optional(),
 	sectionKey: z.string().optional(),
 	detailLines: z.array(detailLineSchema).optional(),
+	requirements: z.array(requirementSchema).optional(),
+	activityType: z.enum(['reward', 'maintenance', 'route', 'review']).optional(),
+	activityTier: z.enum(['recommended', 'optional', 'situational']).optional(),
+	accountState: accountStateSchema.optional(),
 });
 
 const taskSchema = z.object({
@@ -30,6 +61,10 @@ const taskSchema = z.object({
 	cooldownMinutes: z.number().optional(),
 	alertDaysBeforeReset: z.number().optional(),
 	sectionKey: z.string().optional(),
+	requirements: z.array(requirementSchema).optional(),
+	activityType: z.enum(['reward', 'maintenance', 'route', 'review']).optional(),
+	activityTier: z.enum(['recommended', 'optional', 'situational']).optional(),
+	accountState: accountStateSchema.optional(),
 	children: z.array(childTaskSchema).optional(),
 	childRows: z.array(childTaskSchema).optional(),
 	detailLines: z.array(detailLineSchema).optional(),
@@ -41,6 +76,11 @@ const timerPlotSchema = z.object({
 	wiki: z.string().optional(),
 	note: z.string().optional(),
 	locationNote: z.string().optional(),
+	cycleMinutes: z.number().positive().optional(),
+	stages: z.number().int().positive().optional(),
+	useHerbSetting: z.boolean().optional(),
+	timerCategory: z.string().optional(),
+	timerKind: z.string().optional(),
 });
 
 const timerSchema = z.object({
@@ -75,6 +115,9 @@ const sectionSchema = z.object({
 	id: z.string(),
 	label: z.string(),
 	game: z.enum(['rs3', 'osrs']),
+	contentVersion: z.number().int().positive().default(1),
+	verifiedAt: dateSchema,
+	sourceUrls: z.array(urlSchema).min(1),
 	displayOrder: z.number().default(100),
 	resetFrequency: resetSchema.default('daily'),
 	renderVariant: z.enum(['standard', 'grouped-sections', 'parent-children', 'timer-groups']).default('standard'),
@@ -84,7 +127,7 @@ const sectionSchema = z.object({
 	supportsTaskNotifications: z.boolean().default(false),
 	shell: z
 		.object({
-			columns: z.array(z.string()).default(['activity_col_name', 'activity_col_notes', 'activity_col_status']),
+			columns: z.array(tableColumnSchema).default(['activity_col_name', 'activity_col_notes', 'activity_col_status']),
 			countdownId: z.string().optional(),
 			extraTableClasses: z.array(z.string()).default([]),
 			showAddButton: z.boolean().default(false),
@@ -112,6 +155,9 @@ const pageSchema = z.object({
 	title: z.string(),
 	navLabel: z.string(),
 	game: z.enum(['rs3', 'osrs']),
+	contentVersion: z.number().int().positive().default(1),
+	verifiedAt: dateSchema,
+	sourceUrls: z.array(urlSchema).min(1),
 	route: z.string(),
 	layout: z.enum(['tracker', 'overview']).default('tracker'),
 	displayOrder: z.number().default(100),

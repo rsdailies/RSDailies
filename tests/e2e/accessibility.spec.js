@@ -1,7 +1,7 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 
-const canonicalRoutes = ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks'];
+const canonicalRoutes = ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks', '/osrs/ironman'];
 
 test('canonical routes have no critical axe violations', async ({ page }) => {
 	for (const route of canonicalRoutes) {

@@ -2,6 +2,13 @@
 	"id": "rs3weekly",
 	"label": "Weeklies",
 	"game": "rs3",
+	"contentVersion": 2,
+	"verifiedAt": "2026-12-08",
+	"sourceUrls": [
+		"https://runescape.wiki/w/Repeatable_events",
+		"https://runescape.wiki/w/DailyScape_Overhaul",
+		"https://runescape.wiki/w/Challenge_System"
+	],
 	"displayOrder": 4,
 	"resetFrequency": "weekly",
 	"renderVariant": "standard",
@@ -13,6 +20,15 @@
 		"countdownId": "countdown-rs3weekly"
 	},
 	"items": [
+		{
+			"id": "soul-reaper-weekly-cap",
+			"name": "Soul Reaper Weekly Cap",
+			"wiki": "https://runescape.wiki/w/Soul_Reaper",
+			"note": "No daily limit after the 2026 overhaul; track the 300 reaper-point weekly cap instead.",
+			"reset": "weekly",
+			"activityType": "reward",
+			"requirements": [{ "kind": "skill", "label": "45 Slayer and 50 Combat" }]
+		},
 		{
 			"id": "thalmunds-wares",
 			"name": "Thalmund's Wares",
@@ -126,13 +142,6 @@
 			"reset": "weekly"
 		},
 		{
-			"id": "miscellania-weekly",
-			"name": "Miscellania Weekly Check",
-			"wiki": "https://runescape.wiki/w/Calculator:Other/Miscellania",
-			"note": "Longer interval coffer check",
-			"reset": "weekly"
-		},
-		{
 			"id": "invention-machine-weekly",
 			"name": "Invention Machines Weekly Check",
 			"wiki": "https://runescape.wiki/w/Machines",
@@ -174,19 +183,97 @@
 			"note": "Cast the spell 3 times",
 			"reset": "weekly"
 		},
-		{ "id": "penguin-1", "name": "Penguin 1", "note": "Loading...", "reset": "weekly" },
-		{ "id": "penguin-2", "name": "Penguin 2", "note": "Loading...", "reset": "weekly" },
-		{ "id": "penguin-3", "name": "Penguin 3", "note": "Loading...", "reset": "weekly" },
-		{ "id": "penguin-4", "name": "Penguin 4", "note": "Loading...", "reset": "weekly" },
-		{ "id": "penguin-5", "name": "Penguin 5", "note": "Loading...", "reset": "weekly" },
-		{ "id": "penguin-6", "name": "Penguin 6", "note": "Loading...", "reset": "weekly" },
-		{ "id": "penguin-7", "name": "Penguin 7", "note": "Loading...", "reset": "weekly" },
-		{ "id": "penguin-8", "name": "Penguin 8", "note": "Loading...", "reset": "weekly" },
-		{ "id": "penguin-9", "name": "Penguin 9", "note": "Loading...", "reset": "weekly" },
-		{ "id": "penguin-10", "name": "Penguin 10", "note": "Loading...", "reset": "weekly" },
-		{ "id": "penguin-11", "name": "Penguin 11", "note": "Loading...", "reset": "weekly" },
-		{ "id": "penguin-12", "name": "Ghost Penguin", "note": "Loading...", "reset": "weekly" },
-		{ "id": "penguin-polar-bear", "name": "Polar Bear", "note": "Loading...", "reset": "weekly" }
+		{
+			"id": "penguin-1",
+			"name": "Penguin 1",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		},
+		{
+			"id": "penguin-2",
+			"name": "Penguin 2",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		},
+		{
+			"id": "penguin-3",
+			"name": "Penguin 3",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		},
+		{
+			"id": "penguin-4",
+			"name": "Penguin 4",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		},
+		{
+			"id": "penguin-5",
+			"name": "Penguin 5",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		},
+		{
+			"id": "penguin-6",
+			"name": "Penguin 6",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		},
+		{
+			"id": "penguin-7",
+			"name": "Penguin 7",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		},
+		{
+			"id": "penguin-8",
+			"name": "Penguin 8",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		},
+		{
+			"id": "penguin-9",
+			"name": "Penguin 9",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		},
+		{
+			"id": "penguin-10",
+			"name": "Penguin 10",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		},
+		{
+			"id": "penguin-11",
+			"name": "Penguin 11",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		},
+		{
+			"id": "penguin-12",
+			"name": "Ghost Penguin",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		},
+		{
+			"id": "penguin-polar-bear",
+			"name": "Polar Bear",
+			"wiki": "https://runescape.wiki/w/Penguin_Hide_and_Seek",
+			"note": "Waiting for the live weekly penguin feed.",
+			"reset": "weekly"
+		}
 	],
 	"containerId": "rs3weekly-container",
 	"tableId": "rs3weekly-table",

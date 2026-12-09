@@ -123,3 +123,86 @@ export function migrateLegacyCollapsedBlocks(
 	saveJson(key, nextBlocks, storage);
 	return true;
 }
+
+export function migrateSectionTaskIds(
+	storage: Storage,
+	profileName: string,
+	profileStorageKey: ProfileStorageKey,
+	fromSection: string,
+	toSection: string,
+	taskIds: string[],
+) {
+	let changed = false;
+
+	for (const valueKey of ['completed', 'hiddenRows', 'removedRows']) {
+		const fromKey = profileStorageKey(profileName, `${valueKey}:${fromSection}`);
+		const toKey = profileStorageKey(profileName, `${valueKey}:${toSection}`);
+		const fromValue = loadJson<Record<string, unknown>>(fromKey, {}, storage);
+		if (!storage.getItem(fromKey)) continue;
+		const toValue = loadJson<Record<string, unknown>>(toKey, {}, storage);
+
+		for (const taskId of taskIds) {
+			if (!(taskId in fromValue)) continue;
+			if (!(taskId in toValue)) toValue[taskId] = fromValue[taskId];
+			delete fromValue[taskId];
+			changed = true;
+		}
+
+		if (changed) {
+			saveJson(fromKey, fromValue, storage);
+			saveJson(toKey, toValue, storage);
+		}
+	}
+
+	const pinsKey = profileStorageKey(profileName, 'overviewPins');
+	const pins = loadJson<Record<string, unknown>>(pinsKey, {}, storage);
+	for (const taskId of taskIds) {
+		const fromPin = `${fromSection}::${taskId}`;
+		const toPin = `${toSection}::${taskId}`;
+		if (!(fromPin in pins)) continue;
+		if (!(toPin in pins)) pins[toPin] = pins[fromPin];
+		delete pins[fromPin];
+		changed = true;
+	}
+	if (changed) saveJson(pinsKey, pins, storage);
+
+	return changed;
+}
+
+export function migrateTaskIds(
+	storage: Storage,
+	profileName: string,
+	profileStorageKey: ProfileStorageKey,
+	sectionKey: string,
+	replacements: Record<string, string>,
+) {
+	let changed = false;
+
+	for (const valueKey of ['completed', 'hiddenRows', 'removedRows']) {
+		const key = profileStorageKey(profileName, `${valueKey}:${sectionKey}`);
+		const value = loadJson<Record<string, unknown>>(key, {}, storage);
+		if (!storage.getItem(key)) continue;
+
+		const nextValue = Object.entries(value).reduce<Record<string, unknown>>((next, [taskId, taskValue]) => {
+			next[replacements[taskId] || taskId] = taskValue;
+			if (replacements[taskId]) changed = true;
+			return next;
+		}, {});
+
+		if (changed) saveJson(key, nextValue, storage);
+	}
+
+	const pinsKey = profileStorageKey(profileName, 'overviewPins');
+	const pins = loadJson<Record<string, unknown>>(pinsKey, {}, storage);
+	const nextPins = Object.entries(pins).reduce<Record<string, unknown>>((next, [pinKey, pinValue]) => {
+		const [pinSection, taskId] = pinKey.split('::');
+		const nextTaskId = pinSection === sectionKey ? replacements[taskId] || taskId : taskId;
+		const nextKey = `${pinSection}::${nextTaskId}`;
+		next[nextKey] = pinValue;
+		if (nextKey !== pinKey) changed = true;
+		return next;
+	}, {});
+	if (changed && storage.getItem(pinsKey)) saveJson(pinsKey, nextPins, storage);
+
+	return changed;
+}

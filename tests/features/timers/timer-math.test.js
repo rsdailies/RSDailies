@@ -22,3 +22,7 @@ test('timer math applies speedy growth for farming timers', () => {
 		60,
 	);
 });
+
+test('timer math exposes explicit single-cycle timers without growth stages', () => {
+	assert.equal(getTimerMinutes({ cycleMinutes: 50, timerCategory: 'hunter' }), 50);
+});
