@@ -5,7 +5,7 @@ description: Snapshot of the most recent successful verification run and its res
 
 Date: 2026-12-09
 
-Release commit: `842e047` (`Harden modal and custom task interactions`); GitHub Verify run `48324339232` completed successfully.
+Release commit: `aa25558` (`Harden timer, column, and row interaction semantics`); GitHub Verify run `48333696477` completed successfully.
 
 ## Passed
 
@@ -43,7 +43,7 @@ Summary:
 ```text
 lint: repo-managed Biome expected via devDependencies
 check: 0 errors, 0 warnings, 0 hints
-unit tests: 101 pass, 0 fail
+unit tests: 102 pass, 0 fail
 content audit: pass for 5 pages and 10 sections
 content id audit: pass with globally unique task ids across games and sections
 content freshness audit: pass for 5 pages, 10 sections, and 97/97 activities with direct wiki sources (OSRS 17/17; RS3 80/80)
@@ -63,12 +63,12 @@ route audit: pass for 5 canonical routes
 timer audit: pass for 40 timer entries across 2 timer sections
 build: pass, canonical routes built and server output generated
 heading audit: pass for 5 canonical routes
-asset budget audit: pass, largest CSS bundle 59.8 KB raw and /rs3/tasks route CSS 98.4 KB raw
+asset budget audit: pass, largest CSS bundle 59.8 KB raw and /rs3/tasks route CSS 98.5 KB raw
 runtime: Node.js 24.21.0 satisfies the Node.js 22.12.0 minimum
 control coverage audit: pass for 6 built routes and 50 route markers, including shared navigation controls, rendered-control naming, command center, reversible widget layout, community-pack installation, custom-task controls, expanded OSRS content, profile/settings controls, and Ironman route coverage
-e2e: 69 pass, 0 fail, including visual snapshots, critical axe accessibility smoke coverage for canonical routes and open shared surfaces, rendered-control audits across five canonical routes, runtime interactive-surface inventory, semantic toggle state coverage, visible icon-only tooltip coverage, disabled preset guidance, modal focus containment/restoration, profile and community-pack destructive-action confirmation, settings duplicate-submit protection and save feedback, profile API health, current-page-scoped command-center route planning, market and analytics widgets, timer pause/resume/clear, completion and bulk-reset isolation, keyboard navigation for resource menus, column-layout integrity, OSRS/RS3 content coverage, custom-task Overview pinning and timer/pin/hidden-state cleanup, hidden custom-task restoration, row pin/undo invariants, import/export restoration, performance budgets, forced-colors/large-text modes, legacy redirects, and all five canonical routes
-checklist scope: 522 numbered audit items recorded; 314 are evidenced as complete and 208 remain explicitly open for future implementation or verification
-live deployment smoke: six-route smoke passed at https://rsdailies.vercel.app after release `842e047`; the production route returned 200 responses for all canonical and health paths, and the live 390px DOM smoke found the game-specific More Resources surface, 9 resource menu items, no console errors, and no horizontal overflow
+e2e: 80 pass, 0 fail, including visual snapshots, critical axe accessibility smoke coverage for canonical routes and open shared surfaces, rendered-control audits across five canonical routes, runtime interactive-surface inventory, semantic toggle state coverage, visible icon-only tooltip coverage, disabled preset guidance, modal focus containment/restoration, profile and community-pack destructive-action confirmation, settings duplicate-submit protection and save feedback, profile API health, current-page-scoped command-center route planning, market and analytics widgets, timer pause/resume/clear/ready announcements, completion and bulk-reset isolation, keyboard navigation for resource menus and column ordering, column-layout integrity and drag-target feedback, long-content row geometry, OSRS/RS3 content coverage, custom-task Overview pinning and timer/pin/hidden-state cleanup, hidden custom-task restoration, row pin/undo invariants, import/export restoration, performance budgets, forced-colors/large-text modes, legacy redirects, and all five canonical routes
+checklist scope: 522 numbered audit items recorded; 350 are evidenced as complete and 172 remain explicitly open for future implementation or verification
+live deployment smoke: six-route smoke passed at https://rsdailies.vercel.app after release `aa25558`; the production route returned 200 responses for all canonical and health paths
 ```
 
 ## Browser smoke tests
