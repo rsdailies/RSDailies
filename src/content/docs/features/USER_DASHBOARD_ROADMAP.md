@@ -60,12 +60,12 @@ The renderer should start with semantic HTML plus SVG for small, bounded dataset
 - [x] Add an explicit market-data adapter boundary for OSRS and RS3 feeds; never embed fetches in widgets.
 - [x] Support price cards, change %, volume/availability, and compact sparkline history only when a timestamped feed is present.
 - [x] Add source, quote time, currency/unit, and stale-data indicators to every market tile.
-- Add watchlists and threshold alerts as opt-in profile data; keep alert delivery separate from chart rendering.
+- [x] Add watchlists and threshold alerts as opt-in profile data; keep alert delivery separate from chart rendering.
 - Add a comparison view for task requirements versus current market cost, with a “data unavailable” state.
 
 Acceptance: market widgets remain useful and honest when the feed is unavailable, stale, rate-limited, or has different item identifiers between games.
 
-Current implementation: the advanced Market intelligence widget is opt-in and loads a bounded Abyssal whip quote/history through the server-side `/api/market/:game/:itemId` adapter. The UI shows midpoint semantics, high/low, recorded volume, quote time, GP units, attribution, stale/error states, an SVG chart, and a table fallback. The provider is [GrandExchange.com](https://grandexchange.com/developers); its documented attribution, User-Agent, cache, and server-side CORS requirements are enforced at the proxy boundary. Widgets never call the provider directly.
+Current implementation: the advanced Market intelligence widget is opt-in and loads a bounded Abyssal whip quote/history through the server-side `/api/market/:game/:itemId` adapter. The UI shows midpoint semantics, high/low, recorded volume, quote time, GP units, attribution, stale/error states, an SVG chart, and a table fallback. A profile- and game-scoped watchlist supports up to eight saved item IDs and local above/below thresholds; delivery and webhooks are intentionally separate. The provider is [GrandExchange.com](https://grandexchange.com/developers); its documented attribution, User-Agent, cache, and server-side CORS requirements are enforced at the proxy boundary. Widgets never call the provider directly.
 
 ## Phase E: adaptive workspace and presentation layer
 

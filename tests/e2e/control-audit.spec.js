@@ -75,7 +75,9 @@ test('control audit: dashboard widget menu exposes reversible actions', async ({
 
 test('control audit: dashboard visuals expose honest source and freshness labels', async ({ page }) => {
 	const now = Date.now();
-	await page.route('**/api/market/osrs/4151**', async (route) => {
+	await page.route('**/api/market/osrs/*', async (route) => {
+		const itemId = new URL(route.request().url()).pathname.split('/').at(-1) || '4151';
+		const itemName = itemId === '11832' ? 'Rune platebody' : 'Abyssal whip';
 		await route.fulfill({
 			status: 200,
 			contentType: 'application/json',
@@ -88,8 +90,8 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 				asOf: now,
 				sourceUrl: 'https://grandexchange.com/developers',
 				quote: {
-					itemId: '4151',
-					itemName: 'Abyssal whip',
+					itemId,
+					itemName,
 					game: 'osrs',
 					price: 100,
 					priceBasis: 'high-low-midpoint',
@@ -151,6 +153,15 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 	await expect(market.getByRole('heading', { name: '7-day price movement' })).toBeVisible();
 	await expect(market.locator('.ds-source-badge')).toHaveAttribute('aria-label', /^External feed, as of /);
 	await expect(market.getByText(/Prices are in GP/)).toBeVisible();
+	await expect(market.getByText(/default Abyssal whip view is not saved yet/)).toBeVisible();
+	await market.getByLabel('Add by GE item ID').fill('11832');
+	await market.getByRole('button', { name: 'Add item' }).click();
+	await expect(market.getByText(/Added item 11832 to this profile's watchlist/)).toBeVisible();
+	await expect(market.getByText('GE ID 11832')).toBeVisible();
+	await market.getByText(/Set a price threshold for Rune platebody/).click();
+	await market.getByRole('spinbutton', { name: 'GP' }).fill('750000');
+	await market.getByRole('button', { name: 'Save threshold' }).click();
+	await expect(market.getByText('Threshold saved locally. Delivery is not enabled.')).toBeVisible();
 });
 
 test('control audit: profile and settings controls expose novice-safe labels', async ({ page }) => {

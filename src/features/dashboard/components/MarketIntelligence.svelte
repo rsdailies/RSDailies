@@ -1,8 +1,20 @@
 <script lang="ts">
 import type { DashboardDataSource } from '@entities/dashboard/types';
-import type { MarketFeedState, MarketGame } from '@entities/market/types';
+import type { MarketFeedState, MarketGame, MarketThreshold, MarketWatchItem } from '@entities/market/types';
+import MarketWatchlist from '@features/market/components/MarketWatchlist.svelte';
 import { getMarketAdapter } from '@features/market/services/market-adapter';
 import { MARKET_DEFAULT_ITEM_ID } from '@features/market/services/market-provider';
+import {
+	addMarketWatchItem,
+	evaluateMarketAlert,
+	loadMarketWatchlist,
+	removeMarketWatchItem,
+	saveMarketWatchlist,
+	setMarketWatchAlert,
+	updateMarketWatchLabel,
+} from '@features/market/services/market-watchlist';
+import { STORAGE_EVENT_NAME } from '@shared/storage/namespace';
+import { save } from '@shared/storage/storage-service';
 import DataSourceBadge from '@shared/ui/DataSourceBadge.svelte';
 
 let { game = 'rs3' } = $props<{ game?: MarketGame }>();
@@ -15,16 +27,43 @@ let feed = $state<MarketFeedState>({
 	history: [],
 });
 let loading = $state(true);
+let watchlist = $state<MarketWatchItem[]>(loadMarketWatchlist(game));
+let selectedItemId = $state(MARKET_DEFAULT_ITEM_ID);
 
 $effect(() => {
 	const selectedGame = game;
+	const saved = loadMarketWatchlist(selectedGame);
+	watchlist = saved;
+	selectedItemId = saved[0]?.itemId || MARKET_DEFAULT_ITEM_ID;
+	if (typeof window === 'undefined') return;
+	const refresh = () => {
+		const next = loadMarketWatchlist(selectedGame);
+		watchlist = next;
+		if (selectedItemId !== MARKET_DEFAULT_ITEM_ID && !next.some((item) => item.itemId === selectedItemId)) {
+			selectedItemId = next[0]?.itemId || MARKET_DEFAULT_ITEM_ID;
+		}
+	};
+	window.addEventListener(STORAGE_EVENT_NAME, refresh);
+	return () => window.removeEventListener(STORAGE_EVENT_NAME, refresh);
+});
+
+$effect(() => {
+	const selectedGame = game;
+	const itemId = selectedItemId;
 	const adapter = getMarketAdapter(selectedGame);
 	let cancelled = false;
 	loading = true;
 	feed = adapter.getState();
-	void adapter.getQuote(MARKET_DEFAULT_ITEM_ID).then(() => {
+	void adapter.getQuote(itemId).then(() => {
 		if (!cancelled) {
 			feed = adapter.getState();
+			if (feed.quote && watchlist.some((item) => item.itemId === itemId)) {
+				const next = updateMarketWatchLabel(watchlist, itemId, feed.quote.itemName);
+				if (next.some((item, index) => item.label !== watchlist[index]?.label)) {
+					watchlist = next;
+					saveMarketWatchlist(selectedGame, next);
+				}
+			}
 			loading = false;
 		}
 	});
@@ -32,6 +71,41 @@ $effect(() => {
 		cancelled = true;
 	};
 });
+
+const selectedWatchItem = $derived(watchlist.find((item) => item.itemId === selectedItemId));
+const alertEvaluation = $derived(evaluateMarketAlert(selectedWatchItem, feed.quote));
+
+function persistWatchlist(next: MarketWatchItem[]) {
+	watchlist = next;
+	saveMarketWatchlist(game, next);
+}
+
+function addWatchItem(itemId: string) {
+	const next = addMarketWatchItem(watchlist, { itemId, label: `Item ${itemId}` }, game);
+	if (next.length !== watchlist.length) {
+		persistWatchlist(next);
+		selectedItemId = itemId;
+		return true;
+	}
+	return false;
+}
+
+function removeWatchItem(itemId: string) {
+	persistWatchlist(removeMarketWatchItem(watchlist, itemId));
+	if (selectedItemId === itemId) selectedItemId = MARKET_DEFAULT_ITEM_ID;
+}
+
+function saveAlert(alert: MarketThreshold | undefined) {
+	let next = watchlist;
+	if (!next.some((item) => item.itemId === selectedItemId)) {
+		next = addMarketWatchItem(
+			next,
+			{ itemId: selectedItemId, label: feed.quote?.itemName || `Item ${selectedItemId}` },
+			game,
+		);
+	}
+	persistWatchlist(setMarketWatchAlert(next, selectedItemId, alert));
+}
 
 const source = $derived<DashboardDataSource>(
 	feed.status === 'available' || feed.status === 'stale'
@@ -124,7 +198,7 @@ function formatChange(value: number | undefined) {
 			</figure>
 			<details class="ds-market-details"><summary>View market data table</summary><div class="ds-market-table-wrap"><table class="ds-market-table"><caption>7-day {feed.quote.itemName} price history</caption><thead><tr><th scope="col">Time</th><th scope="col">Midpoint</th><th scope="col">Volume</th></tr></thead><tbody>{#each feed.history as point (point.at)}<tr><th scope="row">{formatDate(point.at)}</th><td>{formatGp(point.price)}</td><td>{point.volume === undefined ? '—' : new Intl.NumberFormat().format(point.volume)}</td></tr>{/each}</tbody></table></div></details>
 		{/if}
-		<p class="ds-market-attribution">Source: <a href={feed.sourceUrl || 'https://grandexchange.com/developers'} target="_blank" rel="noreferrer">{feed.sourceLabel}</a>. Prices are in GP and are informational, not financial certainty.</p>
+	<p class="ds-market-attribution">Source: <a href={feed.sourceUrl || 'https://grandexchange.com/developers'} target="_blank" rel="noreferrer">{feed.sourceLabel}</a>. Prices are in GP and are informational, not financial certainty.</p>
 	{:else}
 		<div class="ds-market-unavailable" role="status" aria-live="polite">
 			<div class="ds-market-status-mark" aria-hidden="true">—</div>
@@ -136,6 +210,17 @@ function formatChange(value: number | undefined) {
 		</div>
 		<details class="ds-market-details"><summary>Why there are no prices</summary><p>This panel will not invent a value when the server-side provider fails, returns invalid data, or is unavailable.</p></details>
 	{/if}
+
+	<MarketWatchlist
+		{game}
+		items={watchlist}
+		selectedItemId={selectedItemId}
+		onSelect={(itemId) => (selectedItemId = itemId)}
+		onAdd={addWatchItem}
+		onRemove={removeWatchItem}
+		onSaveAlert={saveAlert}
+		evaluation={alertEvaluation}
+	/>
 </section>
 
 <style>

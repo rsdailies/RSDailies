@@ -1,5 +1,20 @@
 export type MarketGame = 'rs3' | 'osrs';
 
+export type MarketAlertDirection = 'above' | 'below';
+
+export type MarketThreshold = {
+	direction: MarketAlertDirection;
+	price: number;
+	enabled: boolean;
+};
+
+export type MarketWatchItem = {
+	itemId: string;
+	label: string;
+	game: MarketGame;
+	alert?: MarketThreshold;
+};
+
 export type MarketFeedStatus = 'available' | 'stale' | 'unavailable' | 'error';
 
 export type MarketQuote = {

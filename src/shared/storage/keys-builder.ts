@@ -43,6 +43,10 @@ export const StorageKeyBuilder = Object.freeze({
 		return 'dashboardRequirements';
 	},
 
+	marketWatchlist(game: 'osrs' | 'rs3') {
+		return `marketWatchlist:${game}`;
+	},
+
 	timers() {
 		return 'timers';
 	},

@@ -627,5 +627,6 @@ This is the working 520-item scope for the overhaul. A checked item is covered b
 - [ ] 517 Confirm stale-data monitoring remains active.
 - [ ] 518 Confirm source links remain reachable.
 - [ ] 519 Confirm deferred dashboard items remain visible in the roadmap.
-- [ ] 520 Re-run the complete 521-item checklist before claiming completion.
+- [ ] 520 Re-run the complete 522-item checklist before claiming completion.
 - [x] 521 Add an evidence-backed anomaly review for clock shifts, content changes, and automatic catch-up resets.
+- [x] 522 Add a profile- and game-scoped market watchlist with opt-in local threshold evaluation and explicit non-delivery copy.
