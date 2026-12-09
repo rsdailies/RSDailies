@@ -103,6 +103,7 @@ onMount(() => {
 			aria-controls="main-nav-panel"
 			aria-expanded={navOpen}
 			aria-label="Toggle navigation"
+			title="Toggle navigation"
 			onclick={toggleNav}
 			bind:this={mobileToggleButton}
 		>

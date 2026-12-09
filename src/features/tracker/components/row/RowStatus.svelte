@@ -3,7 +3,7 @@ let { completed, onToggle, ariaLabel = 'Toggle task completion' } = $props();
 </script>
 
 <td class="activity_status">
-	<button type="button" class="activity-status-button" onclick={onToggle} aria-pressed={completed} aria-label={ariaLabel}>
+	<button type="button" class="activity-status-button" onclick={onToggle} aria-pressed={completed} aria-label={ariaLabel} title={ariaLabel}>
 		<div class="activity_check_off">
 			<span class="ds-icon-box"></span>
 		</div>

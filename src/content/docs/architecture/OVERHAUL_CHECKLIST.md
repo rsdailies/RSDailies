@@ -306,7 +306,7 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [ ] 229 Inventory every interactive element in custom tasks.
 - [ ] 230 Inventory every interactive element in dashboard widgets.
 - [x] 231 Verify every button has an explicit type.
-- [ ] 232 Verify every icon-only button has a visible tooltip.
+- [x] 232 Verify every icon-only button has a visible tooltip.
 - [x] 233 Verify every icon-only button has an accessible name.
 - [ ] 234 Verify every toggle exposes its current state.
 - [x] 235 Verify every menu trigger exposes expanded state.

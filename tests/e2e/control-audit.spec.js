@@ -81,6 +81,27 @@ test('control audit: pointer controls meet the 24px minimum target size', async 
 	}
 });
 
+test('control audit: visible icon-only buttons expose a tooltip', async ({ page }) => {
+	for (const route of routes) {
+		await page.goto(route);
+		await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
+		const missingTooltips = await page.evaluate(() =>
+			[...document.querySelectorAll('button')]
+				.filter((element) => {
+					const rect = element.getBoundingClientRect();
+					const styles = getComputedStyle(element);
+					if (rect.width <= 0 || rect.height <= 0 || styles.display === 'none' || styles.visibility === 'hidden')
+						return false;
+					const text = (element.textContent || '').replace(/\s+/g, '').trim();
+					return !/[A-Za-z0-9]/.test(text);
+				})
+				.filter((element) => !(element.getAttribute('title') || '').trim())
+				.map((element) => element.getAttribute('aria-label') || element.textContent?.trim() || element.outerHTML),
+		);
+		expect(missingTooltips, `${route} has visible icon-only buttons without tooltips`).toEqual([]);
+	}
+});
+
 test('control audit: dashboard widget menu exposes reversible actions', async ({ page }) => {
 	await page.goto('/osrs/tasks');
 	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
