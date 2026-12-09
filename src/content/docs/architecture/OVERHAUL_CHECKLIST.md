@@ -440,12 +440,12 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [x] 348 Verify profile names reject unsafe separators.
 - [x] 349 Verify profile names respect length limits.
 - [x] 350 Verify creating a profile switches to it.
-- [ ] 351 Verify creating a profile preserves the previous profile.
-- [ ] 352 Verify switching profiles reloads completions.
-- [ ] 353 Verify switching profiles reloads hidden rows.
-- [ ] 354 Verify switching profiles reloads pins.
-- [ ] 355 Verify switching profiles reloads columns.
-- [ ] 356 Verify switching profiles reloads settings.
+- [x] 351 Verify creating a profile preserves the previous profile.
+- [x] 352 Verify switching profiles reloads completions.
+- [x] 353 Verify switching profiles reloads hidden rows.
+- [x] 354 Verify switching profiles reloads pins.
+- [x] 355 Verify switching profiles reloads columns.
+- [x] 356 Verify switching profiles reloads settings.
 - [x] 357 Verify deleting a profile selects a safe fallback.
 - [x] 358 Verify deleting default is impossible.
 - [x] 359 Verify profile deletion clears all owned keys.

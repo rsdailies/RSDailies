@@ -1116,6 +1116,52 @@ test('profile lifecycle isolates tracker state across profiles', async ({ page }
 	await expect(page.getByRole('button', { name: 'alt-profile', exact: true })).toHaveCount(0);
 });
 
+test('profile switches reload hidden rows, pins, columns, and settings together', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	await openProfileMenu(page);
+	await page.locator('#profile-form input').fill('view-profile');
+	await page.locator('#profile-form').getByRole('button').click();
+
+	await openSettingsMenu(page);
+	await page.locator('#setting-density-mode').selectOption('comfortable');
+	await page.locator('#save-settings-button').click();
+	await expect(page.locator('html')).toHaveAttribute('data-density', 'comfortable');
+	await page.getByRole('button', { name: /Settings/i }).click();
+
+	await hoverRow(page, 'daily-challenge');
+	await taskRow(page, 'daily-challenge')
+		.getByRole('button', { name: /Pin to overview/i })
+		.click();
+	await hoverRow(page, 'jack-of-trades');
+	await taskRow(page, 'jack-of-trades')
+		.getByRole('button', { name: /Hide task/i })
+		.click();
+	await page.locator('#rs3daily-table .column-visibility-menu-shell').first().getByRole('button').click();
+	await page.locator('.column-visibility-menu').getByRole('button', { name: 'Details', exact: true }).click();
+	await expect(page.locator('#rs3daily-table col')).toHaveCount(2);
+
+	await openProfileMenu(page);
+	await page.getByRole('button', { name: 'default', exact: true }).click();
+	await expect(page.locator('html')).toHaveAttribute('data-density', 'compact');
+	await expect(page.locator('#overview-table tr[data-task-id="daily-challenge"]')).toHaveCount(0);
+	await expect(taskRow(page, 'jack-of-trades')).toHaveCount(1);
+	await expect(page.locator('#rs3daily-table col')).toHaveCount(3);
+
+	await openProfileMenu(page);
+	await page.getByRole('button', { name: 'view-profile', exact: true }).click();
+	await expect(page.locator('html')).toHaveAttribute('data-density', 'comfortable');
+	await expect(page.locator('#overview-table tr[data-task-id="daily-challenge"]')).toBeVisible();
+	await expect(taskRow(page, 'jack-of-trades')).toHaveCount(0);
+	await expect(page.locator('#rs3daily-table col')).toHaveCount(2);
+
+	await openProfileMenu(page);
+	await page
+		.locator('.profile-row', { hasText: 'view-profile' })
+		.getByRole('button', { name: 'Delete view-profile profile' })
+		.click();
+	await page.getByRole('dialog', { name: 'Delete profile' }).getByRole('button', { name: 'Delete profile' }).click();
+});
+
 test('import export round trip restores profile state', async ({ page }) => {
 	await page.goto('/rs3/tasks');
 
