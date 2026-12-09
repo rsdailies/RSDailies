@@ -204,6 +204,37 @@ test('dashboard widgets can be hidden, persisted, and restored without changing 
 	await expect(page.locator('.ds-command-center').getByRole('heading', { name: 'Stage requirements' })).toBeVisible();
 });
 
+test('dashboard presets persist their arrangement and stay within mobile geometry', async ({ page }) => {
+	await page.setViewportSize({ width: 390, height: 844 });
+	await page.goto('/rs3/tasks');
+	await openInsights(page);
+
+	const center = page.locator('.ds-command-center');
+	await center.getByRole('button', { name: 'Customize dashboard widgets' }).click();
+	const menu = page.getByRole('menu');
+	for (const preset of ['command', 'timer-loop', 'ironman', 'market', 'minimal']) {
+		await menu.getByLabel('Workspace preset').selectOption(preset);
+		const geometry = await page.evaluate(() => ({
+			body: document.body.scrollWidth,
+			html: document.documentElement.scrollWidth,
+			viewport: window.innerWidth,
+		}));
+		expect(geometry.body, `${preset} body overflow`).toBeLessThanOrEqual(geometry.viewport);
+		expect(geometry.html, `${preset} document overflow`).toBeLessThanOrEqual(geometry.viewport);
+	}
+
+	await menu.getByLabel('Workspace preset').selectOption('market');
+	await page.reload();
+	await openInsights(page);
+	await expect(center.locator('.ds-command-grid > section').first()).toHaveAttribute(
+		'aria-labelledby',
+		'market-intelligence-heading',
+	);
+
+	await center.getByRole('button', { name: 'Customize dashboard widgets' }).click();
+	await page.getByRole('menu').getByRole('button', { name: 'Reset dashboard layout' }).click();
+});
+
 test('dashboard checklist actions persist and canonical pages have no mobile overflow or duplicate ids', async ({
 	page,
 }) => {
@@ -355,6 +386,12 @@ test('menus restore focus across navigation, tracker, and portal controls', asyn
 	await columnMenu.click();
 	await page.keyboard.press('Escape');
 	await expect(columnMenu).toBeFocused();
+
+	await openInsights(page);
+	const customize = page.locator('.ds-command-center').getByRole('button', { name: 'Customize dashboard widgets' });
+	await customize.click();
+	await page.keyboard.press('Escape');
+	await expect(customize).toBeFocused();
 });
 
 test('mobile topbar toggle opens and closes tracker navigation', async ({ page }) => {

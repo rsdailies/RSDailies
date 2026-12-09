@@ -69,7 +69,7 @@ Current implementation: the advanced Market intelligence widget is opt-in and lo
 
 ## Phase E: adaptive workspace and presentation layer
 
-- Add widget placement presets: Command, Timer Loop, Ironman, Market, and Minimal.
+- [x] Add widget placement presets: Command, Timer Loop, Ironman, Market, and Minimal.
 - Add density-aware responsive layouts that preserve the current visual language and table readability.
 - Add print/export views for route cards and requirement checklists.
 - Add shareable, sanitized dashboard snapshots that exclude profile names, webhook values, and private task state unless explicitly selected.

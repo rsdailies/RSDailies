@@ -9,7 +9,9 @@ import RouteGraph from '@features/dashboard/components/RouteGraph.svelte';
 import {
 	DEFAULT_DASHBOARD_LAYOUT,
 	type DashboardLayout,
+	type DashboardPresetId,
 	type DashboardWidgetId,
+	applyDashboardPreset,
 	moveDashboardWidget,
 	normalizeDashboardLayout,
 	resetDashboardLayout,
@@ -121,6 +123,10 @@ function resetLayout() {
 	persistLayout(resetDashboardLayout());
 }
 
+function applyPreset(id: DashboardPresetId) {
+	persistLayout(applyDashboardPreset(id));
+}
+
 function urgencyLabel(item: RoutePlanItem) {
 	if (item.timerState === 'ready') return 'Ready now';
 	if (item.timerState === 'paused') return 'Paused';
@@ -155,7 +161,13 @@ function isVisible(item: RoutePlanItem) {
 			<p class="ds-command-subtitle">A reset-aware route across your current tasks and explicit timers.</p>
 		</div>
 		<div class="ds-command-header-tools">
-			<DashboardLayoutMenu layout={widgetLayout} onToggle={toggleWidget} onMove={moveWidget} onReset={resetLayout} />
+			<DashboardLayoutMenu
+				layout={widgetLayout}
+				onToggle={toggleWidget}
+				onMove={moveWidget}
+				onReset={resetLayout}
+				onPreset={applyPreset}
+			/>
 			<div class="ds-command-signal" aria-label={`${dashboardQuery.completionRate}% of tracked activities complete`}>
 				<AppSparkline
 					values={dashboardQuery.sparklineValues}

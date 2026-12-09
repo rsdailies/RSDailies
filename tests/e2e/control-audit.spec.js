@@ -68,6 +68,12 @@ test('control audit: dashboard widget menu exposes reversible actions', async ({
 	await expect(menu.getByRole('checkbox', { name: 'Next best route' })).toBeVisible();
 	await expect(menu.getByRole('checkbox', { name: 'Stage requirements' })).toBeVisible();
 	await expect(menu.getByRole('button', { name: 'Reset dashboard layout' })).toBeVisible();
+	await expect(menu.getByLabel('Workspace preset')).toHaveValue('command');
+	await menu.getByLabel('Workspace preset').selectOption('market');
+	await expect(menu.getByRole('checkbox', { name: 'Market intelligence (advanced)' })).toBeChecked();
+	await menu.getByLabel('Workspace preset').selectOption('minimal');
+	await expect(menu.getByRole('checkbox', { name: 'Stage requirements' })).not.toBeChecked();
+	await menu.getByRole('button', { name: 'Reset dashboard layout' }).click();
 
 	await page.keyboard.press('Escape');
 	await expect(menu).toBeHidden();

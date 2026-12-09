@@ -491,17 +491,17 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 
 ## 30. Dashboard widgets and personal workspace
 
-- [ ] 396 Verify the default widget set is novice-safe.
+- [x] 396 Verify the default widget set is novice-safe.
 - [x] 397 Verify widget labels have one source of truth.
 - [x] 398 Verify widget descriptions explain the decision they support.
-- [ ] 399 Verify advanced widgets are clearly marked.
-- [ ] 400 Verify hidden widgets remain hidden after reload.
-- [ ] 401 Verify widget order persists per profile.
-- [ ] 402 Verify widget reset is reversible through a clear action.
-- [ ] 403 Verify widget reset does not alter tracker state.
-- [ ] 404 Verify widget layout does not overflow on mobile.
-- [ ] 405 Verify widget menu closes on Escape.
-- [ ] 406 Verify widget menu restores focus.
+- [x] 399 Verify advanced widgets are clearly marked.
+- [x] 400 Verify hidden widgets remain hidden after reload.
+- [x] 401 Verify widget order persists per profile.
+- [x] 402 Verify widget reset is reversible through a clear action.
+- [x] 403 Verify widget reset does not alter tracker state.
+- [x] 404 Verify widget layout does not overflow on mobile.
+- [x] 405 Verify widget menu closes on Escape.
+- [x] 406 Verify widget menu restores focus.
 - [x] 407 Verify route queue explains why each item is next.
 - [ ] 408 Verify route queue indicates completion state.
 - [ ] 409 Verify route queue indicates pin state.

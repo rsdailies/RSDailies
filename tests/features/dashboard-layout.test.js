@@ -2,6 +2,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
 	DEFAULT_DASHBOARD_LAYOUT,
+	applyDashboardPreset,
+	getMatchingDashboardPreset,
 	moveDashboardWidget,
 	normalizeDashboardLayout,
 	resetDashboardLayout,
@@ -72,4 +74,15 @@ test('dashboard layout reset returns an independent default value', () => {
 		'content-health',
 	]);
 	assert.equal(DEFAULT_DASHBOARD_LAYOUT.visible.route, true);
+});
+
+test('dashboard workspace presets create bounded, understandable arrangements', () => {
+	const market = applyDashboardPreset('market');
+	assert.equal(market.visible['market-intelligence'], true);
+	assert.equal(market.visible['content-health'], false);
+	assert.equal(market.order[0], 'market-intelligence');
+	assert.equal(getMatchingDashboardPreset(market), 'market');
+
+	const custom = toggleDashboardWidget(market, 'content-health');
+	assert.equal(getMatchingDashboardPreset(custom), null);
 });
