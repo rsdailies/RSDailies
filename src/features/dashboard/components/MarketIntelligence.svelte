@@ -15,7 +15,9 @@ import {
 } from '@features/market/services/market-watchlist';
 import { STORAGE_EVENT_NAME } from '@shared/storage/namespace';
 import { save } from '@shared/storage/storage-service';
+import DataExportButton from '@shared/ui/DataExportButton.svelte';
 import DataSourceBadge from '@shared/ui/DataSourceBadge.svelte';
+import type { CsvRow } from '@shared/utils/csv';
 
 let { game = 'rs3' } = $props<{ game?: MarketGame }>();
 let feed = $state<MarketFeedState>({
@@ -148,6 +150,20 @@ function formatChange(value: number | undefined) {
 	if (value === undefined) return 'Not enough history';
 	return `${value > 0 ? '+' : ''}${value.toFixed(2)}%`;
 }
+
+const marketExportRows = $derived.by((): CsvRow[] => [
+	['Time', 'Midpoint (GP/item)', 'High (GP/item)', 'Low (GP/item)', 'Volume', 'Item', 'Source', 'Time interpretation'],
+	...feed.history.map((point) => [
+		formatDate(point.at),
+		point.price,
+		point.highPrice,
+		point.lowPrice,
+		point.volume,
+		feed.quote?.itemName || `Item ${selectedItemId}`,
+		feed.sourceLabel,
+		'Browser local time',
+	]),
+]);
 </script>
 
 <section class="ds-market-widget" aria-labelledby="market-intelligence-heading">
@@ -188,7 +204,7 @@ function formatChange(value: number | undefined) {
 
 		{#if feed.history.length > 1}
 			<figure class="ds-market-chart" aria-labelledby="market-chart-heading">
-				<div class="ds-market-chart-heading"><div><h4 id="market-chart-heading">7-day price movement</h4><p>Hourly high/low midpoint from the timestamped feed.</p></div><span>{feed.history.length} points</span></div>
+				<div class="ds-market-chart-heading"><div><h4 id="market-chart-heading">7-day price movement</h4><p>Hourly high/low midpoint from the timestamped feed. Units: GP per item · time: browser local.</p></div><div class="ds-market-chart-actions"><span>{feed.history.length} points</span><DataExportButton filename={`dailyscape-${game}-market-${selectedItemId}.csv`} rows={marketExportRows} label="Export CSV" ariaLabel="Export market price data as CSV" /></div></div>
 				<svg viewBox={`0 0 ${chart.width} ${chart.height}`} role="img" aria-label={`7-day ${feed.quote.itemName} market chart from ${formatGp(chart.min)} to ${formatGp(chart.max)}`} preserveAspectRatio="none">
 					<line x1="0" y1={chart.bottom} x2={chart.width} y2={chart.bottom} />
 					<line x1="0" y1={chart.top} x2={chart.width} y2={chart.top} />
@@ -252,7 +268,8 @@ function formatChange(value: number | undefined) {
 	.ds-market-chart-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; }
 	.ds-market-chart-heading h4 { margin: 0; color: #f4f8fc; font-size: 0.9rem; }
 	.ds-market-chart-heading p { margin: 0.25rem 0 0; color: var(--ds-muted); font-size: 0.72rem; }
-	.ds-market-chart-heading > span { flex: 0 0 auto; color: #8fa1b2; font-size: 0.68rem; }
+	.ds-market-chart-actions { flex: 0 0 auto; }
+	.ds-market-chart-actions > span { color: #8fa1b2; font-size: 0.68rem; }
 	.ds-market-chart svg { display: block; width: 100%; height: 9rem; margin-top: 0.5rem; }
 	.ds-market-chart line { stroke: rgba(146, 173, 199, 0.2); stroke-dasharray: 4 4; stroke-width: 1; }
 	.ds-market-chart polyline { fill: none; stroke: #79d18e; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; vector-effect: non-scaling-stroke; }

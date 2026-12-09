@@ -533,7 +533,7 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [ ] 432 Add timezone labels to every time axis.
 - [x] 433 Add range controls with explicit selected state.
 - [ ] 434 Add a reset-range action.
-- [ ] 435 Add a data-export action where supported.
+- [x] 435 Add a data-export action where supported.
 - [x] 436 Define OSRS price-feed adapter boundaries.
 - [x] 437 Define RS3 price-feed adapter boundaries.
 - [x] 438 Verify price-feed licensing and attribution.

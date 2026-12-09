@@ -41,7 +41,7 @@ Summary:
 ```text
 lint: repo-managed Biome expected via devDependencies
 check: 0 errors, 0 warnings, 0 hints
-unit tests: 94 pass, 0 fail
+unit tests: 96 pass, 0 fail
 content audit: pass for 5 pages and 10 sections
 content id audit: pass with globally unique task ids across games and sections
 content freshness audit: pass for 5 pages, 10 sections, and 97/97 activities with direct wiki sources (OSRS 17/17; RS3 80/80)
@@ -52,20 +52,20 @@ bootstrap JS audit: pass
 bootstrap vocabulary audit: pass
 legacy shipped-surface audit: pass
 hash action-link audit: pass
-control semantics audit: pass for 47 buttons, 9 anchors (4 external/targeted), and 26 labelled form controls
-mojibake audit: pass for 288 text files
-line-ending audit: pass for 288 LF-only text files
+control semantics audit: pass for 48 buttons, 9 anchors (4 external/targeted), and 26 labelled form controls
+mojibake audit: pass for 291 text files
+line-ending audit: pass for 291 LF-only text files
 dependency audit: pass
 repository hygiene audit: pass for 309 tracked files
 route audit: pass for 5 canonical routes
 timer audit: pass for 40 timer entries across 2 timer sections
 build: pass, canonical routes built and server output generated
 heading audit: pass for 5 canonical routes
-asset budget audit: pass, largest CSS bundle 59.8 KB raw and /rs3/tasks route CSS 96.3 KB raw
+asset budget audit: pass, largest CSS bundle 59.8 KB raw and /rs3/tasks route CSS 97.4 KB raw
 runtime: Node.js 24.21.0 satisfies the Node.js 22.12.0 minimum
 control coverage audit: pass for 6 built routes and 50 route markers, including shared navigation controls, rendered-control naming, command center, reversible widget layout, community-pack installation, custom-task controls, expanded OSRS content, profile/settings controls, and Ironman route coverage
-e2e: 55 pass, 0 fail, including visual snapshots, critical axe accessibility smoke coverage, rendered-control audits across five canonical routes, profile API health, command-center route planning and why-next explanations, live-snapshot data-source labels, selectable analytics windows, no-history-to-local-history chart transitions, accessible analytics table fallback, evidence-backed anomaly review, server-side market adapter price-card/chart/table rendering, profile/game-scoped market watchlist item addition and local threshold evaluation, reset-horizon and route-flow widgets, profile-scoped dashboard widget hide/reorder/reset persistence, five novice-selectable workspace preset arrangements with persistence and mobile geometry checks, persisted loadout checks, five-route mobile overflow and duplicate-id geometry checks, provenance-gated community-pack installation, OSRS requirement/timer content, Ironman route requirements and durations, reset-timezone persistence and boundary previews, custom-task creation/deletion, live announcements, reset confirmation, timer pause/resume/clear, mobile screenshots and column strategy, profile-scoped column layout controls, game-specific More Resources links with safe external targets and close/focus behavior, profile-selection focus restoration across tracker rerenders, immediate import/export profile restoration, performance budgets, forced-colors/large-text modes, legacy redirects, and all five canonical routes
-checklist scope: 522 numbered audit items recorded; 263 are evidenced as complete and 259 remain explicitly open for future implementation or verification
+e2e: 55 pass, 0 fail, including visual snapshots, critical axe accessibility smoke coverage, rendered-control audits across five canonical routes, profile API health, command-center route planning and why-next explanations, live-snapshot data-source labels, selectable analytics windows, no-history-to-local-history chart transitions, accessible analytics table fallback, evidence-backed anomaly review, server-side market adapter price-card/chart/table rendering, CSV export downloads for reset horizon/run flow/market data, profile/game-scoped market watchlist item addition and local threshold evaluation, reset-horizon and route-flow widgets, profile-scoped dashboard widget hide/reorder/reset persistence, five novice-selectable workspace preset arrangements with persistence and mobile geometry checks, persisted loadout checks, five-route mobile overflow and duplicate-id geometry checks, provenance-gated community-pack installation, OSRS requirement/timer content, Ironman route requirements and durations, reset-timezone persistence and boundary previews, custom-task creation/deletion, live announcements, reset confirmation, timer pause/resume/clear, mobile screenshots and column strategy, profile-scoped column layout controls, game-specific More Resources links with safe external targets and close/focus behavior, profile-selection focus restoration across tracker rerenders, immediate import/export profile restoration, performance budgets, forced-colors/large-text modes, legacy redirects, and all five canonical routes
+checklist scope: 522 numbered audit items recorded; 264 are evidenced as complete and 258 remain explicitly open for future implementation or verification
 live deployment smoke: prior six-route smoke remained passing at https://rsdailies.vercel.app; current production verification also passed the OSRS/RS3 market endpoints (HTTP 200, GrandExchange.com provider, timestamped history) and a 390px hydrated OSRS watchlist add with no console errors or horizontal overflow
 ```
 

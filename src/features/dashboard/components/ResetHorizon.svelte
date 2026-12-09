@@ -3,7 +3,9 @@ import type { DashboardDataSource } from '@entities/dashboard/types';
 import type { RoutePlanSnapshot } from '@features/tracker/services/route-planner';
 import type { BoundaryTimezone } from '@shared/time/boundaries';
 import { formatDurationMs } from '@shared/time/formatters';
+import DataExportButton from '@shared/ui/DataExportButton.svelte';
 import DataSourceBadge from '@shared/ui/DataSourceBadge.svelte';
+import type { CsvRow } from '@shared/utils/csv';
 import { buildResetHorizon, getHorizonPositionPercent } from '../services/reset-horizon';
 
 let {
@@ -37,6 +39,19 @@ function resetAtLabel(lane: (typeof lanes)[number]) {
 	if (timezone === 'UTC') options.timeZone = 'UTC';
 	return new Intl.DateTimeFormat(undefined, options).format(new Date(lane.resetAt));
 }
+
+const resetExportRows = $derived.by((): CsvRow[] => [
+	['Clock', 'Open', 'Tracked', 'Complete (%)', 'Time remaining', 'Next reset', 'Reset timezone'],
+	...lanes.map((lane) => [
+		lane.label,
+		lane.openCount,
+		lane.totalCount,
+		lane.completionRate,
+		resetLabel(lane),
+		resetAtLabel(lane),
+		timezone,
+	]),
+]);
 </script>
 
 <section class="ds-horizon-widget" aria-labelledby="reset-horizon-heading">
@@ -72,8 +87,9 @@ function resetAtLabel(lane: (typeof lanes)[number]) {
 		{/each}
 	</ol>
 
-	<details class="ds-horizon-data">
-		<summary>View clock data table</summary>
+	<div class="ds-horizon-data-actions">
+		<details class="ds-horizon-data">
+			<summary>View clock data table</summary>
 		<div class="ds-horizon-table-wrap">
 			<table id="reset-horizon-data-table" class="ds-horizon-table">
 				<caption>Reset horizon data; displayed times use the {timezone} reset timezone.</caption>
@@ -94,7 +110,9 @@ function resetAtLabel(lane: (typeof lanes)[number]) {
 				</tbody>
 			</table>
 		</div>
-	</details>
+		</details>
+		<DataExportButton filename="dailyscape-reset-horizon.csv" rows={resetExportRows} label="Export CSV" ariaLabel="Export reset horizon data as CSV" />
+	</div>
 </section>
 
 <style>
@@ -125,6 +143,8 @@ function resetAtLabel(lane: (typeof lanes)[number]) {
 	.ds-horizon-list span { overflow: hidden; color: #8295a7; font-size: 0.66rem; text-overflow: ellipsis; white-space: nowrap; }
 	.ds-horizon-list-empty .ds-horizon-list-dot { background: #718294; box-shadow: none; }
 	.ds-horizon-data { margin-top: 0.7rem; color: #bdd7ed; font-size: 0.74rem; }
+	.ds-horizon-data-actions { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; margin-top: 0.7rem; }
+	.ds-horizon-data-actions .ds-horizon-data { margin-top: 0; }
 	.ds-horizon-data summary { width: fit-content; cursor: pointer; }
 	.ds-horizon-table-wrap { overflow-x: auto; margin-top: 0.45rem; }
 	.ds-horizon-table { width: 100%; border-collapse: collapse; color: #bdcad5; font-size: 0.69rem; }
@@ -132,5 +152,6 @@ function resetAtLabel(lane: (typeof lanes)[number]) {
 	.ds-horizon-table th, .ds-horizon-table td { padding: 0.35rem 0.45rem; border-top: 1px solid rgba(255, 255, 255, 0.07); text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 	.ds-horizon-table th:first-child { text-align: left; }
 	@media (max-width: 720px) { .ds-horizon-list { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 520px) { .ds-horizon-data-actions { align-items: stretch; flex-direction: column; } }
 	@media (max-width: 520px) { .ds-horizon-header { align-items: flex-start; flex-direction: column; gap: 0.35rem; } .ds-horizon-axis { margin-left: 4.7rem; } .ds-horizon-lane { gap: 0.4rem; } .ds-horizon-lane-label { flex-basis: 4.3rem; } .ds-horizon-lane-time { flex-basis: 5.5rem; } .ds-horizon-lane-time span { display: none; } }
 </style>

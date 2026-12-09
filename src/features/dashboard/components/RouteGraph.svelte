@@ -1,7 +1,9 @@
 <script lang="ts">
 import type { DashboardDataSource } from '@entities/dashboard/types';
 import type { RoutePlanSnapshot } from '@features/tracker/services/route-planner';
+import DataExportButton from '@shared/ui/DataExportButton.svelte';
 import DataSourceBadge from '@shared/ui/DataSourceBadge.svelte';
+import type { CsvRow } from '@shared/utils/csv';
 import { buildRouteGraph, getRouteGraphNode } from '../services/route-graph';
 
 let { snapshot, source = { kind: 'live-snapshot' } as DashboardDataSource } = $props<{
@@ -27,6 +29,17 @@ function requirementLabels(item: (typeof graph.items)[number]) {
 function routeState(item: (typeof graph.items)[number]) {
 	return item.timerState === 'ready' ? 'Ready now' : 'Route activity';
 }
+
+const routeExportRows = $derived.by((): CsvRow[] => [
+	['Step', 'Activity', 'Area', 'State', 'Requirements'],
+	...graph.items.map((item, index) => [
+		index + 1,
+		item.name,
+		item.sectionLabel,
+		routeState(item),
+		requirementLabels(item),
+	]),
+]);
 </script>
 
 <section class="ds-route-graph-widget" aria-labelledby="route-graph-heading">
@@ -68,8 +81,9 @@ function routeState(item: (typeof graph.items)[number]) {
 		{#if graph.items.length === 0}<li class="ds-route-graph-empty">No open activities are available to map.</li>{/if}
 	</ol>
 
-	<details class="ds-route-graph-data">
-		<summary>View route data table</summary>
+	<div class="ds-route-graph-data-actions">
+		<details class="ds-route-graph-data">
+			<summary>View route data table</summary>
 		<div class="ds-route-graph-table-wrap">
 			<table id="route-graph-data-table" class="ds-route-graph-table">
 				<caption>Keyboard-readable run flow data</caption>
@@ -89,7 +103,9 @@ function routeState(item: (typeof graph.items)[number]) {
 				</tbody>
 			</table>
 		</div>
-	</details>
+		</details>
+		<DataExportButton filename="dailyscape-run-flow.csv" rows={routeExportRows} label="Export CSV" ariaLabel="Export run flow data as CSV" />
+	</div>
 </section>
 
 <style>
@@ -114,6 +130,8 @@ function routeState(item: (typeof graph.items)[number]) {
 	.ds-route-graph-fallback small { overflow: hidden; color: #8295a7; font-size: 0.66rem; text-overflow: ellipsis; white-space: nowrap; }
 	.ds-route-graph-empty { color: #8295a7; font-size: 0.75rem; }
 	.ds-route-graph-data { margin-top: 0.7rem; color: #bdd7ed; font-size: 0.74rem; }
+	.ds-route-graph-data-actions { display: flex; align-items: flex-start; justify-content: space-between; gap: 0.75rem; margin-top: 0.7rem; }
+	.ds-route-graph-data-actions .ds-route-graph-data { margin-top: 0; }
 	.ds-route-graph-data summary { width: fit-content; cursor: pointer; }
 	.ds-route-graph-table-wrap { overflow-x: auto; margin-top: 0.45rem; }
 	.ds-route-graph-table { width: 100%; border-collapse: collapse; color: #bdcad5; font-size: 0.69rem; }
@@ -121,5 +139,6 @@ function routeState(item: (typeof graph.items)[number]) {
 	.ds-route-graph-table th, .ds-route-graph-table td { padding: 0.35rem 0.45rem; border-top: 1px solid rgba(255, 255, 255, 0.07); text-align: left; vertical-align: top; }
 	.ds-route-graph-table th:first-child, .ds-route-graph-table td:first-child { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 	@media (max-width: 720px) { .ds-route-graph-fallback { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+	@media (max-width: 520px) { .ds-route-graph-data-actions { align-items: stretch; flex-direction: column; } }
 	@media (max-width: 520px) { .ds-route-graph-canvas svg { min-height: 9rem; } .ds-route-graph-fallback { grid-template-columns: 1fr; } }
 </style>

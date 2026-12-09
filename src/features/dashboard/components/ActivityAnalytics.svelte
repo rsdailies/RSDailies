@@ -1,5 +1,7 @@
 <script lang="ts">
+import DataExportButton from '@shared/ui/DataExportButton.svelte';
 import DataSourceBadge from '@shared/ui/DataSourceBadge.svelte';
+import type { CsvRow } from '@shared/utils/csv';
 import type { DashboardHistoryWindow, DashboardQueryMap } from '../services/dashboard-query';
 
 let { queries } = $props<{ queries: DashboardQueryMap }>();
@@ -31,6 +33,18 @@ function formatDate(value: string) {
 function percent(value: number, total: number) {
 	return total > 0 ? Math.round((value / total) * 100) : 0;
 }
+
+const activityExportRows = $derived.by((): CsvRow[] => [
+	['Date', 'Completed events', 'Timer starts', 'Resets', 'Window (days)', 'Date interpretation'],
+	...selected.history.map((bucket) => [
+		bucket.date,
+		bucket.completed,
+		bucket.timerStarts,
+		bucket.resets,
+		selectedWindow,
+		'Browser local calendar date',
+	]),
+]);
 </script>
 
 <section class="ds-analytics-widget" aria-labelledby="activity-analytics-heading">
@@ -90,7 +104,7 @@ function percent(value: number, total: number) {
 					<h4 id="completion-activity-heading">Completed activity by day</h4>
 					<p>Each point is a locally recorded completion event.</p>
 				</div>
-				<span>Peak: {chart.max}</span>
+				<div class="ds-analytics-chart-actions"><span>Peak: {chart.max} events/day</span><DataExportButton filename={`dailyscape-activity-${selectedWindow}d.csv`} rows={activityExportRows} label="Export CSV" ariaLabel={`Export ${selectedWindow}-day activity data as CSV`} /></div>
 			</div>
 			<svg viewBox={`0 0 ${chart.width} ${chart.height}`} role="img" aria-label={`${selectedWindow}-day completed activity chart; peak ${chart.max} events in one day`} preserveAspectRatio="none">
 				<line x1="0" y1={chart.bottom} x2={chart.width} y2={chart.bottom} />
@@ -98,7 +112,7 @@ function percent(value: number, total: number) {
 				<polyline points={chart.points} />
 			</svg>
 			<figcaption>
-				<span>{formatDate(selected.history[0].date)}</span>
+				<span>{formatDate(selected.history[0].date)} · local date</span>
 				<span>{formatDate(selected.history.at(-1)?.date || selected.history[0].date)}</span>
 			</figcaption>
 		</figure>
@@ -191,6 +205,8 @@ function percent(value: number, total: number) {
 	.ds-analytics-metrics small { color: var(--ds-muted); font-size: 0.68rem; }
 	.ds-analytics-chart { margin: 0.75rem 0 0; padding: 0.7rem; border: 1px solid rgba(120, 165, 207, 0.14); border-radius: 7px; background: radial-gradient(circle at 50% 50%, rgba(64, 131, 202, 0.08), transparent 65%); }
 	.ds-analytics-chart-heading > span { color: #8fa1b2; font-size: 0.7rem; font-variant-numeric: tabular-nums; }
+	.ds-analytics-chart-actions, .ds-market-chart-actions { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 0.45rem; }
+	.ds-analytics-chart-actions > span { color: #8fa1b2; font-size: 0.7rem; font-variant-numeric: tabular-nums; }
 	.ds-analytics-chart svg { display: block; width: 100%; height: 10rem; margin-top: 0.6rem; overflow: visible; }
 	.ds-analytics-chart line { stroke: rgba(146, 173, 199, 0.2); stroke-dasharray: 4 4; stroke-width: 1; }
 	.ds-analytics-chart polyline { fill: none; stroke: #79d18e; stroke-linecap: round; stroke-linejoin: round; stroke-width: 3; vector-effect: non-scaling-stroke; }

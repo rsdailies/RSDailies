@@ -175,10 +175,20 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 	await horizon.getByText('View clock data table', { exact: true }).click();
 	await expect(horizon.locator('#reset-horizon-data-table')).toBeVisible();
 	await expect(horizon.locator('#reset-horizon-data-table')).toContainText('Reset horizon data');
+	const [horizonDownload] = await Promise.all([
+		page.waitForEvent('download'),
+		horizon.getByRole('button', { name: 'Export reset horizon data as CSV' }).click(),
+	]);
+	expect(horizonDownload.suggestedFilename()).toBe('dailyscape-reset-horizon.csv');
 	const routeGraph = center.locator('.ds-route-graph-widget');
 	await routeGraph.getByText('View route data table', { exact: true }).click();
 	await expect(routeGraph.locator('#route-graph-data-table')).toBeVisible();
 	await expect(routeGraph.locator('#route-graph-data-table')).toContainText('Requirements');
+	const [routeDownload] = await Promise.all([
+		page.waitForEvent('download'),
+		routeGraph.getByRole('button', { name: 'Export run flow data as CSV' }).click(),
+	]);
+	expect(routeDownload.suggestedFilename()).toBe('dailyscape-run-flow.csv');
 	await expect(center.locator('.ds-horizon-widget .ds-horizon-meta .ds-source-badge')).toHaveAttribute(
 		'aria-label',
 		/^Live snapshot, as of /,
@@ -202,8 +212,14 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 	const market = center.locator('.ds-market-widget');
 	await expect(market.getByText('OSRS · Abyssal whip', { exact: true })).toBeVisible();
 	await expect(market.getByRole('heading', { name: '7-day price movement' })).toBeVisible();
+	await expect(market.getByText(/Units: GP per item/)).toBeVisible();
 	await expect(market.locator('.ds-source-badge')).toHaveAttribute('aria-label', /^External feed, as of /);
 	await expect(market.getByText(/Prices are in GP/)).toBeVisible();
+	const [marketDownload] = await Promise.all([
+		page.waitForEvent('download'),
+		market.getByRole('button', { name: 'Export market price data as CSV' }).click(),
+	]);
+	expect(marketDownload.suggestedFilename()).toBe('dailyscape-osrs-market-4151.csv');
 	await expect(market.getByText(/default Abyssal whip view is not saved yet/)).toBeVisible();
 	await market.getByLabel('Add by GE item ID').fill('11832');
 	await market.getByRole('button', { name: 'Add item' }).click();
