@@ -355,7 +355,7 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [ ] 272 Verify every running timer has a pause action.
 - [ ] 273 Verify every paused timer has a resume action.
 - [ ] 274 Verify every timer has a clear action when active.
-- [ ] 275 Verify timer action labels include task context where needed.
+- [x] 275 Verify timer action labels include task context where needed.
 - [ ] 276 Verify timer state survives a route change.
 - [ ] 277 Verify timer state survives a reload.
 - [ ] 278 Verify timer state remains profile-scoped.

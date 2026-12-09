@@ -160,6 +160,18 @@ test('command center exposes a live route queue and generated loadout checklist'
 	await expect(center.getByRole('heading', { name: 'Recommended route' })).toBeVisible();
 	await expect(center.locator('.ds-route-item')).not.toHaveCount(0);
 	await expect(center.locator('.ds-route-item').first()).toContainText('Why next:');
+	await expect(
+		center
+			.locator('.ds-route-item')
+			.first()
+			.getByRole('button', { name: /Mark complete:/ }),
+	).toHaveAttribute('aria-label', /: .+/);
+	await expect(
+		center
+			.locator('.ds-route-item')
+			.first()
+			.getByRole('button', { name: /Pin to overview:/ }),
+	).toHaveCount(1);
 	await expect(center.getByText('Stage requirements')).toBeVisible();
 	await expect(center.getByRole('heading', { name: 'Reset horizon' })).toHaveCount(0);
 	await expect(center.getByRole('heading', { name: 'Run flow' })).toHaveCount(0);
@@ -260,18 +272,28 @@ test('dashboard checklist actions persist and canonical pages have no mobile ove
 				viewportWidth: document.documentElement.clientWidth,
 				duplicates: [...new Set(duplicates)],
 				zeroSizedControls: controls.filter((control) => control.width < 1 || control.height < 1),
+				mobileNotes: (() => {
+					const notes = document.querySelector('.ds-section .activity_table td.activity_notes .notes-container');
+					if (!notes) return null;
+					const style = getComputedStyle(notes);
+					return { maxHeight: style.maxHeight, overflow: style.overflow };
+				})(),
 			};
 		});
 		expect(geometry.documentWidth, `${route} overflows horizontally`).toBeLessThanOrEqual(geometry.viewportWidth);
 		expect(geometry.duplicates, `${route} has duplicate ids`).toEqual([]);
 		expect(geometry.zeroSizedControls, `${route} has unusable controls`).toEqual([]);
+		expect(geometry.mobileNotes, `${route} has no readable task notes`).toEqual({
+			maxHeight: 'none',
+			overflow: 'visible',
+		});
 	}
 
 	await page.goto('/osrs/tasks');
 	await openInsights(page);
 	const sourceRow = taskRow(page, 'osrs-zaff-battlestaves');
 	await sourceRow.hover();
-	await sourceRow.getByRole('button', { name: 'Pin to overview' }).click();
+	await sourceRow.getByRole('button', { name: /Pin to overview:/ }).click();
 	await expect(page.locator('.ds-command-center').getByRole('heading', { name: 'Pinned route' })).toBeVisible();
 	const checklist = page.locator('.ds-requirement-list input[type="checkbox"]').first();
 	await checklist.check();
@@ -425,7 +447,7 @@ test('mobile tracker tables use a compact column strategy', async ({ page }) => 
 
 	// Table layout can introduce a fractional subpixel on Linux Chromium.
 	expect(Number.parseFloat(statusWidth)).toBeLessThanOrEqual(49);
-	expect(notesMaxHeight).not.toBe('none');
+	expect(notesMaxHeight).toBe('none');
 });
 
 test('canonical routes produce mobile screenshot captures', async ({ page }, testInfo) => {
@@ -607,12 +629,14 @@ test('farming timers can pause and resume without clearing progress', async ({ p
 	await page.goto('/rs3/timers');
 	const row = taskRow(page, 'timers::herb-falador');
 	await row.getByRole('button', { name: 'Start timer' }).click();
-	await expect(row.getByRole('button', { name: 'Pause timer' })).toBeVisible();
-	await row.getByRole('button', { name: 'Pause timer' }).click();
-	await expect(row.getByRole('button', { name: 'Resume timer' })).toBeVisible();
-	await row.getByRole('button', { name: 'Resume timer' }).click();
-	await expect(row.getByRole('button', { name: 'Pause timer' })).toBeVisible();
-	await row.getByRole('button', { name: 'Clear timer' }).click();
+	const pause = row.getByRole('button', { name: /Pause timer:/ });
+	await expect(pause).toHaveAccessibleName(/Pause timer: .*Falador/);
+	await pause.click();
+	const resume = row.getByRole('button', { name: /Resume timer:/ });
+	await expect(resume).toHaveAccessibleName(/Resume timer: .*Falador/);
+	await resume.click();
+	await expect(row.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+	await row.getByRole('button', { name: /Clear timer for/ }).click();
 	await expect(row.getByRole('button', { name: 'Start timer' })).toBeVisible();
 });
 

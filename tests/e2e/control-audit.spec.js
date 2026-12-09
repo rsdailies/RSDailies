@@ -204,7 +204,10 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 	await expect(analytics.getByRole('button', { name: 'Show the last 7 days' })).toBeVisible();
 	await analytics.getByRole('button', { name: 'Show the last 7 days' }).click();
 	await expect(analytics.getByText('7-day window', { exact: true })).toBeVisible();
-	await center.getByRole('button', { name: 'Done' }).first().click();
+	await center
+		.getByRole('button', { name: /Mark complete:/ })
+		.first()
+		.click();
 	await expect(analytics.getByRole('heading', { name: 'Completed activity by day' })).toBeVisible();
 	await expect(analytics.locator('.ds-source-badge').first()).toHaveAttribute('aria-label', /^Local history, as of /);
 	await analytics.getByText('View daily data table', { exact: true }).click();

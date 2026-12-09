@@ -4,7 +4,7 @@ import { formatDurationMs } from '@shared/time/formatters';
 import { timeStore } from '@shared/time/time-store';
 import { getTimers, pauseTimer, resumeTimer } from '../services/timer-runtime';
 
-let { id = '' } = $props();
+let { id = '', taskName = '' } = $props();
 
 const timers = $derived.by(() => {
 	$timeStore;
@@ -35,7 +35,7 @@ function togglePause(event: MouseEvent) {
 	<span class="ds-timer-display" class:ready={isReady} class:paused={isPaused}>
 		{text}
 		{#if !isReady}
-			<button type="button" class="ds-timer-control" onclick={togglePause} aria-label={isPaused ? 'Resume timer' : 'Pause timer'}>
+			<button type="button" class="ds-timer-control" onclick={togglePause} aria-label={`${isPaused ? 'Resume timer' : 'Pause timer'}${taskName ? `: ${taskName}` : ''}`}>
 				{isPaused ? 'Resume' : 'Pause'}
 			</button>
 		{/if}

@@ -10,21 +10,26 @@
 	}
 
 	.activity_table td.activity_notes .notes-container {
-		max-height: 2.45rem;
-		overflow: hidden;
+		max-height: none;
+		overflow: visible;
 	}
 
 	.activity_table td.activity_notes {
 		padding: 0 0.45rem;
-		font-size: 0.76rem;
-		line-height: 1.05rem;
+		font-size: 0.9rem;
+		line-height: 1.25rem;
 	}
 
 	.activity_table td.activity_notes .activity_desc,
 	.activity_table td.activity_notes .note-text,
 	.activity_table td.activity_notes .detail-line {
-		font-size: 0.76rem;
-		line-height: 1.05rem;
+		font-size: 0.9rem;
+		line-height: 1.25rem;
+	}
+
+	.activity_table td.activity_notes .activity-metadata {
+		font-size: 0.82rem;
+		line-height: 1.15rem;
 	}
 
 	.activity_table col.activity_col_status {
@@ -438,13 +443,13 @@
 	}
 
 	.activity_table tbody tr.ds-task-row > td.activity_notes .notes-container {
-		max-height: 9999px;
+		max-height: none;
 		overflow: visible;
 	}
 
 	.activity_table tbody tr.ds-task-row > td.activity_notes .note-text,
 	.activity_table tbody tr.ds-task-row > td.activity_notes .detail-line {
-		font-size: 0.83rem;
+		font-size: 0.9rem;
 		line-height: 1.3;
 	}
 

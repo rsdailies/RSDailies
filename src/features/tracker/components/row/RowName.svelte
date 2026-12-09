@@ -21,6 +21,6 @@ const href = $derived(resolveWikiHref(wiki));
 	{/if}
 
 	<div class="row-actions">
-		<RowActions {pinned} {hidden} onPin={onPin} onHide={onHide} {onDelete} />
+		<RowActions {pinned} {hidden} taskName={displayName} onPin={onPin} onHide={onHide} {onDelete} />
 	</div>
 </td>

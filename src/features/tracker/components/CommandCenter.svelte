@@ -214,8 +214,8 @@ function isVisible(item: RoutePlanItem) {
 								<small>Why next: {whyNext(item)}</small>
 							</div>
 							<div class="ds-route-actions">
-								<button type="button" class="ds-route-action" onclick={() => tracker.toggleComplete(item.sectionId, item.taskId, item.name)}>{item.completed ? 'Undo' : 'Done'}</button>
-								<button type="button" class="ds-route-action ds-route-action-muted" onclick={() => tracker.togglePin(item.sectionId, item.taskId, item.name)}>{item.pinned ? 'Pinned' : 'Pin'}</button>
+								<button type="button" class="ds-route-action" aria-label={`${item.completed ? 'Mark incomplete' : 'Mark complete'}: ${item.name}`} title={`${item.completed ? 'Mark incomplete' : 'Mark complete'}: ${item.name}`} onclick={() => tracker.toggleComplete(item.sectionId, item.taskId, item.name)}>{item.completed ? 'Undo' : 'Done'}</button>
+								<button type="button" class="ds-route-action ds-route-action-muted" aria-label={`${item.pinned ? 'Unpin from overview' : 'Pin to overview'}: ${item.name}`} title={`${item.pinned ? 'Unpin from overview' : 'Pin to overview'}: ${item.name}`} onclick={() => tracker.togglePin(item.sectionId, item.taskId, item.name)}>{item.pinned ? 'Pinned' : 'Pin'}</button>
 							</div>
 						</li>
 					{/each}

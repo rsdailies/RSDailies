@@ -6,6 +6,7 @@ let {
 	hidden = false,
 	showHide = true,
 	showDelete = false,
+	taskName = '',
 	onPin,
 	onHide,
 	onDelete,
@@ -14,6 +15,7 @@ let {
 	hidden?: boolean;
 	showHide?: boolean;
 	showDelete?: boolean;
+	taskName?: string;
 	onPin?: () => void;
 	onHide?: () => void;
 	onDelete?: () => void;
@@ -25,6 +27,8 @@ function handleAction(fn?: () => void) {
 		fn?.();
 	};
 }
+
+const context = $derived(taskName ? `: ${taskName}` : '');
 </script>
 
 <AppButton
@@ -34,8 +38,8 @@ function handleAction(fn?: () => void) {
 	className="pin-button"
 	active={pinned}
 	ariaPressed={pinned}
-	title={pinned ? 'Unpin from overview' : 'Pin to overview'}
-	ariaLabel={pinned ? 'Unpin from overview' : 'Pin to overview'}
+	title={`${pinned ? 'Unpin from overview' : 'Pin to overview'}${context}`}
+	ariaLabel={`${pinned ? 'Unpin from overview' : 'Pin to overview'}${context}`}
 	onclick={handleAction(onPin)}
 >
 	&#128204;
@@ -46,8 +50,8 @@ function handleAction(fn?: () => void) {
 		variant="secondary"
 		size="sm"
 		className="hide-button"
-		title="Hide task"
-		ariaLabel="Hide task"
+		title={`Hide task${context}`}
+		ariaLabel={`Hide task${context}`}
 		onclick={handleAction(onHide)}
 	>
 		&times;
@@ -59,8 +63,8 @@ function handleAction(fn?: () => void) {
 		variant="ghost-danger"
 		size="sm"
 		className="delete-button"
-		title="Delete custom task"
-		ariaLabel="Delete custom task"
+		title={`Delete custom task${context}`}
+		ariaLabel={`Delete custom task${context}`}
 		onclick={handleAction(onDelete)}
 	>
 		&times;
