@@ -273,10 +273,10 @@ This is the working 220-item scope for the overhaul. A checked item is covered b
 - [x] 202 Document production build and preview.
 - [x] 203 Document optional filesystem sync.
 - [x] 204 Document Vercel deployment configuration.
-- [ ] 205 Add deployment smoke checks against the live URL.
+- [x] 205 Add deployment smoke checks against the live URL.
 - [x] 206 Add error reporting with privacy-safe payloads.
 - [x] 207 Add content freshness monitoring.
-- [ ] 208 Add uptime monitoring for the profile API.
+- [x] 208 Add uptime monitoring for the profile API.
 - [x] 209 Add a release checklist.
 - [x] 210 Add a rollback checklist.
 

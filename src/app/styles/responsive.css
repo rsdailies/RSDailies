@@ -2,7 +2,7 @@
 	/* Keep the two high-signal columns usable on narrow screens while allowing
 	 * the full desktop layout to remain profile-configurable. */
 	.activity_table col.activity_col_name {
-		width: min(52vw, 280px) !important;
+		width: min(46vw, 250px) !important;
 	}
 
 	.activity_table col.activity_col_notes {
@@ -10,12 +10,47 @@
 	}
 
 	.activity_table td.activity_notes .notes-container {
-		max-height: 3.2rem;
+		max-height: 2.45rem;
 		overflow: hidden;
+	}
+
+	.activity_table td.activity_notes {
+		padding: 0 0.45rem;
+		font-size: 0.76rem;
+		line-height: 1.05rem;
+	}
+
+	.activity_table td.activity_notes .activity_desc,
+	.activity_table td.activity_notes .note-text,
+	.activity_table td.activity_notes .detail-line {
+		font-size: 0.76rem;
+		line-height: 1.05rem;
 	}
 
 	.activity_table col.activity_col_status {
 		width: 48px;
+	}
+
+	/* Penguin rows use a separate five-column schema. Keep their wide desktop
+	 * notes column from forcing the whole document wider than the viewport. */
+	.activity_table col.penguin_col_name {
+		width: min(36vw, 170px) !important;
+	}
+
+	.activity_table col.penguin_col_points {
+		width: 52px !important;
+	}
+
+	.activity_table col.penguin_col_notes {
+		width: auto !important;
+	}
+
+	.activity_table col.penguin_col_warning {
+		width: 0 !important;
+	}
+
+	.activity_table col.penguin_col_status {
+		width: 48px !important;
 	}
 
 	.activity_table td.activity_name a,

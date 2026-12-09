@@ -39,6 +39,10 @@ export const StorageKeyBuilder = Object.freeze({
 		return 'dashboardLayout';
 	},
 
+	dashboardRequirements() {
+		return 'dashboardRequirements';
+	},
+
 	timers() {
 		return 'timers';
 	},

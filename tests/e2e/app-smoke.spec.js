@@ -176,6 +176,49 @@ test('dashboard widgets can be hidden, persisted, and restored without changing 
 	await expect(page.locator('.ds-command-center').getByRole('heading', { name: 'Stage requirements' })).toBeVisible();
 });
 
+test('dashboard checklist actions persist and canonical pages have no mobile overflow or duplicate ids', async ({
+	page,
+}) => {
+	await page.setViewportSize({ width: 640, height: 900 });
+	for (const route of ['/rs3/tasks', '/rs3/gathering', '/rs3/timers', '/osrs/tasks', '/osrs/ironman']) {
+		await page.goto(route);
+		const geometry = await page.evaluate(() => {
+			const ids = [...document.querySelectorAll('[id]')].map((node) => node.id).filter(Boolean);
+			const duplicates = ids.filter((id, index) => ids.indexOf(id) !== index);
+			const controls = [...document.querySelectorAll('button, a, input, select, textarea, [role="button"]')]
+				.filter((node) => {
+					const style = getComputedStyle(node);
+					const rect = node.getBoundingClientRect();
+					return style.display !== 'none' && style.visibility !== 'hidden' && rect.width > 0 && rect.height > 0;
+				})
+				.map((node) => ({
+					label: node.getAttribute('aria-label') || node.textContent?.trim().slice(0, 60),
+					width: node.getBoundingClientRect().width,
+					height: node.getBoundingClientRect().height,
+				}));
+			return {
+				documentWidth: document.documentElement.scrollWidth,
+				viewportWidth: document.documentElement.clientWidth,
+				duplicates: [...new Set(duplicates)],
+				zeroSizedControls: controls.filter((control) => control.width < 1 || control.height < 1),
+			};
+		});
+		expect(geometry.documentWidth, `${route} overflows horizontally`).toBeLessThanOrEqual(geometry.viewportWidth);
+		expect(geometry.duplicates, `${route} has duplicate ids`).toEqual([]);
+		expect(geometry.zeroSizedControls, `${route} has unusable controls`).toEqual([]);
+	}
+
+	await page.goto('/osrs/tasks');
+	const sourceRow = taskRow(page, 'osrs-zaff-battlestaves');
+	await sourceRow.hover();
+	await sourceRow.getByRole('button', { name: 'Pin to overview' }).click();
+	await expect(page.locator('.ds-command-center').getByRole('heading', { name: 'Pinned route' })).toBeVisible();
+	const checklist = page.locator('.ds-requirement-list input[type="checkbox"]').first();
+	await checklist.check();
+	await page.reload();
+	await expect(page.locator('.ds-requirement-list input[type="checkbox"]').first()).toBeChecked();
+});
+
 test('community content packs require provenance and render only after opt-in install', async ({ page }) => {
 	await page.goto('/osrs/tasks');
 	const packJson = JSON.stringify({

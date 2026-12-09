@@ -38,7 +38,9 @@ let {
 	game?: string;
 }>();
 
-let requirementChecks = $state<Record<string, boolean>>({});
+let requirementChecks = $state<Record<string, boolean>>(
+	load<Record<string, boolean>>(StorageKeyBuilder.dashboardRequirements(), {}),
+);
 let widgetLayout = $state<DashboardLayout>(
 	normalizeDashboardLayout(load(StorageKeyBuilder.dashboardLayout(), DEFAULT_DASHBOARD_LAYOUT)),
 );
@@ -80,6 +82,7 @@ function requirementKey(kind: string, label: string) {
 
 function toggleRequirement(key: string) {
 	requirementChecks[key] = !requirementChecks[key];
+	save(StorageKeyBuilder.dashboardRequirements(), requirementChecks);
 }
 
 function persistLayout(next: DashboardLayout) {
@@ -111,7 +114,11 @@ function isVisible(item: RoutePlanItem) {
 }
 </script>
 
-<section class="ds-command-center" aria-labelledby="command-center-heading" data-game={game}>
+<section
+	class="ds-command-center"
+	aria-labelledby="command-center-heading"
+	data-game={game}
+>
 	<div class="ds-command-center-header">
 		<div>
 			<p class="ds-command-eyebrow">Live profile command center</p>

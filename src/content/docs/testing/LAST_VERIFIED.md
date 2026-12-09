@@ -54,15 +54,16 @@ hash action-link audit: pass
 mojibake audit: pass for 268 text files
 line-ending audit: pass for 268 LF-only text files
 dependency audit: pass
-repository hygiene audit: pass for 216 tracked files
+repository hygiene audit: pass for 289 tracked files
 route audit: pass for 5 canonical routes
 timer audit: pass for 40 timer entries across 2 timer sections
 build: pass, canonical routes built and server output generated
 heading audit: pass for 5 canonical routes
-asset budget audit: pass, largest CSS bundle 59.8 KB raw and /rs3/tasks route CSS 63.0 KB raw
+asset budget audit: pass, largest CSS bundle 59.8 KB raw and /rs3/tasks route CSS 64.1 KB raw
 runtime: Node.js 24.21.0 satisfies the Node.js 22.12.0 minimum
 control coverage audit: pass for 6 built routes and 50 route markers, including shared navigation controls, command center, community-pack installation, custom-task controls, expanded OSRS content, and Ironman route coverage
-e2e: 42 pass, 0 fail, including visual snapshots, critical axe accessibility smoke coverage, profile API health, command-center route planning and loadout generation, reset-horizon and route-flow widgets, profile-scoped dashboard widget hide/reorder/reset persistence, provenance-gated community-pack installation, OSRS requirement/timer content, Ironman route requirements and durations, reset-timezone persistence and boundary previews, custom-task creation/deletion, live announcements, reset confirmation, timer pause/resume, mobile screenshots and column strategy, profile-scoped column layout controls, focus restoration, performance budgets, forced-colors/large-text modes, legacy redirects, and all five canonical routes
+e2e: 43 pass, 0 fail, including visual snapshots, critical axe accessibility smoke coverage, profile API health, command-center route planning and loadout generation, reset-horizon and route-flow widgets, profile-scoped dashboard widget hide/reorder/reset persistence, persisted loadout checks, five-route mobile overflow and duplicate-id geometry checks, provenance-gated community-pack installation, OSRS requirement/timer content, Ironman route requirements and durations, reset-timezone persistence and boundary previews, custom-task creation/deletion, live announcements, reset confirmation, timer pause/resume, mobile screenshots and column strategy, profile-scoped column layout controls, focus restoration, performance budgets, forced-colors/large-text modes, legacy redirects, and all five canonical routes
+live deployment smoke: pass for 6 routes at https://rsdailies-ffea14t9n-zahzr.vercel.app; profile API health monitor: pass in 255 ms
 ```
 
 ## Browser smoke tests

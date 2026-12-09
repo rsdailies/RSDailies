@@ -654,6 +654,7 @@ div.table_container[data-hide="hide"] .section-panel-controls .section-panel-exp
 	overflow: hidden;
 	text-overflow: ellipsis;
 	padding: 0 var(--ds-name-padding-right) 0 var(--ds-name-padding-left);
+	font-weight: 700;
 }
 
 .activity_table td.activity_name a:hover,
@@ -726,18 +727,18 @@ div.table_container[data-hide="hide"] .section-panel-controls .section-panel-exp
 /* Incomplete states for warning cell to match incomplete notes red background */
 .activity_table tr[data-completed="false"] td.activity_warning,
 .activity_table tr[data-completed="idle"] td.activity_warning {
-	background-color: #590505 !important;
-	box-shadow: inset 0 0 0 9999px #590505 !important;
+	background-color: var(--ds-row-incomplete-solid) !important;
+	box-shadow: inset 0 0 0 9999px var(--ds-row-incomplete-solid) !important;
 }
 
 .activity_table tr:hover[data-completed="false"] td.activity_warning,
 .activity_table tr:hover[data-completed="idle"] td.activity_warning {
-	background-color: #3b0404 !important;
-	box-shadow: inset 0 0 0 9999px #3b0404 !important;
+	background-color: var(--ds-row-incomplete-solid-hover) !important;
+	box-shadow: inset 0 0 0 9999px var(--ds-row-incomplete-solid-hover) !important;
 }
 
 .activity_table tbody td {
-	font-weight: bold !important;
+	font-weight: 500 !important;
 }
 
 .activity_table td.activity_status {
@@ -772,6 +773,7 @@ div.table_container[data-hide="hide"] .section-panel-controls .section-panel-exp
 	white-space: normal;
 	line-height: 1.15rem;
 	font-size: var(--ds-table-font-size);
+	font-weight: 450;
 }
 
 .activity_note_line {
@@ -867,26 +869,26 @@ div.table_container[data-hide="hide"] .section-panel-controls .section-panel-exp
 }
 
 .activity_table tbody tr.custom-task-row td.custom-task-notes {
-	background-color: #590505;
-	box-shadow: inset 0 0 0 9999px #590505;
+	background-color: var(--ds-row-incomplete-solid);
+	box-shadow: inset 0 0 0 9999px var(--ds-row-incomplete-solid);
 	padding: 0.48rem 0.78rem;
 }
 
 .activity_table tbody tr.custom-task-row:hover td.custom-task-notes,
 .activity_table tbody tr.custom-task-row:focus-within td.custom-task-notes {
-	background-color: #3b0404;
-	box-shadow: inset 0 0 0 9999px #3b0404;
+	background-color: var(--ds-row-incomplete-solid-hover);
+	box-shadow: inset 0 0 0 9999px var(--ds-row-incomplete-solid-hover);
 }
 
 .activity_table tbody tr.custom-task-row td.custom-task-status {
-	background-color: #590505;
-	box-shadow: inset 0 0 0 9999px #590505;
+	background-color: var(--ds-row-incomplete-solid);
+	box-shadow: inset 0 0 0 9999px var(--ds-row-incomplete-solid);
 }
 
 .activity_table tbody tr.custom-task-row:hover td.custom-task-status,
 .activity_table tbody tr.custom-task-row:focus-within td.custom-task-status {
-	background-color: #3b0404;
-	box-shadow: inset 0 0 0 9999px #3b0404;
+	background-color: var(--ds-row-incomplete-solid-hover);
+	box-shadow: inset 0 0 0 9999px var(--ds-row-incomplete-solid-hover);
 }
 
 .activity_table tbody tr.custom-task-row td.custom-task-notes .activity_desc {
