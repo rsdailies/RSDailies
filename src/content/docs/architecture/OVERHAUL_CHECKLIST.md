@@ -417,19 +417,19 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [ ] 328 Verify Escape returns focus to the mobile navigation trigger.
 - [ ] 329 Verify outside click closes the mobile navigation.
 - [ ] 330 Verify outside click does not activate a link accidentally.
-- [ ] 331 Verify More Resources opens on RS3.
-- [ ] 332 Verify More Resources opens on OSRS.
-- [ ] 333 Verify More Resources uses game-specific links.
-- [ ] 334 Verify More Resources has a labelled menu.
-- [ ] 335 Verify external resource links use safe target attributes.
+- [x] 331 Verify More Resources opens on RS3.
+- [x] 332 Verify More Resources opens on OSRS.
+- [x] 333 Verify More Resources uses game-specific links.
+- [x] 334 Verify More Resources has a labelled menu.
+- [x] 335 Verify external resource links use safe target attributes.
 - [ ] 336 Verify resource links are visibly distinguishable.
-- [ ] 337 Verify resource menu closes after navigation.
-- [ ] 338 Verify resource menu closes on Escape.
+- [x] 337 Verify resource menu closes after navigation.
+- [x] 338 Verify resource menu closes on Escape.
 - [ ] 339 Verify profile menu closes after profile selection.
 - [ ] 340 Verify settings menu closes without accidental navigation.
 - [ ] 341 Verify import/export opens from the navigation.
-- [ ] 342 Verify each navigation trigger exposes expanded state.
-- [ ] 343 Verify each navigation trigger restores focus.
+- [x] 342 Verify each navigation trigger exposes expanded state.
+- [x] 343 Verify each navigation trigger restores focus.
 - [ ] 344 Verify navigation remains usable with a keyboard only.
 - [ ] 345 Verify navigation remains usable in forced-colors mode.
 

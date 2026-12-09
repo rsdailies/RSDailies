@@ -79,6 +79,43 @@ test('control audit: dashboard widget menu exposes reversible actions', async ({
 	await expect(menu).toBeHidden();
 });
 
+test('control audit: More Resources is game-specific, safe, and closes cleanly', async ({ page }) => {
+	for (const [route, expectedLabel, expectedWiki] of [
+		['/rs3/tasks', 'RS3 resources', 'RuneScape Wiki'],
+		['/osrs/tasks', 'OSRS resources', 'Old School RuneScape Wiki'],
+	]) {
+		await page.goto(route);
+		const trigger = page.getByRole('button', { name: 'More Resources' });
+		for (const navigationTrigger of [
+			page.getByRole('button', { name: 'More Resources' }),
+			page.getByRole('button', { name: /Profiles/i }),
+			page.getByRole('button', { name: 'Settings' }),
+			page.locator('#main-nav-toggle'),
+		]) {
+			await expect(navigationTrigger).toHaveAttribute('aria-expanded', 'false');
+			await expect(navigationTrigger).toHaveAttribute('aria-controls', /.+/);
+		}
+		await trigger.click();
+
+		const menu = page.locator('#resources-control');
+		await expect(menu).toHaveRole('menu');
+		await expect(menu).toHaveAttribute('aria-labelledby', 'resources-button');
+		await expect(menu.getByText(expectedLabel, { exact: true })).toBeVisible();
+		const wiki = menu.getByRole('link', { name: expectedWiki });
+		await expect(wiki).toHaveAttribute('target', '_blank');
+		await expect(wiki).toHaveAttribute('rel', /noopener/);
+
+		await page.keyboard.press('Escape');
+		await expect(menu).toBeHidden();
+		await expect(trigger).toBeFocused();
+		await expect(trigger).toHaveAttribute('aria-expanded', 'false');
+
+		await trigger.click();
+		await menu.getByRole('link', { name: expectedWiki }).click({ noWaitAfter: true });
+		await expect(menu).toBeHidden();
+	}
+});
+
 test('control audit: dashboard visuals expose honest source and freshness labels', async ({ page }) => {
 	const now = Date.now();
 	await page.route('**/api/market/osrs/*', async (route) => {

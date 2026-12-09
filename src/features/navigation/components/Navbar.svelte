@@ -22,7 +22,12 @@ function closeMenus(options: { keepNav?: boolean; returnFocusTo?: HTMLButtonElem
 	activeMenu = null;
 	if (!options.keepNav) navOpen = false;
 	if (options.returnFocusTo && typeof window !== 'undefined') {
-		window.requestAnimationFrame(() => options.returnFocusTo?.focus());
+		const trigger = options.returnFocusTo;
+		const triggerId = trigger.id;
+		window.requestAnimationFrame(() => {
+			const focusTarget = trigger.isConnected ? trigger : triggerId ? document.getElementById(triggerId) : null;
+			focusTarget?.focus();
+		});
 	}
 }
 
@@ -32,7 +37,17 @@ function toggleNav() {
 }
 
 function toggleMenu(name: string) {
-	activeMenu = activeMenu === name ? null : name;
+	if (activeMenu === name) {
+		const fallbackTrigger =
+			typeof document !== 'undefined' ? (document.getElementById(`${name}-button`) as HTMLButtonElement | null) : null;
+		closeMenus({ keepNav: true, returnFocusTo: lastMenuTrigger || fallbackTrigger });
+		return;
+	}
+	activeMenu = name;
+}
+
+function navMenuId(label: string) {
+	return `nav-menu-${label.toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
 }
 
 function handleAction(name: string) {
@@ -99,6 +114,7 @@ onMount(() => {
 				{#each navItems as item}
 					{#if item.type === 'dropdown'}
 						<NavDropdown 
+							id={navMenuId(item.label)}
 							label={item.label} 
 							items={item.items} 
 							isOpen={activeMenu === item.label} 
@@ -110,7 +126,12 @@ onMount(() => {
 						<NavLink href={item.href} label={item.label} active={mode === item.mode} onClick={closeMenus} />
 					{/if}
 				{/each}
-				<ResourceMenu {game} isOpen={activeMenu === 'resources'} onToggle={handleAction('resources')} />
+				<ResourceMenu
+					{game}
+					isOpen={activeMenu === 'resources'}
+					onToggle={handleAction('resources')}
+					onItemClick={closeMenus}
+				/>
 			</ul>
 
 			<ul class="ds-nav-list ds-nav-list-secondary">

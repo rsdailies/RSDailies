@@ -26,7 +26,13 @@ let {
 	game = 'rs3',
 	isOpen,
 	onToggle,
-} = $props<{ game?: 'rs3' | 'osrs'; isOpen?: boolean; onToggle?: (event: MouseEvent) => void }>();
+	onItemClick,
+} = $props<{
+	game?: 'rs3' | 'osrs';
+	isOpen?: boolean;
+	onToggle?: (event: MouseEvent) => void;
+	onItemClick?: (event: MouseEvent) => void;
+}>();
 
 const resourceLinks = $derived(game === 'osrs' ? osrsResources : rs3Resources);
 const resourceGroupLabel = $derived(game === 'osrs' ? 'OSRS resources' : 'RS3 resources');
@@ -47,14 +53,14 @@ const resourceGroupLabel = $derived(game === 'osrs' ? 'OSRS resources' : 'RS3 re
 	<AppMenu id="resources-control" open={isOpen} labelledBy="resources-button">
 		<div class="ds-menu-header">{resourceGroupLabel}</div>
 		{#each resourceLinks.slice(0, 5) as link}
-			<AppLink variant="menu" href={link.href} target="_blank" rel="noreferrer noopener">
+			<AppLink variant="menu" href={link.href} target="_blank" rel="noreferrer noopener" onclick={onItemClick}>
 				{link.label}
 			</AppLink>
 		{/each}
 		<div class="ds-menu-divider"></div>
 		<h6 class="ds-menu-header">Community links</h6>
 		{#each resourceLinks.slice(5) as link}
-			<AppLink variant="menu" href={link.href} target="_blank" rel="noreferrer noopener">
+			<AppLink variant="menu" href={link.href} target="_blank" rel="noreferrer noopener" onclick={onItemClick}>
 				{link.label}
 			</AppLink>
 		{/each}

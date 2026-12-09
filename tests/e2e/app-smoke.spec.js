@@ -371,6 +371,9 @@ test('menus restore focus across navigation, tracker, and portal controls', asyn
 	await profile.click();
 	await page.keyboard.press('Escape');
 	await expect(profile).toBeFocused();
+	await profile.click();
+	await page.getByRole('button', { name: 'default', exact: true }).click();
+	await expect(profile).toBeFocused();
 
 	const settings = page.getByRole('button', { name: /Settings/i });
 	await settings.click();

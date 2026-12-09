@@ -18,6 +18,13 @@ let profiles = $state(getAllProfilesGlobal());
 let activeProfile = $state(getActiveProfile());
 let newProfileName = $state('');
 
+function closeAndRestoreFocus() {
+	onToggle?.();
+	if (typeof window !== 'undefined') {
+		window.requestAnimationFrame(() => document.getElementById('profile-button')?.focus());
+	}
+}
+
 onMount(() => {
 	const handleStorageChange = () => refresh();
 	window.addEventListener(STORAGE_EVENT_NAME, handleStorageChange);
@@ -42,7 +49,7 @@ function handleSelect(name: string) {
 		document.documentElement.dataset.density = settings.densityMode;
 	}
 	void tracker.refreshActiveProfile();
-	onToggle();
+	closeAndRestoreFocus();
 }
 
 function handleAdd(event: SubmitEvent) {
@@ -54,7 +61,7 @@ function handleAdd(event: SubmitEvent) {
 	refresh();
 	settingsStore.reload();
 	void tracker.refreshActiveProfile();
-	onToggle();
+	closeAndRestoreFocus();
 }
 
 function handleRemove(event: MouseEvent, name: string) {
