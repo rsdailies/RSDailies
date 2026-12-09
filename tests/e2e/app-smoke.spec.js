@@ -342,7 +342,7 @@ test('osrs ironman route exposes optional route requirements', async ({ page }) 
 	await page.goto('/osrs/ironman');
 	await expect(page.locator('#osrsironman-container')).toBeVisible();
 	await expect(page.getByRole('heading', { level: 1, name: 'Ironman Routes' })).toBeVisible();
-	await expect(page.getByText('Ironman Bird House Route')).toBeVisible();
+	await expect(page.locator('#osrsironman-container').getByText('Ironman Bird House Route')).toBeVisible();
 	await expect(
 		page.getByText('Requires: Bird houses, seeds, and Digsite pendant / Fossil Island access'),
 	).toBeVisible();
@@ -650,6 +650,22 @@ test('farming timers can pause and resume without clearing progress', async ({ p
 	await expect(row.getByRole('button', { name: 'Start timer' })).toBeVisible();
 });
 
+test('bulk completion reset does not clear an active timer', async ({ page }) => {
+	await page.goto('/rs3/timers');
+	const row = taskRow(page, 'timers::herb-falador');
+	await row.getByRole('button', { name: 'Start timer' }).click();
+	await expect(row.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+	await row.getByRole('button', { name: /Mark task complete:/ }).click();
+	await expect(row.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+
+	await page.locator('#timers-table .section-panel-reset-button').click();
+	const panel = page.locator('.tracker-header-menu').last();
+	await panel.getByRole('button', { name: 'Clear all completed' }).click();
+	await panel.getByRole('button', { name: 'Confirm reset' }).click();
+	await expect(row.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+	await row.getByRole('button', { name: /Clear timer for/ }).click();
+});
+
 test('task descriptions are informational and do not toggle completion', async ({ page }) => {
 	await page.goto('/rs3/tasks');
 	const row = taskRow(page, 'daily-challenge');
@@ -694,6 +710,18 @@ test('column visibility keeps table structure aligned and persists per profile',
 	await page.reload();
 	await expect(page.locator('#rs3daily-table col')).toHaveCount(2);
 	await expect(page.locator('#rs3daily-table tbody tr[data-task-id]').first().locator('td')).toHaveCount(2);
+});
+
+test('column visibility never emits an invalid zero-span notes cell', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	const dailyTable = page.locator('#rs3daily-table');
+	const menu = page.locator('.column-visibility-menu').first();
+	await page.locator('.column-visibility-menu-shell').first().getByRole('button').click();
+	await menu.getByRole('button', { name: 'Activity', exact: true }).click();
+
+	const firstRow = dailyTable.locator('tbody tr[data-task-id]').first();
+	await expect(dailyTable.locator('col')).toHaveCount(2);
+	await expect(firstRow.locator('td.activity_notes')).toHaveAttribute('colspan', '1');
 });
 
 test('column layout presets restore a saved table arrangement', async ({ page }) => {

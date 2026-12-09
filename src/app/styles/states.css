@@ -3,7 +3,9 @@ div.table_container:not([data-show-hidden="true"]) .activity_table tr[data-compl
 	visibility: hidden;
 }
 
-div.table_container[data-show-completed="false"] .activity_table tr[data-completed="true"] {
+div.table_container[data-show-completed="false"]
+	.activity_table
+	tr[data-completed="true"]:not([data-timer-active="true"]) {
 	display: none;
 }
 

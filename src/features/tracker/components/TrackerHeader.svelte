@@ -92,6 +92,7 @@ const hiddenSummary = $derived(
 );
 const sectionStatusText = $derived([formattedCountdown, hiddenSummary].filter(Boolean).join(' / '));
 const subgroupStatusText = $derived([rightText, hiddenSummary].filter(Boolean).join(' / '));
+const taskActionsMenuId = $derived(`${id || sectionId || 'tracker'}-task-actions`);
 
 // Handle reset and restore callbacks internally if not provided as props
 function handleResetAll() {
@@ -167,6 +168,7 @@ function handleToggle() {
 					onRestore={(task) => tracker.restore(task.sectionKey || sectionId || id, task.id)}
 					onResetAll={handleResetAll}
 					onRestoreAll={handleRestoreAll}
+					menuId={taskActionsMenuId}
 				/>
 			{/if}
 			{#if showControls && columnSectionId && columnOptions.length > 1}
@@ -205,6 +207,7 @@ function handleToggle() {
 					onRestore={(task) => tracker.restore(task.sectionKey || sectionId || id, task.id)}
 					onResetAll={handleResetAll}
 					onRestoreAll={handleRestoreAll}
+					menuId={taskActionsMenuId}
 				/>
 			{/if}
 			{#if id && showControls}

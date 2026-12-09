@@ -307,9 +307,9 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [ ] 230 Inventory every interactive element in dashboard widgets.
 - [x] 231 Verify every button has an explicit type.
 - [ ] 232 Verify every icon-only button has a visible tooltip.
-- [ ] 233 Verify every icon-only button has an accessible name.
+- [x] 233 Verify every icon-only button has an accessible name.
 - [ ] 234 Verify every toggle exposes its current state.
-- [ ] 235 Verify every menu trigger exposes expanded state.
+- [x] 235 Verify every menu trigger exposes expanded state.
 - [x] 236 Verify every menu has a labelled owner.
 - [ ] 237 Verify every destructive action has an explicit confirmation.
 - [ ] 238 Verify every dismiss action closes only its owning surface.
@@ -359,7 +359,7 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [ ] 276 Verify timer state survives a route change.
 - [ ] 277 Verify timer state survives a reload.
 - [ ] 278 Verify timer state remains profile-scoped.
-- [ ] 279 Verify timer state is not changed by completion toggles.
+- [x] 279 Verify timer state is not changed by completion toggles.
 - [ ] 280 Verify timer state is not changed by column changes.
 - [ ] 281 Verify ready timers announce readiness.
 - [ ] 282 Verify paused timers display the paused duration.
@@ -375,15 +375,15 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [ ] 292 Verify daily reset text uses UTC by default.
 - [ ] 293 Verify local reset text uses the browser timezone.
 - [ ] 294 Verify reset menus confirm bulk completion changes.
-- [ ] 295 Verify reset menus never silently clear timer data.
+- [x] 295 Verify reset menus never silently clear timer data.
 
 ## 26. Tables, rows, columns, and responsive geometry
 
 - [ ] 296 Verify every table has a stable unique id.
 - [ ] 297 Verify every table has matching colgroup and cell structure.
-- [ ] 298 Verify hidden columns remove matching cells.
-- [ ] 299 Verify hidden columns preserve row identity.
-- [ ] 300 Verify visible-column toggles expose pressed state.
+- [x] 298 Verify hidden columns remove matching cells.
+- [x] 299 Verify hidden columns preserve row identity.
+- [x] 300 Verify visible-column toggles expose pressed state.
 - [ ] 301 Verify column order changes persist per profile.
 - [ ] 302 Verify column widths remain within safe bounds.
 - [ ] 303 Verify column widths survive reload.

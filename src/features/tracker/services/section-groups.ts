@@ -45,6 +45,11 @@ function mapTimerGroupTasks(section: TrackerSection) {
 					],
 					cooldownMinutes: getTimerMinutes(plot, getSettings()),
 					timerId: plot.id,
+					cycleMinutes: plot.cycleMinutes,
+					stages: plot.stages,
+					useHerbSetting: plot.useHerbSetting,
+					timerCategory: plot.timerCategory,
+					timerKind: plot.timerKind,
 				}) satisfies TrackerTask,
 		),
 	})) satisfies TaskGroup[];

@@ -17,11 +17,14 @@ let {
 	accountState = '',
 	completed = false,
 	hidden = false,
+	timerActive = false,
 	pinned = false,
 	sectionKey = '',
 	extraClass = '',
 	cooldownMinutes = 0,
 	timerId = '',
+	useHerbSetting = false,
+	timerCategory = '',
 	onDelete = undefined,
 	notesColspan = 1,
 	columns = ['activity_col_name', 'activity_col_notes', 'activity_col_status'],
@@ -40,7 +43,7 @@ function handleHide() {
 }
 </script>
 
-<AppRow {id} {completed} {hidden} extraClass={extraClass}>
+<AppRow {id} {completed} {hidden} {timerActive} extraClass={extraClass}>
 	{#if hasColumn('activity_col_name')}
 		<RowName
 			{id}
@@ -54,7 +57,22 @@ function handleHide() {
 		/>
 	{/if}
 	{#if hasColumn('activity_col_notes')}
-			<RowNotes {id} taskName={name} {note} {detailLines} {requirements} {activityTier} {accountState} {timerId} {cooldownMinutes} {completed} {sectionKey} colspan={notesColspan} />
+			<RowNotes
+				{id}
+				taskName={name}
+				{note}
+				{detailLines}
+				{requirements}
+				{activityTier}
+				{accountState}
+				{timerId}
+				{cooldownMinutes}
+				{useHerbSetting}
+				{timerCategory}
+				{completed}
+				{sectionKey}
+				colspan={notesColspan}
+			/>
 	{/if}
 	{#if hasColumn('activity_col_status')}
 		<RowStatus {completed} onToggle={handleToggle} ariaLabel={`${completed ? 'Mark task incomplete' : 'Mark task complete'}: ${name}`} />

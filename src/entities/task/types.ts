@@ -38,6 +38,11 @@ export interface TrackerTask {
 	childRows?: TrackerTask[];
 	cooldownMinutes?: number;
 	timerId?: string;
+	cycleMinutes?: number;
+	stages?: number;
+	useHerbSetting?: boolean;
+	timerCategory?: string;
+	timerKind?: string;
 }
 
 export interface TrackerView {
@@ -111,6 +116,11 @@ export interface TimerPlot {
 	wiki?: string;
 	note?: string;
 	locationNote?: string;
+	cycleMinutes?: number;
+	stages?: number;
+	useHerbSetting?: boolean;
+	timerCategory?: string;
+	timerKind?: string;
 }
 
 export interface TimerDefinition {

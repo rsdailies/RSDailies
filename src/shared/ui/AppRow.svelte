@@ -3,6 +3,7 @@ let {
 	id = '',
 	completed = false,
 	hidden = false,
+	timerActive = false,
 	variant = 'standard',
 	extraClass = '',
 	children,
@@ -10,6 +11,7 @@ let {
 	id?: string;
 	completed?: boolean;
 	hidden?: boolean;
+	timerActive?: boolean;
 	variant?: 'standard' | 'overview' | 'timer-child' | 'special';
 	extraClass?: string;
 	children?: import('svelte').Snippet;
@@ -32,6 +34,7 @@ const variantClass = $derived(
 		class:completed
 		data-task-id={id || undefined}
 		data-completed={completed}
+		data-timer-active={timerActive ? 'true' : undefined}
 	>
 		{@render children?.()}
 	</tr>

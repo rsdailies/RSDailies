@@ -104,6 +104,19 @@ test('control audit: dashboard widget menu exposes reversible actions', async ({
 	await expect(menu).toBeHidden();
 });
 
+test('control audit: dashboard route data stays scoped to the current page', async ({ page }) => {
+	await page.goto('/rs3/gathering');
+	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
+	await page.locator('.ds-insights-drawer > summary').click();
+
+	const routeItems = page.locator('.ds-route-card .ds-route-item');
+	await expect(routeItems).toHaveCount(6);
+	const sectionIds = await routeItems.evaluateAll((items) => items.map((item) => item.getAttribute('data-section-id')));
+	expect(sectionIds).toEqual(Array(6).fill('gathering'));
+	await expect(routeItems.first()).toHaveAttribute('data-task-state', 'Open');
+	await expect(routeItems.filter({ hasText: 'min loop' }).first()).toBeVisible();
+});
+
 test('control audit: More Resources is game-specific, safe, and closes cleanly', async ({ page }) => {
 	for (const [route, expectedLabel, expectedWiki] of [
 		['/rs3/tasks', 'RS3 resources', 'RuneScape Wiki'],
@@ -127,6 +140,9 @@ test('control audit: More Resources is game-specific, safe, and closes cleanly',
 		await expect(menu).toHaveRole('menu');
 		await expect(menu).toHaveAttribute('aria-labelledby', 'resources-button');
 		await expect(menu.getByText(expectedLabel, { exact: true })).toBeVisible();
+		await expect(menu.getByRole('menuitem').first()).toBeFocused();
+		await page.keyboard.press('ArrowDown');
+		await expect(menu.getByRole('menuitem').nth(1)).toBeFocused();
 		const wiki = menu.locator('a', { hasText: expectedWiki });
 		await expect(wiki).toHaveAttribute('target', '_blank');
 		await expect(wiki).toHaveAttribute('rel', /noopener/);

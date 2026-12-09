@@ -32,6 +32,32 @@ let panelElement = $state<HTMLDivElement | null>(null);
 let panelStyle = $state('');
 let wasOpen = false;
 
+function menuItems() {
+	return panelElement
+		? Array.from(panelElement.querySelectorAll<HTMLElement>('[role="menuitem"]')).filter(
+				(item) => !item.hasAttribute('aria-disabled') && !item.hasAttribute('disabled'),
+			)
+		: [];
+}
+
+function handleMenuKeydown(event: KeyboardEvent) {
+	if (role !== 'menu') return;
+	const items = menuItems();
+	if (items.length === 0) return;
+	const currentIndex = items.indexOf(document.activeElement as HTMLElement);
+	let nextIndex = -1;
+	if (event.key === 'ArrowDown' || event.key === 'ArrowRight')
+		nextIndex = currentIndex < 0 ? 0 : (currentIndex + 1) % items.length;
+	if (event.key === 'ArrowUp' || event.key === 'ArrowLeft')
+		nextIndex = currentIndex <= 0 ? items.length - 1 : currentIndex - 1;
+	if (event.key === 'Home') nextIndex = 0;
+	if (event.key === 'End') nextIndex = items.length - 1;
+	if (nextIndex < 0) return;
+	event.preventDefault();
+	event.stopPropagation();
+	items[nextIndex]?.focus();
+}
+
 function portalAction(node: HTMLElement) {
 	if (!portal || typeof document === 'undefined') return;
 	document.body.appendChild(node);
@@ -102,6 +128,12 @@ $effect(() => {
 });
 
 $effect(() => {
+	if (!open || role !== 'menu' || typeof window === 'undefined') return;
+	const frame = window.requestAnimationFrame(() => menuItems()[0]?.focus());
+	return () => window.cancelAnimationFrame(frame);
+});
+
+$effect(() => {
 	if (open || !wasOpen) return;
 	wasOpen = false;
 	if (anchor && typeof window !== 'undefined') {
@@ -112,7 +144,7 @@ $effect(() => {
 
 <div class={`ds-menu-shell ${className}`.trim()} role="none">
 	{#if open}
-		<div bind:this={panelElement} use:portalAction style={panelStyle}>
+		<div bind:this={panelElement} use:portalAction style={panelStyle} onkeydown={handleMenuKeydown}>
 			<AppPanel
 				id={id}
 				variant="menu"

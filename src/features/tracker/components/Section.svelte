@@ -1,10 +1,8 @@
 <script lang="ts">
 import type { TrackerSection, TrackerTask } from '@entities/task/types';
 import { settingsStore } from '@features/settings';
-import { clearTimer } from '@features/timers';
 import { buildSectionTaskGroups } from '@features/tracker/services/section-groups';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
-import { load, save } from '@shared/storage/storage-service';
 import { normalizeTableColumns } from '@shared/ui/table-columns';
 import { onMount } from 'svelte';
 import TrackerHeader from './TrackerHeader.svelte';
@@ -79,11 +77,6 @@ const hiddenCount = $derived(Object.keys(tracker.hiddenRows[section.id] || {}).l
 
 function handleReset() {
 	tracker.clearCompletions(section.id);
-	for (const task of tasks) {
-		if (task.timerId) {
-			clearTimer(task.timerId, { load, save });
-		}
-	}
 }
 function handleRestore() {
 	tracker.restoreAll(section.id);

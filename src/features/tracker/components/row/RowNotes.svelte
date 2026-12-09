@@ -21,6 +21,8 @@ let {
 	completed,
 	sectionKey = '',
 	colspan = 1,
+	useHerbSetting = false,
+	timerCategory = '',
 } = $props();
 
 const penguins = usePenguinStore();
@@ -56,11 +58,20 @@ const formattedCountdown = $derived.by(() => {
 	const diff = nextBoundary.getTime() - $timeStore;
 	return formatDurationMs(diff);
 });
+const timerDurationLabel = $derived.by(() => {
+	const minutes = Number(cooldownMinutes || 0);
+	if (!Number.isFinite(minutes) || minutes <= 0) return '';
+	const hours = Math.floor(minutes / 60);
+	const remainder = minutes % 60;
+	return hours > 0 ? `${hours}h${remainder ? ` ${remainder}m` : ''}` : `${minutes}m`;
+});
 
 function startTimerForTask(event: MouseEvent) {
 	event.stopPropagation();
 	if (!activeTimerId || timerEntry) return;
-	if (startTimer({ id: activeTimerId, name: taskName, cooldownMinutes }, { load, save })) {
+	if (
+		startTimer({ id: activeTimerId, name: taskName, cooldownMinutes, useHerbSetting, timerCategory }, { load, save })
+	) {
 		timerRevision += 1;
 	}
 }
@@ -95,8 +106,14 @@ function clearTimerForTask(event: MouseEvent) {
 		{/if}
 
 		{#if activeTimerId && !timerEntry}
-			<button type="button" class="ds-timer-start-control" aria-label={`Start timer for ${taskName}`} onclick={startTimerForTask}>
-				Start timer
+			<button
+				type="button"
+				class="ds-timer-start-control"
+				aria-label={`Start timer for ${taskName}${timerDurationLabel ? ` (${timerDurationLabel})` : ''}`}
+				title={timerDurationLabel ? `Start ${timerDurationLabel} timer` : 'Start timer'}
+				onclick={startTimerForTask}
+			>
+				Start timer{timerDurationLabel ? ` · ${timerDurationLabel}` : ''}
 			</button>
 		{:else if activeTimerId}
 			<TimerDisplay id={activeTimerId} {taskName} />

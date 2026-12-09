@@ -61,3 +61,24 @@ test('paused timers are not cleaned up when their original readyAt passes', () =
 	assert.equal(cleanupReadyTimers(deps), false);
 	assert.deepEqual(getTimers(deps)['paused-timer'], pausedEntry);
 });
+
+test('timer starts preserve farming metadata and apply speedy growth', () => {
+	const storage = createMemoryStorage();
+	const deps = makeDeps(storage);
+	const task = {
+		id: 'herb-timer',
+		name: 'Herb run',
+		cooldownMinutes: 80,
+		timerCategory: 'farming',
+		useHerbSetting: true,
+	};
+
+	assert.equal(
+		startTimer(task, {
+			...deps,
+			getSettingsValue: () => ({ herbTicks: 3, growthOffsetMinutes: 20 }),
+		}),
+		true,
+	);
+	assert.equal(getTimers(deps)['herb-timer'].growthMinutes, 60);
+});

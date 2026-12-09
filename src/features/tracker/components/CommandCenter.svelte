@@ -56,8 +56,10 @@ let widgetLayout = $state<DashboardLayout>(
 );
 const now = $derived($timeStore);
 const clockSignal = $derived($clockDiagnosticsStore);
-const sectionModels = $derived(allSections.map((entry) => entry.data));
-const visibleSectionIds = $derived(new Set(sections.map((entry) => entry.data.id)));
+// Keep actionable dashboard data scoped to the page currently open. The full
+// section set remains available to the content-health widget below, but it
+// must not leak actions from other pages into this route queue.
+const sectionModels = $derived(sections.map((entry) => entry.data));
 const snapshot = $derived.by(() =>
 	buildRoutePlan(
 		sectionModels,
@@ -144,8 +146,16 @@ function whyNext(item: RoutePlanItem) {
 	return `${item.resetFrequency} reset`;
 }
 
-function isVisible(item: RoutePlanItem) {
-	return visibleSectionIds.has(item.sectionId);
+function stateLabel(item: RoutePlanItem) {
+	if (item.completed) return 'Complete';
+	if (item.timerState === 'ready') return 'Ready now';
+	if (item.timerState === 'paused') return 'Paused timer';
+	if (item.timerState === 'running') return 'Timer running';
+	return 'Open';
+}
+
+function durationLabel(item: RoutePlanItem) {
+	return item.durationMinutes > 0 ? `${item.durationMinutes} min loop` : '';
 }
 </script>
 
@@ -206,12 +216,12 @@ function isVisible(item: RoutePlanItem) {
 			{#if planItems.length > 0}
 				<ol class="ds-route-list">
 					{#each planItems as item, index (item.key)}
-						<li class="ds-route-item" class:ds-route-item-hidden={!isVisible(item)}>
+						<li class="ds-route-item" data-section-id={item.sectionId} data-route-task-id={item.taskId} data-task-state={stateLabel(item)}>
 							<span class="ds-route-rank" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
 							<div class="ds-route-copy">
 								<strong>{item.name}</strong>
-								<span>{item.sectionLabel} · {urgencyLabel(item)}</span>
-								<small>Why next: {whyNext(item)}</small>
+								<span>{item.sectionLabel} · {stateLabel(item)} · {urgencyLabel(item)}</span>
+								<small>Why next: {whyNext(item)}{durationLabel(item) ? ` · ${durationLabel(item)}` : ''}</small>
 							</div>
 							<div class="ds-route-actions">
 								<button type="button" class="ds-route-action" aria-label={`${item.completed ? 'Mark incomplete' : 'Mark complete'}: ${item.name}`} title={`${item.completed ? 'Mark incomplete' : 'Mark complete'}: ${item.name}`} onclick={() => tracker.toggleComplete(item.sectionId, item.taskId, item.name)}>{item.completed ? 'Undo' : 'Done'}</button>
@@ -238,7 +248,12 @@ function isVisible(item: RoutePlanItem) {
 						{@const key = requirementKey(requirement.kind, requirement.label)}
 						<li class:ds-requirement-done={requirementChecks[key]}>
 							<label>
-								<input type="checkbox" checked={Boolean(requirementChecks[key])} onchange={() => toggleRequirement(key)} />
+							<input
+								type="checkbox"
+								aria-label={`Stage requirement: ${requirement.label}`}
+								checked={Boolean(requirementChecks[key])}
+								onchange={() => toggleRequirement(key)}
+							/>
 								<span><strong>{requirement.label}</strong><small>{requirement.note || requirement.kind}</small></span>
 							</label>
 						</li>
@@ -419,7 +434,6 @@ function isVisible(item: RoutePlanItem) {
 	}
 
 	.ds-route-item:first-child { border-top: 0; }
-	.ds-route-item-hidden { opacity: 0.82; }
 	.ds-route-rank { width: 1.7rem; color: #6f9ecc; font-size: 0.72rem; font-variant-numeric: tabular-nums; }
 	.ds-route-copy { display: grid; flex: 1; min-width: 0; gap: 0.12rem; }
 	.ds-route-copy strong { overflow: hidden; color: #edf4fb; text-overflow: ellipsis; white-space: nowrap; }
@@ -434,7 +448,7 @@ function isVisible(item: RoutePlanItem) {
 	.ds-requirement-list li { border-top: 1px solid rgba(255, 255, 255, 0.065); }
 	.ds-requirement-list li:first-child { border-top: 0; }
 	.ds-requirement-list label { gap: 0.55rem; padding: 0.45rem 0; cursor: pointer; }
-	.ds-requirement-list input { width: 1rem; height: 1rem; accent-color: var(--ds-link-hover); }
+	.ds-requirement-list input { width: 24px; height: 24px; min-width: 24px; min-height: 24px; accent-color: var(--ds-link-hover); }
 	.ds-requirement-list label span { display: grid; gap: 0.1rem; }
 	.ds-requirement-done strong { color: #89d99b; text-decoration: line-through; }
 	.ds-content-health { display: flex; align-items: center; gap: 0.55rem; margin-top: 0.75rem; padding: 0.55rem 0.65rem; border: 1px solid rgba(137, 217, 155, 0.22); border-radius: 6px; background: rgba(137, 217, 155, 0.045); color: #b9e8c2; font-size: 0.78rem; }

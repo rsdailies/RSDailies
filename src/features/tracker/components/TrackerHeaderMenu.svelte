@@ -17,6 +17,7 @@ let {
 	onResetAll,
 	onRestoreAll,
 	buttonClass = '',
+	menuId = 'tracker-header-menu',
 } = $props<{
 	open?: boolean;
 	completedTasks?: MenuTaskEntry[];
@@ -26,6 +27,7 @@ let {
 	onResetAll: () => void;
 	onRestoreAll: () => void;
 	buttonClass?: string;
+	menuId?: string;
 }>();
 
 const penguins = usePenguinStore();
@@ -102,6 +104,7 @@ function handleRestoreAll() {
 		title="Open task actions"
 		aria-expanded={open}
 		ariaHaspopup="dialog"
+		ariaControls={menuId}
 		ariaLabel="Open task actions"
 	>
 		<span aria-hidden="true">&#8943;</span>
@@ -113,6 +116,7 @@ function handleRestoreAll() {
 		anchor={triggerButton}
 		onDismiss={closeDropdown}
 		role="dialog"
+		id={menuId}
 		labelledBy="tracker-header-menu-title"
 		panelClass="tracker-header-menu"
 	>

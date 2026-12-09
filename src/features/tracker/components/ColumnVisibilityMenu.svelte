@@ -63,6 +63,7 @@ function deletePreset(name: string) {
 		title="Choose visible columns"
 		ariaLabel="Choose visible columns"
 		ariaHaspopup="dialog"
+		ariaControls={`column-visibility-menu-${sectionId}`}
 		ariaExpanded={open}
 		onclick={() => (open = !open)}
 	>
@@ -75,6 +76,7 @@ function deletePreset(name: string) {
 		anchor={trigger}
 		onDismiss={() => (open = false)}
 		role="dialog"
+		id={`column-visibility-menu-${sectionId}`}
 		labelledBy="column-visibility-menu-title"
 		panelClass="column-visibility-menu"
 	>

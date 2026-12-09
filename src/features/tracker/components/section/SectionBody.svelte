@@ -2,9 +2,9 @@
 import type { TaskGroup, TrackerSection, TrackerTask } from '@entities/task/types';
 import { usePenguinStore } from '@features/penguins/stores/penguin.svelte';
 import { settingsStore } from '@features/settings';
-import { clearTimer } from '@features/timers';
+import { getTimers } from '@features/timers';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
-import { load, save } from '@shared/storage/storage-service';
+import { load } from '@shared/storage/storage-service';
 import { nextDailyBoundary, nextWeeklyBoundary } from '@shared/time/boundaries';
 import { formatDurationMs } from '@shared/time/formatters';
 import { timeStore } from '@shared/time/time-store';
@@ -72,17 +72,22 @@ function resetGroup(sectionId: string, groupTasks: TrackerTask[]) {
 	if (completedIds.length > 0) {
 		tracker.clearGroupCompletions(sectionId, completedIds);
 	}
-
-	for (const task of groupTasks) {
-		if (task.timerId) {
-			clearTimer(task.timerId, { load, save });
-		}
-	}
 }
 
 const isPenguinGroupCollapsed = $derived(tracker.isCollapsedBlock(PENGUIN_GROUP_ID));
 
 const currentTime = $derived($timeStore);
+const timerEntries = $derived.by(() => {
+	currentTime;
+	return getTimers({ load });
+});
+
+function hasActiveTimer(task: TrackerTask) {
+	const timerId = task.timerId || (task.cooldownMinutes ? task.id : '');
+	if (!timerId) return false;
+	const entry = timerEntries[timerId];
+	return Boolean(entry && (entry.pausedAt || entry.readyAt > currentTime));
+}
 
 const groupCountdown = $derived.by(() => {
 	const now = new Date(currentTime);
@@ -129,11 +134,14 @@ const groupCountdown = $derived.by(() => {
 			accountState={task.accountState}
         completed={isCompleted(section.id, task.id)}
         hidden={isHidden(section.id, task.id)}
+        timerActive={hasActiveTimer(task)}
         pinned={isPinned(section.id, task.id)}
         sectionKey={section.id}
         cooldownMinutes={task.cooldownMinutes}
         timerId={task.timerId}
-        notesColspan={columns.length - 2}
+        useHerbSetting={task.useHerbSetting}
+        timerCategory={task.timerCategory}
+        notesColspan={Math.max(1, columns.length - 2)}
 				columns={columns}
       />
     {/each}
