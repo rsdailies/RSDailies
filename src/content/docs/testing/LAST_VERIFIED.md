@@ -64,7 +64,7 @@ runtime: Node.js 24.21.0 satisfies the Node.js 22.12.0 minimum
 control coverage audit: pass for 6 built routes and 50 route markers, including shared navigation controls, rendered-control naming, command center, reversible widget layout, community-pack installation, custom-task controls, expanded OSRS content, profile/settings controls, and Ironman route coverage
 e2e: 53 pass, 0 fail, including visual snapshots, critical axe accessibility smoke coverage, rendered-control audits across five canonical routes, profile API health, command-center route planning and why-next explanations, live-snapshot data-source labels, reset-horizon and route-flow widgets, profile-scoped dashboard widget hide/reorder/reset persistence, persisted loadout checks, five-route mobile overflow and duplicate-id geometry checks, provenance-gated community-pack installation, OSRS requirement/timer content, Ironman route requirements and durations, reset-timezone persistence and boundary previews, custom-task creation/deletion, live announcements, reset confirmation, timer pause/resume/clear, mobile screenshots and column strategy, profile-scoped column layout controls, focus restoration, immediate import/export profile restoration, performance budgets, forced-colors/large-text modes, legacy redirects, and all five canonical routes
 checklist scope: 520 numbered audit items recorded; future dashboard and market-data items remain explicitly unchecked until implemented and evidenced
-live deployment smoke: pass for 6 routes at https://rsdailies-83je3bvco-zahzr.vercel.app; profile API health monitor: pass in 306 ms
+live deployment smoke: pass for 6 routes at https://rsdailies.vercel.app; profile API health monitor: pass in 296 ms
 ```
 
 ## Browser smoke tests
