@@ -3,6 +3,7 @@ import type { ContentDiffEntry } from '@entities/content/content-diff';
 import type { TrackerSection } from '@entities/task/types';
 import ActivityAnalytics from '@features/dashboard/components/ActivityAnalytics.svelte';
 import DashboardLayoutMenu from '@features/dashboard/components/DashboardLayoutMenu.svelte';
+import MarketIntelligence from '@features/dashboard/components/MarketIntelligence.svelte';
 import ResetHorizon from '@features/dashboard/components/ResetHorizon.svelte';
 import RouteGraph from '@features/dashboard/components/RouteGraph.svelte';
 import {
@@ -252,6 +253,10 @@ function isVisible(item: RoutePlanItem) {
 
 		{#if widgetId === 'activity-analytics' && widgetLayout.visible['activity-analytics']}
 			<ActivityAnalytics queries={dashboardQueries} />
+		{/if}
+
+		{#if widgetId === 'market-intelligence' && widgetLayout.visible['market-intelligence']}
+			<MarketIntelligence game={game === 'osrs' ? 'osrs' : 'rs3'} />
 		{/if}
 
 		{#if widgetId === 'content-health' && widgetLayout.visible['content-health']}

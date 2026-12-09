@@ -57,13 +57,15 @@ The renderer should start with semantic HTML plus SVG for small, bounded dataset
 
 ## Phase D: market intelligence widgets
 
-- Add an explicit market-data adapter boundary for OSRS and RS3 feeds; never embed fetches in widgets.
+- [x] Add an explicit market-data adapter boundary for OSRS and RS3 feeds; never embed fetches in widgets.
 - Support price cards, change %, volume/availability, and compact sparkline history only when a timestamped feed is present.
 - Add source, quote time, currency/unit, and stale-data indicators to every market tile.
 - Add watchlists and threshold alerts as opt-in profile data; keep alert delivery separate from chart rendering.
 - Add a comparison view for task requirements versus current market cost, with a “data unavailable” state.
 
 Acceptance: market widgets remain useful and honest when the feed is unavailable, stale, rate-limited, or has different item identifiers between games.
+
+Current implementation: the advanced Market intelligence widget is opt-in and intentionally renders a neutral unavailable state for both games. `MarketAdapter` is the only contract a future provider may implement; widgets do not fetch, cache, or infer market values.
 
 ## Phase E: adaptive workspace and presentation layer
 

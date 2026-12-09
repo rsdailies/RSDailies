@@ -523,7 +523,7 @@ This is the working 520-item scope for the overhaul. A checked item is covered b
 - [x] 422 Define timestamp semantics for every time series.
 - [x] 423 Display a source badge on every chart.
 - [x] 424 Display freshness age on every chart.
-- [ ] 425 Display an unavailable state for missing data.
+- [x] 425 Display an unavailable state for missing data.
 - [ ] 426 Display a stale state for old data.
 - [ ] 427 Display an error state for failed data loads.
 - [x] 428 Display a no-history state instead of a fake trend.
@@ -534,8 +534,8 @@ This is the working 520-item scope for the overhaul. A checked item is covered b
 - [x] 433 Add range controls with explicit selected state.
 - [ ] 434 Add a reset-range action.
 - [ ] 435 Add a data-export action where supported.
-- [ ] 436 Define OSRS price-feed adapter boundaries.
-- [ ] 437 Define RS3 price-feed adapter boundaries.
+- [x] 436 Define OSRS price-feed adapter boundaries.
+- [x] 437 Define RS3 price-feed adapter boundaries.
 - [ ] 438 Verify price-feed licensing and attribution.
 - [ ] 439 Verify price-feed rate-limit behavior.
 - [ ] 440 Verify price-feed cache behavior.

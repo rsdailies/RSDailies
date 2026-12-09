@@ -32,7 +32,7 @@ const accessibleLabel = $derived(
 );
 </script>
 
-<span class:ds-source-badge-compact={compact} class:ds-source-badge-stale={source.stale} class="ds-source-badge" title={description} aria-label={accessibleLabel}>
+<span class:ds-source-badge-compact={compact} class:ds-source-badge-stale={source.stale} class:ds-source-badge-unavailable={source.kind === 'unavailable'} class="ds-source-badge" title={description} aria-label={accessibleLabel}>
 	<span class="ds-source-badge-dot" aria-hidden="true"></span>
 	<span>{label}</span>
 	{#if formattedAsOf}<time datetime={new Date(source.asOf || 0).toISOString()}>· {formattedAsOf}</time>{/if}
@@ -81,5 +81,16 @@ const accessibleLabel = $derived(
 	.ds-source-badge-stale .ds-source-badge-dot {
 		background: #f0ad4e;
 		box-shadow: 0 0 0 2px rgba(240, 173, 78, 0.12);
+	}
+
+	.ds-source-badge-unavailable {
+		border-color: rgba(170, 181, 194, 0.35);
+		background: rgba(170, 181, 194, 0.08);
+		color: #c0cbd5;
+	}
+
+	.ds-source-badge-unavailable .ds-source-badge-dot {
+		background: #9aa8b5;
+		box-shadow: 0 0 0 2px rgba(154, 168, 181, 0.12);
 	}
 </style>

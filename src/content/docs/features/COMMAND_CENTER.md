@@ -17,6 +17,7 @@ The command center is the advanced user-dashboard layer below the primary tracke
 - Shows a compact activity pulse backed by a privacy-safe local history when events exist; otherwise it clearly labels the current snapshot.
 - Provides optional Activity analytics with 7/30/90-day windows, recorded completion-share metrics, a completed-activity chart, an accessible daily table, and current reset-load bars.
 - Its Signal review surfaces only evidence-backed clock shifts, audited content changes, and automatic catch-up resets; it does not infer missed work from an empty history.
+- Its opt-in Market intelligence widget is a provider boundary, not a fake price panel: it shows a neutral unavailable state until a timestamped OSRS or RS3 feed is verified.
 - Provides a profile-scoped `Customize` menu for hiding, reordering, and resetting dashboard widgets without changing tracker state.
 - Maps rolling timers and daily, weekly, and monthly work on a reset horizon so unlike clocks remain visually separate.
 - Maps the selected route into a bounded start → activity → requirement flow with an ordered-list fallback.

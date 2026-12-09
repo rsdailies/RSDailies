@@ -4,6 +4,7 @@ export type DashboardWidgetId =
 	| 'reset-horizon'
 	| 'route-graph'
 	| 'activity-analytics'
+	| 'market-intelligence'
 	| 'content-health';
 
 export type DashboardDataSourceKind = 'live-snapshot' | 'local-history' | 'external-feed' | 'unavailable';

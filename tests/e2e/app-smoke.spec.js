@@ -45,6 +45,7 @@ async function openSettingsMenu(page) {
 }
 
 async function openInsights(page) {
+	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
 	const drawer = page.locator('.ds-insights-drawer');
 	if ((await drawer.getAttribute('open')) === null) await drawer.locator(':scope > summary').click();
 	await expect(drawer).toHaveAttribute('open', '');

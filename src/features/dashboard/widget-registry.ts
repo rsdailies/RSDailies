@@ -37,6 +37,13 @@ export const DASHBOARD_WIDGETS: readonly DashboardWidgetDefinition[] = [
 		defaultVisible: false,
 	},
 	{
+		id: 'market-intelligence',
+		label: 'Market intelligence',
+		description: 'Provenance-first market surface with an honest unavailable state until a feed is verified.',
+		advanced: true,
+		defaultVisible: false,
+	},
+	{
 		id: 'content-health',
 		label: 'Content integrity',
 		description: 'Whether loaded content matches the audited baseline.',

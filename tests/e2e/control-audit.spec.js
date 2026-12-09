@@ -88,10 +88,12 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 	await menu.getByRole('checkbox', { name: 'Reset horizon (advanced)' }).check();
 	await menu.getByRole('checkbox', { name: 'Run flow (advanced)' }).check();
 	await menu.getByRole('checkbox', { name: 'Activity analytics (advanced)' }).check();
+	await menu.getByRole('checkbox', { name: 'Market intelligence (advanced)' }).check();
 
 	await expect(center.getByRole('heading', { name: 'Reset horizon' })).toBeVisible();
 	await expect(center.getByRole('heading', { name: 'Run flow' })).toBeVisible();
 	await expect(center.getByRole('heading', { name: 'Activity analytics' })).toBeVisible();
+	await expect(center.getByRole('heading', { name: 'Market intelligence' })).toBeVisible();
 	await expect(center.locator('.ds-horizon-widget .ds-horizon-meta .ds-source-badge')).toHaveAttribute(
 		'aria-label',
 		/^Live snapshot, as of /,
@@ -112,10 +114,14 @@ test('control audit: dashboard visuals expose honest source and freshness labels
 	await expect(analytics.locator('.ds-source-badge').first()).toHaveAttribute('aria-label', /^Local history, as of /);
 	await analytics.getByText('View daily data table', { exact: true }).click();
 	await expect(analytics.getByRole('table', { name: /local activity history/ })).toBeVisible();
+	const market = center.locator('.ds-market-widget');
+	await expect(market.getByText('Market data unavailable')).toBeVisible();
+	await expect(market.locator('.ds-source-badge')).toHaveAttribute('aria-label', 'Data unavailable');
 });
 
 test('control audit: profile and settings controls expose novice-safe labels', async ({ page }) => {
 	await page.goto('/rs3/tasks');
+	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
 
 	await page.getByRole('button', { name: /Profiles/i }).click();
 	await expect(page.getByLabel('New profile name')).toBeVisible();
