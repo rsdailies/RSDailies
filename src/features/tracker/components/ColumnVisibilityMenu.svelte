@@ -154,7 +154,15 @@ function deletePreset(name: string) {
 					bind:value={presetName}
 					onkeydown={(event) => event.key === 'Enter' && savePreset()}
 				/>
-				<button type="button" class="column-preset-save" disabled={!presetName.trim()} onclick={savePreset}>Save</button>
+				<button
+					type="button"
+					class="column-preset-save"
+					disabled={!presetName.trim()}
+					title={presetName.trim() ? 'Save layout preset' : 'Enter a preset name before saving'}
+					onclick={savePreset}
+				>
+					Save
+				</button>
 			</div>
 			{#each presets as preset}
 				<div class="column-preset-row">

@@ -295,28 +295,28 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 
 ## 23. Control inventory and semantics
 
-- [ ] 221 Inventory every interactive element on the landing route.
-- [ ] 222 Inventory every interactive element on every RS3 route.
-- [ ] 223 Inventory every interactive element on every OSRS route.
-- [ ] 224 Inventory every interactive element in the shared navigation.
-- [ ] 225 Inventory every interactive element in the profile surface.
-- [ ] 226 Inventory every interactive element in the settings surface.
-- [ ] 227 Inventory every interactive element in import and export.
-- [ ] 228 Inventory every interactive element in community packs.
-- [ ] 229 Inventory every interactive element in custom tasks.
-- [ ] 230 Inventory every interactive element in dashboard widgets.
+- [x] 221 Inventory every interactive element on the landing route.
+- [x] 222 Inventory every interactive element on every RS3 route.
+- [x] 223 Inventory every interactive element on every OSRS route.
+- [x] 224 Inventory every interactive element in the shared navigation.
+- [x] 225 Inventory every interactive element in the profile surface.
+- [x] 226 Inventory every interactive element in the settings surface.
+- [x] 227 Inventory every interactive element in import and export.
+- [x] 228 Inventory every interactive element in community packs.
+- [x] 229 Inventory every interactive element in custom tasks.
+- [x] 230 Inventory every interactive element in dashboard widgets.
 - [x] 231 Verify every button has an explicit type.
 - [x] 232 Verify every icon-only button has a visible tooltip.
 - [x] 233 Verify every icon-only button has an accessible name.
-- [ ] 234 Verify every toggle exposes its current state.
+- [x] 234 Verify every toggle exposes its current state.
 - [x] 235 Verify every menu trigger exposes expanded state.
 - [x] 236 Verify every menu has a labelled owner.
-- [ ] 237 Verify every destructive action has an explicit confirmation.
+- [x] 237 Verify every destructive action has an explicit confirmation.
 - [ ] 238 Verify every dismiss action closes only its owning surface.
 - [ ] 239 Verify every cancel action leaves state unchanged.
-- [ ] 240 Verify every save action reports success or failure.
-- [ ] 241 Verify every disabled control explains why it is disabled.
-- [ ] 242 Verify every loading control prevents duplicate submission.
+- [x] 240 Verify every save action reports success or failure.
+- [x] 241 Verify every disabled control explains why it is disabled.
+- [x] 242 Verify every loading control prevents duplicate submission.
 - [ ] 243 Verify every failed action leaves recoverable state.
 - [ ] 244 Verify every action has a keyboard path.
 - [ ] 245 Verify every action is represented in the control coverage report.

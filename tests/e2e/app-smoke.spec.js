@@ -336,6 +336,20 @@ test('community content packs require provenance and render only after opt-in in
 	await expect(page.getByText('Smoke Pack installed and enabled for OSRS.')).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Smoke Pack' })).toBeVisible();
 	await expect(page.getByText('Smoke check')).toBeVisible();
+
+	await page.getByRole('button', { name: 'Remove' }).click();
+	const removeDialog = page.getByRole('dialog', { name: 'Remove community pack' });
+	await expect(removeDialog).toBeVisible();
+	await expect(removeDialog).toContainText('Smoke Pack');
+	await removeDialog.getByRole('button', { name: 'Cancel' }).click();
+	await expect(page.getByRole('heading', { name: 'Smoke Pack' })).toBeVisible();
+
+	await page.getByRole('button', { name: 'Remove' }).click();
+	await page
+		.getByRole('dialog', { name: 'Remove community pack' })
+		.getByRole('button', { name: 'Remove pack' })
+		.click();
+	await expect(page.getByRole('heading', { name: 'Smoke Pack' })).toHaveCount(0);
 });
 
 test('osrs ironman route exposes optional route requirements', async ({ page }) => {

@@ -7,6 +7,7 @@ let { isOpen, onToggle } = $props();
 
 let settings = $state<Settings>({ ...settingsStore.value });
 let message = $state('');
+let saving = $state(false);
 
 function formatBoundary(date: Date, timezone: Settings['resetTimezone']) {
 	const options: Intl.DateTimeFormatOptions = {
@@ -27,19 +28,26 @@ const boundaryPreview = $derived.by(() => {
 });
 
 async function handleSave() {
-	if (settings.browserNotif && typeof window !== 'undefined' && 'Notification' in window) {
-		const permission = await Notification.requestPermission();
-		if (permission !== 'granted') {
-			settings.browserNotif = false;
-			message = permission === 'denied' ? 'Notifications blocked by browser' : 'Notifications not enabled';
+	if (saving) return;
+	saving = true;
+	message = 'Saving…';
+	try {
+		if (settings.browserNotif && typeof window !== 'undefined' && 'Notification' in window) {
+			const permission = await Notification.requestPermission();
+			if (permission !== 'granted') {
+				settings.browserNotif = false;
+				message = permission === 'denied' ? 'Notifications blocked by browser' : 'Notifications not enabled';
+			}
 		}
+		settings = { ...settingsStore.save(settings) };
+		if (typeof document !== 'undefined') {
+			document.documentElement.dataset.density = settings.densityMode;
+		}
+		if (message === 'Saving…') message = 'Saved';
+		setTimeout(() => (message = ''), 2000);
+	} finally {
+		saving = false;
 	}
-	settings = { ...settingsStore.save(settings) };
-	if (typeof document !== 'undefined') {
-		document.documentElement.dataset.density = settings.densityMode;
-	}
-	if (!message) message = 'Saved';
-	setTimeout(() => (message = ''), 2000);
 }
 
 function handleToggle(event: MouseEvent) {
@@ -127,7 +135,7 @@ function handleToggle(event: MouseEvent) {
 			</div>
 
 			<div class="settings-actions">
-				<AppButton id="save-settings-button" variant="primary" size="sm" onclick={handleSave}>Save</AppButton>
+				<AppButton id="save-settings-button" variant="primary" size="sm" disabled={saving} onclick={handleSave}>{saving ? 'Saving…' : 'Save'}</AppButton>
 				{#if message}<span role="status" aria-live="polite" aria-atomic="true">{message}</span>{/if}
 			</div>
 		</AppPanel>

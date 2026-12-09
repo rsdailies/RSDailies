@@ -102,6 +102,44 @@ test('control audit: visible icon-only buttons expose a tooltip', async ({ page 
 	}
 });
 
+test('control audit: every semantic toggle exposes its current state', async ({ page }) => {
+	for (const route of routes) {
+		await page.goto(route);
+		await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
+		const issues = await page.evaluate(() => {
+			const problems = [];
+			for (const element of document.querySelectorAll('button[aria-expanded], button[aria-pressed]')) {
+				for (const attribute of ['aria-expanded', 'aria-pressed']) {
+					if (element.hasAttribute(attribute) && !['true', 'false'].includes(element.getAttribute(attribute) || '')) {
+						problems.push(`${element.tagName.toLowerCase()} has invalid ${attribute}`);
+					}
+				}
+			}
+			for (const element of document.querySelectorAll('input[type="checkbox"], input[type="radio"]')) {
+				if (typeof element.checked !== 'boolean')
+					problems.push(`${element.id || element.outerHTML} has no checked state`);
+			}
+			for (const element of document.querySelectorAll('details')) {
+				if (!element.querySelector(':scope > summary')) problems.push('details has no summary toggle');
+				if (typeof element.open !== 'boolean') problems.push('details has no open state');
+			}
+			return problems;
+		});
+		expect(issues, `${route} has toggles without a current state`).toEqual([]);
+	}
+});
+
+test('control audit: disabled preset save explains how to enable it', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	await page.getByRole('button', { name: 'Choose visible columns' }).first().click();
+	const presetName = page.getByLabel('Save layout preset');
+	const save = page.getByRole('button', { name: 'Save', exact: true });
+	await expect(save).toBeDisabled();
+	await expect(save).toHaveAttribute('title', 'Enter a preset name before saving');
+	await presetName.fill('Novice layout');
+	await expect(save).toBeEnabled();
+});
+
 test('control audit: dashboard widget menu exposes reversible actions', async ({ page }) => {
 	await page.goto('/osrs/tasks');
 	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
@@ -310,6 +348,26 @@ test('control audit: profile and settings controls expose novice-safe labels', a
 	await expect(page.getByLabel('Split Dailies')).toBeVisible();
 	await expect(page.getByLabel('Reset timezone')).toBeVisible();
 	await expect(page.getByRole('button', { name: 'Save' })).toBeVisible();
+});
+
+test('control audit: settings save prevents duplicate submission while permission is pending', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	await page.getByRole('button', { name: 'Settings' }).click();
+	await page.evaluate(() => {
+		Object.defineProperty(window, 'Notification', {
+			configurable: true,
+			value: {
+				permission: 'default',
+				requestPermission: () => new Promise(() => {}),
+			},
+		});
+	});
+	await page.getByLabel('Enable browser notifications').check();
+	const save = page.locator('#save-settings-button');
+	await save.click();
+	await expect(save).toBeDisabled();
+	await expect(save).toHaveText('Saving…');
+	await expect(page.getByRole('status')).toHaveText('Saving…');
 });
 
 test('control audit: profile deletion is reversible until explicitly confirmed', async ({ page }) => {

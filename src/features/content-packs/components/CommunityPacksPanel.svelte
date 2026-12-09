@@ -2,7 +2,7 @@
 import TaskRow from '@features/tracker/components/TaskRow.svelte';
 import { tracker } from '@features/tracker/stores/tracker.svelte';
 import { STORAGE_EVENT_NAME } from '@shared/storage/namespace';
-import { AppButton } from '@shared/ui';
+import { AppButton, ConfirmDialog } from '@shared/ui';
 import { onMount } from 'svelte';
 import {
 	type CommunityPack,
@@ -17,6 +17,7 @@ let { game = 'rs3' } = $props<{ game?: 'rs3' | 'osrs' }>();
 let packs = $state<CommunityPack[]>([]);
 let draft = $state('');
 let message = $state('');
+let packToRemove = $state<CommunityPack | null>(null);
 
 const visiblePacks = $derived(packs.filter((pack) => pack.game === game));
 
@@ -51,8 +52,11 @@ function togglePack(pack: CommunityPack) {
 	refresh();
 }
 
-function uninstall(pack: CommunityPack) {
+function confirmUninstall() {
+	const pack = packToRemove;
+	if (!pack) return;
 	removeCommunityPack(pack.id);
+	packToRemove = null;
 	refresh();
 }
 
@@ -94,7 +98,7 @@ onMount(() => {
 						<div><h3>{pack.name}</h3><span>v{pack.version} by {pack.author}</span></div>
 						<div class="community-pack-card-actions">
 							<button type="button" class="ds-button ds-button-ghost-primary" onclick={() => togglePack(pack)}>{pack.enabled ? 'Disable' : 'Enable'}</button>
-							<button type="button" class="ds-button ds-button-ghost-danger" onclick={() => uninstall(pack)}>Remove</button>
+							<button type="button" class="ds-button ds-button-ghost-danger" onclick={() => (packToRemove = pack)}>Remove</button>
 						</div>
 					</header>
 					<p class="community-pack-provenance">{pack.provenance}</p>
@@ -129,6 +133,15 @@ onMount(() => {
 		</div>
 	{/if}
 </section>
+
+<ConfirmDialog
+	isOpen={packToRemove !== null}
+	title="Remove community pack"
+	message={packToRemove ? `Remove “${packToRemove.name}”? This deletes its local pack and task state.` : ''}
+	confirmLabel="Remove pack"
+	onClose={() => (packToRemove = null)}
+	onConfirm={confirmUninstall}
+/>
 
 <style>
 	.community-packs-panel { margin-top: 1rem; padding: 1rem; border: 1px solid var(--ds-panel-border); border-radius: 8px; background: rgba(17, 17, 17, 0.72); }

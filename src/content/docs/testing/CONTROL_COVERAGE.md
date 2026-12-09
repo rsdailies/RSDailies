@@ -30,6 +30,21 @@ The tracker is intentionally built from shared controls, so coverage is tracked 
 - Community content packs: JSON validation, provenance/license requirements, opt-in installation, namespaced task rows, and removal.
 - Content: RS3 task/gathering/timer sections, OSRS daily/weekly/monthly-review/timer sections, source links, cadence metadata.
 
+## Runtime inventory snapshot
+
+The browser inventory records every visible interactive element after hydration and repeats the capture while shared surfaces are open. These counts are a desktop snapshot; the test is the authority because it re-derives the inventory from the rendered DOM on every run.
+
+| Route | Total | Buttons | Links | Form controls | Disclosures |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `/` | 9 | 4 | 5 | 0 | 0 |
+| `/rs3/tasks` | 166 | 91 | 66 | 6 | 3 |
+| `/rs3/gathering` | 83 | 51 | 28 | 1 | 3 |
+| `/rs3/timers` | 117 | 82 | 31 | 1 | 3 |
+| `/osrs/tasks` | 123 | 84 | 35 | 1 | 3 |
+| `/osrs/ironman` | 48 | 27 | 10 | 8 | 3 |
+
+The inventory also opens and captures the shared resource menu, profile surface, settings surface, import/export dialogs, dashboard insights, widget controls, community extensions, custom-task editor, column visibility controls, and section task actions. Every captured control must have an accessible name; every captured link must have a non-empty target. The executable inventory is `tests/e2e/control-inventory.spec.js`.
+
 The built-route audit catches missing server-rendered route markers. Playwright remains the authority for hydrated interaction behavior; unit tests cover state transitions and storage migrations. New controls must be added to this matrix and to the appropriate browser assertion before they are considered complete.
 
 The rendered control audit in `tests/e2e/control-audit.spec.js` opens the advanced drawers and checks every visible button, link, input, textarea, select, and disclosure for a usable accessible name and a real link target. It also verifies the widget dialog, profile creation label and validation, explicit profile deletion confirmation, settings labels, reversible widget actions, and 24px pointer targets on all five canonical routes.
