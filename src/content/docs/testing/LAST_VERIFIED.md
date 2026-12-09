@@ -22,6 +22,7 @@ npm run audit:no-bootstrap
 npm run audit:no-bootstrap-vocabulary
 npm run audit:no-legacy-surface
 npm run audit:no-hash-links
+npm run audit:control-semantics
 npm run audit:no-mojibake
 npm run audit:line-endings
 npm run audit:dependencies
@@ -51,10 +52,11 @@ bootstrap JS audit: pass
 bootstrap vocabulary audit: pass
 legacy shipped-surface audit: pass
 hash action-link audit: pass
-mojibake audit: pass for 287 text files
-line-ending audit: pass for 287 LF-only text files
+control semantics audit: pass for 47 buttons, 9 anchors (4 external/targeted), and 25 labelled form controls
+mojibake audit: pass for 288 text files
+line-ending audit: pass for 288 LF-only text files
 dependency audit: pass
-repository hygiene audit: pass for 305 tracked files
+repository hygiene audit: pass for 308 tracked files
 route audit: pass for 5 canonical routes
 timer audit: pass for 40 timer entries across 2 timer sections
 build: pass, canonical routes built and server output generated

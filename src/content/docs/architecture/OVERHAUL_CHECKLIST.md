@@ -5,7 +5,7 @@ description: A 520-item engineering, content, UX, accessibility, data, and opera
 
 # Dailyscape overhaul checklist
 
-This is the working 520-item scope for the overhaul. A checked item is covered by the current repository implementation or verification gates; an unchecked item remains an explicit follow-up rather than an implicit deferred promise. Items 001–220 record the completed baseline overhaul. Items 221–520 expand the 1:1 control, visual, data, accessibility, and next-generation dashboard audit; they must be checked only when implementation and evidence exist.
+This is the working 522-item scope for the overhaul. A checked item is covered by the current repository implementation or verification gates; an unchecked item remains an explicit follow-up rather than an implicit deferred promise. Items 001–220 record the completed baseline overhaul. Items 221–522 expand the 1:1 control, visual, data, accessibility, and next-generation dashboard audit; they must be checked only when implementation and evidence exist.
 
 ## 1. Baseline and ownership
 
@@ -305,7 +305,7 @@ This is the working 520-item scope for the overhaul. A checked item is covered b
 - [ ] 228 Inventory every interactive element in community packs.
 - [ ] 229 Inventory every interactive element in custom tasks.
 - [ ] 230 Inventory every interactive element in dashboard widgets.
-- [ ] 231 Verify every button has an explicit type.
+- [x] 231 Verify every button has an explicit type.
 - [ ] 232 Verify every icon-only button has a visible tooltip.
 - [ ] 233 Verify every icon-only button has an accessible name.
 - [ ] 234 Verify every toggle exposes its current state.
@@ -593,7 +593,7 @@ This is the working 520-item scope for the overhaul. A checked item is covered b
 - [ ] 486 Verify layout shift remains under the budget.
 - [ ] 487 Verify route payload remains under the budget.
 - [ ] 488 Verify charts do not block first interaction.
-- [ ] 489 Verify external links use safe rel attributes.
+- [x] 489 Verify external links use safe rel attributes.
 - [ ] 490 Verify imported content is schema validated.
 - [ ] 491 Verify imported content is size limited.
 - [ ] 492 Verify profile data never leaks across profiles.

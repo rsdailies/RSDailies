@@ -36,8 +36,9 @@ This runs:
 21. `npm run audit:timers`
 22. `npm run build`
 23. `npm run audit:control-coverage`
-24. `npm run audit:headings`
-25. `npm run audit:asset-budget`
+24. `npm run audit:control-semantics`
+25. `npm run audit:headings`
+26. `npm run audit:asset-budget`
 26. `npm run test:e2e`
 
 Notes:

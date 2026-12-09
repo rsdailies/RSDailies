@@ -66,6 +66,10 @@ const steps = [
 		...nodeWithTypeStripping('tools/audit/no-hash-action-links.mjs'),
 	},
 	{
+		label: 'audit:control-semantics',
+		...nodeWithTypeStripping('tools/audit/control-semantics.mjs'),
+	},
+	{
 		label: 'audit:no-mojibake',
 		...nodeWithTypeStripping('tools/audit/no-mojibake.mjs'),
 	},

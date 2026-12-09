@@ -30,6 +30,7 @@
 		"audit:no-bootstrap-vocabulary": "node --experimental-strip-types tools/audit/no-bootstrap-class-vocabulary.mjs",
 		"audit:no-legacy-surface": "node --experimental-strip-types tools/audit/no-legacy-shipped-surface.mjs",
 		"audit:no-hash-links": "node --experimental-strip-types tools/audit/no-hash-action-links.mjs",
+		"audit:control-semantics": "node --experimental-strip-types tools/audit/control-semantics.mjs",
 		"audit:no-mojibake": "node --experimental-strip-types tools/audit/no-mojibake.mjs",
 		"audit:line-endings": "node --experimental-strip-types tools/audit/line-endings.mjs",
 		"audit:dependencies": "node --experimental-strip-types tools/audit/dependency-audit.mjs",
