@@ -2,7 +2,7 @@ import type { TrackerTask } from '@entities/task/types';
 import { cleanupReadyCooldowns } from '@features/cooldowns/cooldown-service';
 import { maybeNotifyTaskAlert } from '@features/notifications/notification-bridge';
 import { checkAutoReset } from '@features/sections/auto-reset';
-import { cleanupReadyTimers } from '@features/timers';
+import { cleanupReadyTimers, getTimers } from '@features/timers';
 import {
 	fetchServerProfile,
 	getClientServerSyncStatus,
@@ -420,10 +420,19 @@ class TrackerFacade {
 			}
 
 			const boundaryChanged = checkAutoReset({ load: loadValue, save });
+			const readyTimerNames = Object.values(getTimers({ load: loadValue }))
+				.filter((entry) => !entry.pausedAt && Number.isFinite(entry.readyAt) && entry.readyAt <= Date.now())
+				.map((entry) => entry.name)
+				.filter(Boolean);
 			const cooldownsChanged = cleanupReadyCooldowns({ load: loadValue, save });
 			const timersChanged = cleanupReadyTimers({ load: loadValue, save });
 
 			if (boundaryChanged || cooldownsChanged || timersChanged) {
+				if (readyTimerNames.length > 0) {
+					const label =
+						readyTimerNames.length === 1 ? `${readyTimerNames[0]} ready.` : `${readyTimerNames.length} timers ready.`;
+					this.announce(label);
+				}
 				this.reloadAll();
 			}
 		};

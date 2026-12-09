@@ -1,12 +1,28 @@
 <script lang="ts">
+import { STORAGE_EVENT_NAME } from '@shared/storage/namespace';
 import { load, save } from '@shared/storage/storage-service';
 import { formatDurationMs } from '@shared/time/formatters';
 import { timeStore } from '@shared/time/time-store';
+import { onMount } from 'svelte';
 import { getTimers, pauseTimer, resumeTimer } from '../services/timer-runtime';
 
 let { id = '', taskName = '' } = $props();
+let timerRevision = $state(0);
+
+onMount(() => {
+	const refreshTimerState = () => {
+		timerRevision += 1;
+	};
+	window.addEventListener(STORAGE_EVENT_NAME, refreshTimerState);
+	window.addEventListener('storage', refreshTimerState);
+	return () => {
+		window.removeEventListener(STORAGE_EVENT_NAME, refreshTimerState);
+		window.removeEventListener('storage', refreshTimerState);
+	};
+});
 
 const timers = $derived.by(() => {
+	timerRevision;
 	$timeStore;
 	return getTimers({ load });
 });
@@ -28,11 +44,19 @@ function togglePause(event: MouseEvent) {
 	if (!timerEntry || isReady) return;
 	if (isPaused) resumeTimer(id, { load, save });
 	else pauseTimer(id, { load, save });
+	timerRevision += 1;
 }
 </script>
 
 {#if timerEntry}
-	<span class="ds-timer-display" class:ready={isReady} class:paused={isPaused}>
+		<span
+			class="ds-timer-display"
+			class:ready={isReady}
+			class:paused={isPaused}
+			role={isReady ? 'status' : undefined}
+			aria-live={isReady ? 'polite' : undefined}
+			aria-atomic={isReady ? 'true' : undefined}
+		>
 		{text}
 		{#if !isReady}
 			<button type="button" class="ds-timer-control" onclick={togglePause} aria-label={`${isPaused ? 'Resume timer' : 'Pause timer'}${taskName ? `: ${taskName}` : ''}`}>

@@ -62,6 +62,16 @@ test('paused timers are not cleaned up when their original readyAt passes', () =
 	assert.deepEqual(getTimers(deps)['paused-timer'], pausedEntry);
 });
 
+test('active timers are not removed while their readyAt is still in the future', () => {
+	const storage = createMemoryStorage();
+	const deps = makeDeps(storage);
+	const task = { id: 'active-timer', name: 'Active timer', cooldownMinutes: 5 };
+
+	assert.equal(startTimer(task, { ...deps, getSettingsValue: () => ({}) }), true);
+	assert.equal(cleanupReadyTimers(deps), false);
+	assert.ok(getTimers(deps)['active-timer']);
+});
+
 test('timer starts preserve farming metadata and apply speedy growth', () => {
 	const storage = createMemoryStorage();
 	const deps = makeDeps(storage);

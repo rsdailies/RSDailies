@@ -3,10 +3,12 @@ import type { TaskRequirement } from '@entities/task/types';
 import { usePenguinStore } from '@features/penguins/stores/penguin.svelte';
 import { settingsStore } from '@features/settings';
 import { TimerDisplay, clearTimer, getTimers, startTimer } from '@features/timers';
+import { STORAGE_EVENT_NAME } from '@shared/storage/namespace';
 import { load, save } from '@shared/storage/storage-service';
 import { nextDailyBoundary, nextMonthlyBoundary, nextWeeklyBoundary } from '@shared/time/boundaries';
 import { formatDurationMs } from '@shared/time/formatters';
 import { timeStore } from '@shared/time/time-store';
+import { onMount } from 'svelte';
 
 let {
 	id,
@@ -29,6 +31,19 @@ const penguins = usePenguinStore();
 const displayNote = $derived(penguins.getLiveNote(id, note));
 const activeTimerId = $derived(timerId || (cooldownMinutes ? id : ''));
 let timerRevision = $state(0);
+
+onMount(() => {
+	const refreshTimerState = () => {
+		timerRevision += 1;
+	};
+	window.addEventListener(STORAGE_EVENT_NAME, refreshTimerState);
+	window.addEventListener('storage', refreshTimerState);
+	return () => {
+		window.removeEventListener(STORAGE_EVENT_NAME, refreshTimerState);
+		window.removeEventListener('storage', refreshTimerState);
+	};
+});
+
 const timerEntry = $derived.by(() => {
 	timerRevision;
 	$timeStore;

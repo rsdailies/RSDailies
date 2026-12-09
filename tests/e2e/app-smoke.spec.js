@@ -336,6 +336,17 @@ test('community content packs require provenance and render only after opt-in in
 	await expect(page.getByText('Smoke Pack installed and enabled for OSRS.')).toBeVisible();
 	await expect(page.getByRole('heading', { name: 'Smoke Pack' })).toBeVisible();
 	await expect(page.getByText('Smoke check')).toBeVisible();
+	await page
+		.locator('tr[data-task-id="smoke-pack::check"]')
+		.getByRole('button', { name: /Mark task complete/i })
+		.click();
+	await expect(page.locator('tr[data-task-id="smoke-pack::check"]')).toHaveAttribute('data-completed', 'true');
+	const communityState = await page.evaluate(() => ({
+		community: JSON.parse(localStorage.getItem('rsdailies:default:completed:community:smoke-pack:smoke') || '{}'),
+		builtIn: JSON.parse(localStorage.getItem('rsdailies:default:completed:osrsdaily') || '{}'),
+	}));
+	expect(communityState.community, JSON.stringify(communityState)).toEqual({ 'smoke-pack::check': true });
+	expect(communityState.builtIn.check).toBeUndefined();
 
 	await page.getByRole('button', { name: 'Remove' }).click();
 	const removeDialog = page.getByRole('dialog', { name: 'Remove community pack' });
@@ -514,6 +525,9 @@ test('tracker remains operable in forced-colors and large-text modes', async ({ 
 	await expect(page.getByRole('button', { name: 'More Resources' })).toBeVisible();
 	await expect(page.locator('#rs3daily-table')).toBeVisible();
 	await expect(page.evaluate(() => matchMedia('(forced-colors: active)').matches)).resolves.toBe(true);
+	const forcedColorRow = taskRow(page, 'daily-challenge');
+	await forcedColorRow.getByRole('button', { name: /Mark task complete/i }).click();
+	await expect(forcedColorRow).toHaveAttribute('data-completed', 'true');
 
 	await page.evaluate(() => {
 		document.documentElement.style.fontSize = '200%';
@@ -589,6 +603,44 @@ test('custom task editor creates a repeating timer row and supports deletion', a
 	expect(Object.keys(storedState.timers).some((key) => key.startsWith('custom-osrs-route-check-'))).toBe(false);
 });
 
+test('long custom names and notes do not cover row actions', async ({ page }) => {
+	await page.setViewportSize({ width: 640, height: 900 });
+	await page.goto('/osrs/tasks');
+	await openExtensions(page);
+	await page.getByRole('button', { name: 'Add task', exact: true }).click();
+	const longName = `Long layout task ${'X'.repeat(90)}`;
+	const longNote = `Long note ${'word '.repeat(90)}`;
+	await page.locator('#custom-task-name').fill(longName);
+	await page.locator('#custom-task-note').fill(longNote);
+	await page
+		.getByRole('dialog', { name: 'Add custom task' })
+		.getByRole('button', { name: 'Add task', exact: true })
+		.click();
+
+	const row = page.locator('tr[data-task-id^="custom-long-layout-task-"]');
+	await expect(row).toContainText(longName);
+	const geometry = await row.evaluate((element) => {
+		const nameCell = element.querySelector('td.activity_name')?.getBoundingClientRect();
+		const notesCell = element.querySelector('td.activity_notes')?.getBoundingClientRect();
+		const statusCell = element.querySelector('td.activity_status')?.getBoundingClientRect();
+		const action = element.querySelector('td.activity_name .row-actions')?.getBoundingClientRect();
+		if (!nameCell || !notesCell || !statusCell || !action) throw new Error('Expected complete row geometry.');
+		return {
+			documentWidth: document.documentElement.scrollWidth,
+			viewportWidth: document.documentElement.clientWidth,
+			nameActionRight: action.right,
+			statusLeft: statusCell.left,
+			notesHeight: notesCell.height,
+		};
+	});
+	expect(geometry.documentWidth).toBeLessThanOrEqual(geometry.viewportWidth);
+	expect(geometry.nameActionRight).toBeLessThanOrEqual(geometry.statusLeft);
+	expect(geometry.notesHeight).toBeGreaterThan(0);
+
+	await row.hover();
+	await row.getByRole('button', { name: /Hide task/i }).click();
+});
+
 test('hidden custom tasks provide an explicit restore path', async ({ page }) => {
 	await page.goto('/osrs/tasks');
 	await openExtensions(page);
@@ -640,6 +692,20 @@ test('completion changes are announced to assistive technology', async ({ page }
 		.getByRole('button', { name: /Mark task complete/i })
 		.click();
 	await expect(page.locator('[aria-live="polite"]')).toHaveText('Daily Challenge marked complete.');
+});
+
+test('completion state survives route navigation and reload', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	const row = taskRow(page, 'daily-challenge');
+	await row.getByRole('button', { name: /Mark task complete/i }).click();
+	await expect(row).toHaveAttribute('data-completed', 'true');
+
+	await page.getByRole('link', { name: 'Gathering', exact: true }).click();
+	await page.getByRole('link', { name: 'Tasks', exact: true }).click();
+	await expect(taskRow(page, 'daily-challenge')).toHaveAttribute('data-completed', 'true');
+
+	await page.reload();
+	await expect(taskRow(page, 'daily-challenge')).toHaveAttribute('data-completed', 'true');
 });
 
 test('reset all completed tasks requires explicit confirmation', async ({ page }) => {
@@ -701,10 +767,140 @@ test('farming timers can pause and resume without clearing progress', async ({ p
 	await pause.click();
 	const resume = row.getByRole('button', { name: /Resume timer:/ });
 	await expect(resume).toHaveAccessibleName(/Resume timer: .*Falador/);
+	await expect(row.locator('.ds-timer-display')).toContainText('Paused:');
 	await resume.click();
 	await expect(row.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
 	await row.getByRole('button', { name: /Clear timer for/ }).click();
 	await expect(row.getByRole('button', { name: 'Start timer' })).toBeVisible();
+});
+
+test('ready timers announce before automatic cleanup restores the start action', async ({ page }) => {
+	await page.goto('/osrs/tasks');
+	await openExtensions(page);
+	await page.getByRole('button', { name: 'Add task', exact: true }).click();
+	await page.locator('#custom-task-name').fill('Ready OSRS Timer');
+	await page.locator('#custom-task-reset').selectOption('timer');
+	await page.locator('#custom-task-timer').fill('1');
+	await page
+		.getByRole('dialog', { name: 'Add custom task' })
+		.getByRole('button', { name: 'Add task', exact: true })
+		.click();
+
+	const row = page.locator('tr[data-task-id^="custom-ready-osrs-timer-"]');
+	await row.hover();
+	await row.getByRole('button', { name: /Start timer for Ready OSRS Timer/i }).click();
+	const taskId = await row.getAttribute('data-task-id');
+	await page.evaluate((id) => {
+		const key = 'rsdailies:default:timers';
+		const timers = JSON.parse(localStorage.getItem(key) || '{}');
+		if (id && timers[id]) timers[id].readyAt = Date.now() - 1;
+		localStorage.setItem(key, JSON.stringify(timers));
+	}, taskId);
+	await page.reload();
+
+	await expect(page.locator('.visually-hidden[aria-live="polite"]')).toHaveText('Ready OSRS Timer ready.');
+	await openExtensions(page);
+	await expect(row.getByRole('button', { name: /Start timer for Ready OSRS Timer/i })).toBeVisible();
+});
+
+test('every visible explicit timer row exposes the full timer action lifecycle', async ({ page }) => {
+	for (const route of ['/rs3/gathering', '/rs3/timers', '/osrs/tasks', '/osrs/ironman']) {
+		await page.goto(route);
+		await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
+		const starts = page.locator('button[aria-label^="Start timer for"]');
+		const count = await starts.count();
+		expect(count, `${route} has no explicit timer start controls`).toBeGreaterThan(0);
+
+		for (let index = 0; index < count; index += 1) {
+			const start = page.locator('button[aria-label^="Start timer for"]').first();
+			const taskId = await start.locator('xpath=ancestor::tr').getAttribute('data-task-id');
+			expect(taskId, `${route} timer row is missing a stable task id`).toBeTruthy();
+			const row = page.locator(`tr[data-task-id="${taskId}"]`);
+			await start.click();
+			await expect(row.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+			await expect(row.getByRole('button', { name: /Clear timer for/ })).toBeVisible();
+
+			await row.getByRole('button', { name: /Pause timer:/ }).click();
+			await expect(row.getByRole('button', { name: /Resume timer:/ })).toBeVisible();
+			await row.getByRole('button', { name: /Resume timer:/ }).click();
+			await expect(row.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+			await row.getByRole('button', { name: /Clear timer for/ }).click();
+			await expect(row.getByRole('button', { name: /Start timer for/ })).toBeVisible();
+		}
+	}
+});
+
+test('active timer state survives navigation and reload', async ({ page }) => {
+	await page.goto('/rs3/timers');
+	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
+	const row = taskRow(page, 'timers::herb-falador');
+	await row.getByRole('button', { name: 'Start timer' }).click();
+	await expect(row.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+
+	await page.getByRole('link', { name: 'Tasks', exact: true }).click();
+	await expect(page).toHaveURL(/\/rs3\/tasks$/);
+	await page.getByRole('link', { name: 'Timers', exact: true }).click();
+	await expect(page).toHaveURL(/\/rs3\/timers$/);
+	const restoredRow = taskRow(page, 'timers::herb-falador');
+	await expect(restoredRow.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+
+	await page.reload();
+	await expect(page.locator('#dashboard-root')).toHaveAttribute('data-hydration-status', 'ready');
+	const reloadedTimerRow = taskRow(page, 'timers::herb-falador');
+	await expect(reloadedTimerRow.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+	await page.locator('.column-visibility-menu-shell').first().getByRole('button').click();
+	await page
+		.locator('.column-visibility-menu')
+		.getByRole('button', { name: /Move Status left/ })
+		.click();
+	await expect(reloadedTimerRow.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+	await taskRow(page, 'timers::herb-falador')
+		.getByRole('button', { name: /Clear timer for/ })
+		.click();
+});
+
+test('timer state remains isolated between profiles', async ({ page }) => {
+	await page.goto('/rs3/timers');
+	const timerRow = taskRow(page, 'timers::herb-falador');
+	await timerRow.getByRole('button', { name: 'Start timer' }).click();
+	await expect(timerRow.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+
+	await openProfileMenu(page);
+	await page.locator('#profile-form input').fill('timer-profile');
+	await page.locator('#profile-form').getByRole('button').click();
+	await expect(page.locator('#profile-name')).toHaveText('timer-profile');
+	await expect(taskRow(page, 'timers::herb-falador').getByRole('button', { name: 'Start timer' })).toBeVisible();
+
+	await openProfileMenu(page);
+	await page.getByRole('button', { name: 'default', exact: true }).click();
+	const defaultTimerRow = taskRow(page, 'timers::herb-falador');
+	await expect(defaultTimerRow.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+	await defaultTimerRow.getByRole('button', { name: /Clear timer for/ }).click();
+
+	await openProfileMenu(page);
+	await page.getByRole('button', { name: 'timer-profile', exact: true }).click();
+	const isolatedTimerRow = taskRow(page, 'timers::herb-falador');
+	await expect(isolatedTimerRow.getByRole('button', { name: 'Start timer' })).toBeVisible();
+	await isolatedTimerRow.getByRole('button', { name: 'Start timer' }).click();
+	await expect(isolatedTimerRow.getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+
+	await openProfileMenu(page);
+	await page.getByRole('button', { name: 'default', exact: true }).click();
+	await expect(taskRow(page, 'timers::herb-falador').getByRole('button', { name: 'Start timer' })).toBeVisible();
+
+	await openProfileMenu(page);
+	await page.getByRole('button', { name: 'timer-profile', exact: true }).click();
+	await expect(taskRow(page, 'timers::herb-falador').getByRole('button', { name: /Pause timer:/ })).toBeVisible();
+	await taskRow(page, 'timers::herb-falador')
+		.getByRole('button', { name: /Clear timer for/ })
+		.click();
+
+	await openProfileMenu(page);
+	await page
+		.locator('.profile-row', { hasText: 'timer-profile' })
+		.getByRole('button', { name: 'Delete timer-profile profile' })
+		.click();
+	await page.getByRole('dialog', { name: 'Delete profile' }).getByRole('button', { name: 'Delete profile' }).click();
 });
 
 test('bulk completion reset does not clear an active timer', async ({ page }) => {
@@ -728,6 +924,18 @@ test('task descriptions are informational and do not toggle completion', async (
 	const row = taskRow(page, 'daily-challenge');
 	await expect(row).toHaveAttribute('data-completed', 'false');
 	await row.locator('td.activity_notes').click();
+	await expect(row).toHaveAttribute('data-completed', 'false');
+});
+
+test('wiki navigation is informational and does not toggle completion', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	const row = taskRow(page, 'daily-challenge');
+	const wikiLink = row.getByRole('link', { name: 'Daily Challenge' });
+	await expect(row).toHaveAttribute('data-completed', 'false');
+	const popupPromise = page.waitForEvent('popup');
+	await wikiLink.click();
+	const popup = await popupPromise;
+	await popup.close();
 	await expect(row).toHaveAttribute('data-completed', 'false');
 });
 
@@ -799,6 +1007,46 @@ test('column layout presets restore a saved table arrangement', async ({ page })
 	await menu.getByRole('button', { name: 'Apply', exact: true }).click();
 	await expect(menu.getByRole('button', { name: 'Details', exact: true })).toHaveAttribute('aria-pressed', 'true');
 	await expect(dailyTable.locator('col')).toHaveCount(3);
+});
+
+test('column order and widths persist without changing completion state', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	await openSettingsMenu(page);
+	await page.locator('#show-completed').check();
+	await page.locator('#save-settings-button').click();
+	const row = taskRow(page, 'daily-challenge');
+	await row.getByRole('button', { name: /Mark task complete/i }).click();
+	await expect(row).toHaveAttribute('data-completed', 'true');
+
+	const table = page.locator('#rs3daily-table');
+	const shell = page.locator('#rs3daily-table .column-visibility-menu-shell').first();
+	await shell.getByRole('button').click();
+	const menu = page.locator('.column-visibility-menu');
+	const detailsDropTarget = menu.getByRole('listitem', { name: 'Details column' });
+	await detailsDropTarget.dispatchEvent('dragover');
+	await expect(detailsDropTarget).toHaveClass(/is-drag-target/);
+	await detailsDropTarget.dispatchEvent('dragleave');
+	await menu.getByRole('button', { name: 'Move Details left' }).press('Enter');
+	await expect(table.locator('col').nth(0)).toHaveClass(/activity_col_notes/);
+	await menu.getByRole('slider', { name: 'Details width' }).fill('640');
+	await page.reload();
+	await expect(taskRow(page, 'daily-challenge')).toHaveAttribute('data-completed', 'true');
+	await expect(table.locator('col').nth(0)).toHaveClass(/activity_col_notes/);
+	await shell.getByRole('button').click();
+	await expect(page.locator('.column-visibility-menu').getByRole('slider', { name: 'Details width' })).toHaveValue(
+		'640',
+	);
+
+	await menu.getByRole('button', { name: 'Reset columns', exact: true }).click();
+	await expect(table.locator('col').nth(0)).toHaveClass(/activity_col_name/);
+	await expect(row).toHaveAttribute('data-completed', 'true');
+
+	await page.reload();
+	await expect(taskRow(page, 'daily-challenge')).toHaveAttribute('data-completed', 'true');
+	await shell.getByRole('button').click();
+	await expect(page.locator('.column-visibility-menu').getByRole('slider', { name: 'Details width' })).toHaveValue(
+		'180',
+	);
 });
 
 test('canonical tracker pages keep first-column labels left aligned', async ({ page }) => {
@@ -940,6 +1188,52 @@ test('hiding a row offers an undo action', async ({ page }) => {
 	await expect(page.getByRole('row', { name: /Dailies .*1 hidden/ })).toBeVisible();
 	await page.getByRole('status').getByRole('button', { name: 'Undo' }).click();
 	await expect(taskRow(page, 'jack-of-trades')).toHaveCount(1);
+});
+
+test('hiding a completed row preserves its completion state', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	await openSettingsMenu(page);
+	await page.locator('#show-completed').check();
+	await page.locator('#save-settings-button').click();
+
+	const row = taskRow(page, 'daily-challenge');
+	await row.getByRole('button', { name: /Mark task complete/i }).click();
+	await row.hover();
+	await row.getByRole('button', { name: /Hide task/i }).click();
+	await expect(row).toHaveCount(0);
+
+	const completionState = await page.evaluate(() =>
+		JSON.parse(localStorage.getItem('rsdailies:default:completed:rs3daily') || '{}'),
+	);
+	expect(completionState['daily-challenge']).toBe(true);
+});
+
+test('section restore-all restores every hidden row in that section', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	for (const taskId of ['daily-challenge', 'jack-of-trades']) {
+		await hoverRow(page, taskId);
+		await taskRow(page, taskId)
+			.getByRole('button', { name: /Hide task/i })
+			.click();
+	}
+
+	await page.locator('#rs3daily-table .section-panel-reset-button').click();
+	const panel = page.locator('.tracker-header-menu').last();
+	await panel.getByRole('button', { name: 'Restore all hidden' }).click();
+	await expect(taskRow(page, 'daily-challenge')).toHaveCount(1);
+	await expect(taskRow(page, 'jack-of-trades')).toHaveCount(1);
+});
+
+test('hide undo expires and leaves the row hidden', async ({ page }) => {
+	await page.goto('/rs3/tasks');
+	await hoverRow(page, 'jack-of-trades');
+	await taskRow(page, 'jack-of-trades')
+		.getByRole('button', { name: /Hide task/i })
+		.click();
+	await expect(page.getByRole('status').getByRole('button', { name: 'Undo' })).toBeVisible();
+	await page.waitForTimeout(6500);
+	await expect(page.getByRole('status').getByRole('button', { name: 'Undo' })).toHaveCount(0);
+	await expect(taskRow(page, 'jack-of-trades')).toHaveCount(0);
 });
 
 test('pin toggling is idempotent and hide undo restores the prior pin state', async ({ page }) => {

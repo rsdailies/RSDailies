@@ -11,6 +11,7 @@ const visibleColumns = $derived(tracker.getVisibleColumns(sectionId, columns));
 const orderedColumns = $derived(tracker.getOrderedColumns(sectionId, columns));
 const presets = $derived(tracker.getColumnPresets(sectionId));
 let draggedColumn = $state<string | null>(null);
+let dragOverColumn = $state<string | null>(null);
 let presetName = $state('');
 
 function toggleColumn(column: string) {
@@ -34,11 +35,18 @@ function handleDragStart(column: string, event: DragEvent) {
 	}
 }
 
+function handleDragOver(column: string, event: DragEvent) {
+	event.preventDefault();
+	dragOverColumn = column;
+	if (event.dataTransfer) event.dataTransfer.dropEffect = 'move';
+}
+
 function handleDrop(targetColumn: string, event: DragEvent) {
 	event.preventDefault();
 	const sourceColumn = draggedColumn || event.dataTransfer?.getData('text/plain') || '';
 	if (sourceColumn) tracker.moveColumnTo(sectionId, sourceColumn, targetColumn, columns);
 	draggedColumn = null;
+	dragOverColumn = null;
 }
 
 function savePreset() {
@@ -89,10 +97,17 @@ function deletePreset(name: string) {
 				role="listitem"
 				aria-label={`${getTableColumnLabel(column)} column`}
 				class:is-dragging={draggedColumn === column}
+				class:is-drag-target={dragOverColumn === column}
 				draggable="true"
 				ondragstart={(event) => handleDragStart(column, event)}
-				ondragend={() => (draggedColumn = null)}
-				ondragover={(event) => event.preventDefault()}
+				ondragend={() => {
+					draggedColumn = null;
+					dragOverColumn = null;
+				}}
+				ondragover={(event) => handleDragOver(column, event)}
+				ondragleave={() => {
+					if (dragOverColumn === column) dragOverColumn = null;
+				}}
 				ondrop={(event) => handleDrop(column, event)}
 			>
 			<button
@@ -132,7 +147,7 @@ function deletePreset(name: string) {
 					type="range"
 					min="64"
 					max="640"
-					step="8"
+					step="4"
 					value={tracker.getColumnWidth(sectionId, column)}
 					title={`Set ${getTableColumnLabel(column)} width`}
 					aria-label={`Set ${getTableColumnLabel(column)} width`}

@@ -305,6 +305,12 @@ div.table_container[data-show-hidden="true"] .show_hidden_button {
 	opacity: 0.55;
 }
 
+.column-visibility-row.is-drag-target {
+	outline: 2px dashed var(--ds-accent, #7db8ff);
+	outline-offset: 2px;
+	background: rgba(125, 184, 255, 0.12);
+}
+
 .column-visibility-row .column-visibility-item {
 	flex: 1;
 }

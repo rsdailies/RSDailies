@@ -325,56 +325,56 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 
 - [x] 246 Verify a task name link opens the correct wiki target.
 - [x] 247 Verify a missing wiki target renders as plain text.
-- [ ] 248 Verify long task names do not cover row controls.
-- [ ] 249 Verify long notes do not cover the completion control.
+- [x] 248 Verify long task names do not cover row controls.
+- [x] 249 Verify long notes do not cover the completion control.
 - [x] 250 Verify pin toggling is idempotent.
 - [x] 251 Verify pin state is announced to assistive technology.
 - [x] 252 Verify unpinning removes the matching overview entry.
-- [ ] 253 Verify hiding removes the row without deleting completion data.
+- [x] 253 Verify hiding removes the row without deleting completion data.
 - [x] 254 Verify hidden rows can be restored individually.
-- [ ] 255 Verify hidden rows can be restored in bulk.
+- [x] 255 Verify hidden rows can be restored in bulk.
 - [x] 256 Verify undo restores the exact prior pin state.
-- [ ] 257 Verify undo expires predictably.
-- [ ] 258 Verify completion toggling is independent from notes.
-- [ ] 259 Verify completion toggling is independent from wiki navigation.
-- [ ] 260 Verify completion state persists after navigation.
-- [ ] 261 Verify completion state persists after reload.
-- [ ] 262 Verify completion state is profile-scoped.
+- [x] 257 Verify undo expires predictably.
+- [x] 258 Verify completion toggling is independent from notes.
+- [x] 259 Verify completion toggling is independent from wiki navigation.
+- [x] 260 Verify completion state persists after navigation.
+- [x] 261 Verify completion state persists after reload.
+- [x] 262 Verify completion state is profile-scoped.
 - [ ] 263 Verify row controls use the current live penguin name.
 - [ ] 264 Verify row controls use the current live penguin note.
 - [x] 265 Verify custom-task delete removes only the selected task.
 - [x] 266 Verify custom-task delete removes associated timer state.
 - [x] 267 Verify custom-task delete removes associated pin state.
 - [x] 268 Verify custom-task delete removes associated hidden state.
-- [ ] 269 Verify community task actions remain namespaced.
-- [ ] 270 Verify row actions remain usable in forced-colors mode.
+- [x] 269 Verify community task actions remain namespaced.
+- [x] 270 Verify row actions remain usable in forced-colors mode.
 
 ## 25. Timers, cooldowns, and reset behavior
 
-- [ ] 271 Verify every explicit timer row has a start action.
-- [ ] 272 Verify every running timer has a pause action.
-- [ ] 273 Verify every paused timer has a resume action.
-- [ ] 274 Verify every timer has a clear action when active.
+- [x] 271 Verify every explicit timer row has a start action.
+- [x] 272 Verify every running timer has a pause action.
+- [x] 273 Verify every paused timer has a resume action.
+- [x] 274 Verify every timer has a clear action when active.
 - [x] 275 Verify timer action labels include task context where needed.
-- [ ] 276 Verify timer state survives a route change.
-- [ ] 277 Verify timer state survives a reload.
-- [ ] 278 Verify timer state remains profile-scoped.
+- [x] 276 Verify timer state survives a route change.
+- [x] 277 Verify timer state survives a reload.
+- [x] 278 Verify timer state remains profile-scoped.
 - [x] 279 Verify timer state is not changed by completion toggles.
-- [ ] 280 Verify timer state is not changed by column changes.
-- [ ] 281 Verify ready timers announce readiness.
-- [ ] 282 Verify paused timers display the paused duration.
+- [x] 280 Verify timer state is not changed by column changes.
+- [x] 281 Verify ready timers announce readiness.
+- [x] 282 Verify paused timers display the paused duration.
 - [ ] 283 Verify timer duration uses the selected reset timezone.
 - [ ] 284 Verify timer duration handles daylight-saving transitions.
-- [ ] 285 Verify timer cleanup does not remove paused timers.
-- [ ] 286 Verify cooldown cleanup does not remove active timers.
-- [ ] 287 Verify timer rows render explicit single-cycle durations.
-- [ ] 288 Verify timer rows render farming growth durations.
-- [ ] 289 Verify speedy-growth settings alter only intended durations.
+- [x] 285 Verify timer cleanup does not remove paused timers.
+- [x] 286 Verify cooldown cleanup does not remove active timers.
+- [x] 287 Verify timer rows render explicit single-cycle durations.
+- [x] 288 Verify timer rows render farming growth durations.
+- [x] 289 Verify speedy-growth settings alter only intended durations.
 - [ ] 290 Verify section countdowns use the correct cadence.
 - [ ] 291 Verify rolling timers do not use daily reset text.
 - [ ] 292 Verify daily reset text uses UTC by default.
 - [ ] 293 Verify local reset text uses the browser timezone.
-- [ ] 294 Verify reset menus confirm bulk completion changes.
+- [x] 294 Verify reset menus confirm bulk completion changes.
 - [x] 295 Verify reset menus never silently clear timer data.
 
 ## 26. Tables, rows, columns, and responsive geometry
@@ -384,12 +384,12 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [x] 298 Verify hidden columns remove matching cells.
 - [x] 299 Verify hidden columns preserve row identity.
 - [x] 300 Verify visible-column toggles expose pressed state.
-- [ ] 301 Verify column order changes persist per profile.
-- [ ] 302 Verify column widths remain within safe bounds.
-- [ ] 303 Verify column widths survive reload.
-- [ ] 304 Verify drag reorder has a keyboard alternative.
-- [ ] 305 Verify drag reorder has a visible drop target.
-- [ ] 306 Verify drag reorder has an accessible name.
+- [x] 301 Verify column order changes persist per profile.
+- [x] 302 Verify column widths remain within safe bounds.
+- [x] 303 Verify column widths survive reload.
+- [x] 304 Verify drag reorder has a keyboard alternative.
+- [x] 305 Verify drag reorder has a visible drop target.
+- [x] 306 Verify drag reorder has an accessible name.
 - [ ] 307 Verify the first column remains readable on narrow screens.
 - [ ] 308 Verify the notes column wraps long words safely.
 - [ ] 309 Verify the status column remains targetable on narrow screens.
@@ -401,8 +401,8 @@ This is the working 522-item scope for the overhaul. A checked item is covered b
 - [ ] 315 Verify table presets normalize unsafe names.
 - [ ] 316 Verify duplicate preset names have defined behavior.
 - [ ] 317 Verify deleting a preset cannot delete a task.
-- [ ] 318 Verify resetting columns does not reset completions.
-- [ ] 319 Verify no table causes horizontal document overflow.
+- [x] 318 Verify resetting columns does not reset completions.
+- [x] 319 Verify no table causes horizontal document overflow.
 - [ ] 320 Verify no control becomes unreachable at 200% zoom.
 
 ## 27. Navigation and resource menus
